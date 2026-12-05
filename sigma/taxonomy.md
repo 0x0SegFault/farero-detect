@@ -9,9 +9,12 @@ SigmaHQ**, so it follows Sigma conventions and avoids a private vocabulary.
 ```yaml
 logsource:
   product: android
-  service: <service>
-  category: <category>   # optional
+  service: <service>     # or
+  category: <category>
 ```
+
+A rule uses a `service`, a generic Sigma `category`, or both. The table in
+[Logsources and event tags](#logsources-and-event-tags) lists every pair the pipelines know.
 
 ### `product`
 Always `android`.
@@ -24,10 +27,52 @@ Where the events come from:
 | `security_log` | `DevicePolicyManager` security logging | Managed / Device Owner |
 | `logcat` | System log | `READ_LOGS` (adb-granted) |
 | `intrusion_log` | Advanced Protection Intrusion Logging / MVT JSON | Consumer, forensic (after the fact) |
+| `app_inventory` | The collector's scan of installed apps | None (package visibility) |
+| `net_stats` | Data use per app, per day (`NetworkStatsManager`) | Device Owner |
+| `posture` | Snapshot of device settings | None |
 
-### `category` (optional, narrows within a service)
-`process`, `package`, `auth`, `admin`, `crypto`, `network`, `media`, `system` —
-the same categories as the [event model](../schema/event-model.md).
+### `category`
+Two generic Sigma categories select the DNS and connection events of `DevicePolicyManager`
+network logging (Device Owner, API 26+). They are the same categories that Windows and
+Linux rules use, so a community `dns_query` or `network_connection` rule can run on
+Android data:
+
+| `category` | Event `tag` | Event `source` |
+|---|---|---|
+| `dns_query` | `DNS_QUERY` | `network_log` |
+| `network_connection` | `NETWORK_CONNECT` | `network_log` |
+
+The event model also has a `category` field (`process`, `package`, `auth`, `admin`,
+`crypto`, `network`, `media`, `system`). That field is data, not a logsource key. Do not
+put those values in `logsource.category`.
+
+### Logsources and event tags
+
+The pipelines turn each logsource into conditions on the event `source` and, for the
+v0.2 logsources, the event `tag`. So a rule does not need to repeat the tag.
+
+| Logsource (`product: android`) | `source` condition | `tag` condition |
+|---|---|---|
+| `service: security_log` | `security_log` | none (the rule sets `tag`) |
+| `service: logcat` | `logcat` | none |
+| `service: intrusion_log` | `intrusion_log` | none |
+| `category: dns_query` | `network_log` | `DNS_QUERY` |
+| `category: network_connection` | `network_log` | `NETWORK_CONNECT` |
+| `service: app_inventory` | `app_inventory` | `APP_INVENTORY` |
+| `service: net_stats` | `net_stats` | `APP_DATA_USAGE` |
+| `service: posture` | `posture` | `DEVICE_POSTURE` |
+
+### Generic Sigma field names
+
+For the two generic categories, the pipelines also accept the usual Sigma field names,
+so community rules convert without edits:
+
+| Sigma field | Event-model field |
+|---|---|
+| `QueryName` | `dns_query` |
+| `QueryResults` | `resolved_ips` |
+| `DestinationIp` | `dst_ip` |
+| `DestinationPort` | `dst_port` |
 
 ## Fields
 
@@ -50,9 +95,16 @@ rule marks the value with the `|expand` modifier; a placeholder transformation i
 pipeline replaces it at conversion time (there is no sigma-cli flag for this). So the
 rule stays small and the feed stays current:
 
-- `%farero_known_bad_apk%` — SHA-256 of known-bad APKs
-- `%farero_known_stalkerware_pkg%` — known stalkerware package names
-- `%farero_c2_domain%` — known C2 domains
+| Placeholder | Values | Event field |
+|---|---|---|
+| `%farero_stalkerware_pkg%` | Stalkerware package names | `package_name` |
+| `%farero_stalkerware_cert_sha1%` | SHA-1 of stalkerware signing certificates, upper-case hex | `signing_cert_sha1` |
+| `%farero_stalkerware_domain%` | Stalkerware web sites, C2 and download domains | `dns_query` |
+| `%farero_stalkerware_ip%` | Stalkerware C2 and download IP addresses | `dst_ip` |
+| `%farero_known_bad_apk%` | SHA-256 of known stalkerware APKs | `apk_sha256` |
+
+The names are the list names of the IOC pack `iocs/farero-iocs.json` that the phone reads.
+The files in `feeds/` hold the same values, one per line, for the SIEM pipelines.
 
 Example rule line:
 
@@ -87,13 +139,15 @@ detection:
 `product: android` is **not** yet in the SigmaHQ taxonomy (the appendix defines
 windows/linux/macos/cloud/network/application products; no mobile product or service).
 Farero therefore proposes a new product. The ATT&CK tags are MITRE ATT&CK **for Mobile**
-technique IDs (T1636, T1638, T1626, T1629, T1461), which `sigma check` currently flags
+technique IDs (T1636, T1638, T1626, T1629, T1461, T1437, T1628, T1453, T1458), which `sigma check` currently flags
 because pySigma bundles only the Enterprise ATT&CK dataset — a known validator gap, not
 a rule error. See [`../docs/sigma-backend.md`](../docs/sigma-backend.md).
 
 1. Ship the taxonomy + pipeline + rules here as `experimental`.
 2. Validate every rule against the atomic corpus (planned) so each has a proven trace.
-3. Open a PR to `SigmaHQ/sigma-specification` adding the `android` product and the
-   `security_log`/`logcat`/`intrusion_log` services to the taxonomy appendix.
+3. Open a PR to `SigmaHQ/sigma-specification` adding the `android` product, the
+   `security_log`/`logcat`/`intrusion_log`/`app_inventory`/`net_stats`/`posture`
+   services, and `dns_query`/`network_connection` for `product: android`, to the
+   taxonomy appendix.
 4. Publish the pipeline as a pySigma **pipeline plugin** (`pysigma-pipeline-farero`,
    namespace package `sigma.pipelines`) and list it in `SigmaHQ/pySigma-plugin-directory`.

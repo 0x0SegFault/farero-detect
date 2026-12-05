@@ -7,7 +7,7 @@
   "required": ["timestamp", "event_id", "tag", "category", "source", "device_id"],
   "properties": {
     "timestamp": { "type": "string", "format": "date-time" },
-    "event_id": { "type": "integer", "minimum": 0, "description": "64-bit monotonic id from the security log." },
+    "event_id": { "type": "integer", "minimum": 0, "description": "64-bit monotonic id. The security log id for security_log; the collector's own id for the other sources." },
     "tag": {
       "type": "string",
       "pattern": "^[A-Z][A-Z0-9_]+$",
@@ -19,7 +19,8 @@
     },
     "source": {
       "type": "string",
-      "enum": ["security_log", "logcat", "intrusion_log"]
+      "enum": ["security_log", "logcat", "intrusion_log", "network_log", "app_inventory", "net_stats", "posture"],
+      "description": "network_log: Device Owner, API 26+. net_stats: Device Owner. See event-model.md."
     },
     "device_id": {
       "type": "string",
@@ -35,7 +36,7 @@
     "seinfo": { "type": "string" },
     "apk_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
 
-    "package_name": { "type": "string" },
+    "package_name": { "type": ["string", "null"], "description": "Null (or 'android') for the system on DNS_QUERY / NETWORK_CONNECT." },
     "version_code": { "type": "integer", "description": "Android versionCode (64-bit)." },
 
     "cert_subject": { "type": "string" },
@@ -58,20 +59,69 @@
     "volume_label": { "type": "string" },
 
     "verified_boot_state": { "type": "string", "enum": ["green", "yellow", "orange"] },
-    "verity_mode": { "type": "string" }
+    "verity_mode": { "type": "string" },
+
+    "dns_query": { "type": "string", "description": "DNS_QUERY: host name asked, lower case, no trailing dot." },
+    "resolved_ips": { "type": "array", "items": { "type": "string" }, "maxItems": 10, "description": "DNS_QUERY: answers. Android keeps at most 10." },
+    "resolved_count": { "type": "integer", "minimum": 0, "description": "DNS_QUERY: total answers, can be more than 10." },
+    "dst_ip": { "type": "string", "description": "NETWORK_CONNECT: destination, IPv4 or IPv6 text." },
+    "dst_port": { "type": "integer", "minimum": 0, "maximum": 65535 },
+
+    "change": { "type": "string", "enum": ["baseline", "new", "changed", "removed"], "description": "APP_INVENTORY: why the event was sent." },
+    "app_label": { "type": "string" },
+    "installer_package": { "type": ["string", "null"], "description": "Null = installed by adb, or installer unknown." },
+    "signing_cert_sha1": { "type": "string", "pattern": "^[A-F0-9]{40}$", "description": "Upper-case hex, no colons." },
+    "signing_cert_sha256": { "type": "string", "pattern": "^[A-F0-9]{64}$", "description": "Upper-case hex, no colons." },
+    "first_install_time": { "type": "string", "format": "date-time" },
+    "system_app": { "type": "boolean" },
+    "launcher_visible": { "type": "boolean", "description": "False = no launcher icon." },
+    "accessibility_service": { "type": "boolean", "description": "The app has an enabled accessibility service." },
+    "device_admin": { "type": "boolean", "description": "The app is an active device admin." },
+    "notification_listener": { "type": ["boolean", "null"], "description": "The app has notification access. Null if unknown." },
+    "input_method": { "type": "boolean", "description": "The app is an enabled keyboard." },
+    "permissions": { "type": "array", "items": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" }, "description": "Sensitive permissions the app asks for, short names (READ_SMS, RECORD_AUDIO, ...)." },
+
+    "network_type": { "type": "string", "enum": ["wifi", "mobile"] },
+    "rx_bytes": { "type": "integer", "minimum": 0 },
+    "tx_bytes": { "type": "integer", "minimum": 0 },
+    "period_start": { "type": "string", "format": "date-time" },
+    "period_end": { "type": "string", "format": "date-time" },
+
+    "adb_enabled": { "type": "boolean" },
+    "developer_options": { "type": "boolean" },
+    "security_patch": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "description": "Security patch level, e.g. 2026-11-05." },
+    "user_ca_count": { "type": "integer", "minimum": 0 },
+    "auto_time": { "type": "boolean" },
+    "lock_secure": { "type": "boolean", "description": "A PIN, pattern or password is set." }
   },
   "allOf": [
     {
-      "if": { "properties": { "tag": { "const": "APP_PROCESS_START" } } },
+      "if": { "properties": {"tag": {"const": "APP_PROCESS_START"}} },
       "then": { "required": ["process_name", "uid"] }
     },
     {
-      "if": { "properties": { "tag": { "const": "CERT_AUTHORITY_INSTALLED" } } },
+      "if": { "properties": {"tag": {"const": "CERT_AUTHORITY_INSTALLED"}} },
       "then": { "required": ["cert_subject"] }
     },
     {
-      "if": { "properties": { "tag": { "const": "OS_STARTUP" } } },
+      "if": { "properties": {"tag": {"const": "OS_STARTUP"}} },
       "then": { "required": ["verified_boot_state"] }
+    },
+    {
+      "if": { "properties": {"tag": {"const": "DNS_QUERY"}} },
+      "then": { "required": ["dns_query"] }
+    },
+    {
+      "if": { "properties": {"tag": {"const": "NETWORK_CONNECT"}} },
+      "then": { "required": ["dst_ip", "dst_port"] }
+    },
+    {
+      "if": { "properties": {"tag": {"const": "APP_INVENTORY"}} },
+      "then": { "required": ["change", "package_name"] }
+    },
+    {
+      "if": { "properties": {"tag": {"const": "APP_DATA_USAGE"}} },
+      "then": { "required": ["uid", "network_type", "rx_bytes", "tx_bytes", "period_start", "period_end"] }
     }
   ],
   "additionalProperties": false

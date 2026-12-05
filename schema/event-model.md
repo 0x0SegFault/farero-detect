@@ -6,6 +6,8 @@ both read it. One model, three readers.
 
 It is grounded in logging Android actually exposes — mainly `DevicePolicyManager`
 security logging on managed (Device Owner) devices, plus logcat and Intrusion Logging.
+From v0.2 it also covers DNS and connection logs, the app inventory, per-app data use and
+a device posture snapshot (see [Sources](#sources)).
 
 ## Design rules
 
@@ -21,13 +23,25 @@ security logging on managed (Device Owner) devices, plus logcat and Intrusion Lo
 | Field | Type | Notes |
 |---|---|---|
 | `timestamp` | string (RFC3339, UTC) | Event time. |
-| `event_id` | integer | Monotonic id from the security log, for ordering and dedup. |
+| `event_id` | integer | Monotonic id, for ordering and dedup. The security log id for `security_log`; the collector's own id for the other sources. |
 | `tag` | string | Normalized event type (see below). |
 | `category` | string | `process`, `package`, `auth`, `admin`, `crypto`, `network`, `media`, `system`. |
-| `source` | string | `security_log`, `logcat`, `intrusion_log`. |
+| `source` | string | `security_log`, `logcat`, `intrusion_log`, `network_log`, `app_inventory`, `net_stats`, `posture`. See [Sources](#sources). |
 | `device_id` | string | Random per-enrollment id. Not a hardware identifier. |
 | `collector_version` | string | farero-collector version that produced the event. |
 | `log_level` | string | Event severity (`info`/`warn`/`error`). `security_log` only, API 34+. |
+
+## Sources
+
+| `source` | What | Device requirement |
+|---|---|---|
+| `security_log` | `DevicePolicyManager` security logging | Device Owner |
+| `logcat` | System log | `READ_LOGS` (adb-granted) |
+| `intrusion_log` | Advanced Protection Intrusion Logging / MVT JSON | Consumer, forensic |
+| `network_log` | `DevicePolicyManager` network logging: DNS lookups and TCP connects. The OS gives batches of at most 1200 events. | Device Owner, **API 26+** |
+| `app_inventory` | The collector's scan of installed apps (`PackageManager`). It sends an event when it first sees an app, when the app fingerprint changes, and when the app is removed. | No admin role. To see every app on API 30+, the app needs package visibility (`QUERY_ALL_PACKAGES`). |
+| `net_stats` | Data use per app, per day and per network type (`NetworkStatsManager`) | Device Owner (device-wide access) |
+| `posture` | A snapshot of device settings, sent when one changes | None |
 
 ## Event types and their fields
 
@@ -42,7 +56,9 @@ Only the fields specific to each `tag` are listed; every event also carries the 
 - **`PACKAGE_UPDATED`** — `package_name`, `version_code`
 - **`PACKAGE_UNINSTALLED`** — `package_name`, `version_code`
 
-> Package events are **Android 14 (API 34)+**. On older devices, catch installs via
+- **`APP_INVENTORY`** (source `app_inventory`) — one event per app, see the table below.
+
+> Package events (`PACKAGE_*`) are **Android 14 (API 34)+**. On older devices, catch installs via
 > `APP_PROCESS_START` (it carries `apk_sha256`). `version_code` is a 64-bit value.
 
 ### admin
@@ -77,18 +93,92 @@ Only the fields specific to each `tag` are listed; every event also carries the 
 - **`WIFI_CONNECTION`** / **`WIFI_DISCONNECTION`** — `bssid`, `reason`
 - **`BLUETOOTH_CONNECTION`** / **`BLUETOOTH_DISCONNECTION`** — `address`, `reason`
 
+- **`DNS_QUERY`** (source `network_log`) — `package_name`, `dns_query`, `resolved_ips`, `resolved_count`
+- **`NETWORK_CONNECT`** (source `network_log`) — `package_name`, `dst_ip`, `dst_port`
+- **`APP_DATA_USAGE`** (source `net_stats`) — `package_name`, `uid`, `network_type`,
+  `rx_bytes`, `tx_bytes`, `period_start`, `period_end`
+
 > `bssid` is OS-redacted to its last 2 octets only.
+
+> `network_log` events need a Device Owner and **API 26+**. Android logs only TCP
+> `connect()` calls made through the standard socket API, and only DNS lookups made
+> through the system resolver. An app that uses its own resolver (for example DNS over
+> HTTPS) or raw UDP does not show up.
 
 ### media
 - **`MEDIA_MOUNT`** / **`MEDIA_UNMOUNT`** — `mount_point`, `volume_label`
 
 ### system
+- **`DEVICE_POSTURE`** (source `posture`) — `adb_enabled`, `developer_options`,
+  `security_patch`, `user_ca_count`, `auto_time`, `lock_secure`
 - **`OS_STARTUP`** — `verified_boot_state` (`green`/`yellow`/`orange`), `verity_mode`
 - **`OS_SHUTDOWN`** — (no payload)
 - **`WIPE_FAILURE`** — (no payload)
 - **`LOGGING_STARTED`** / **`LOGGING_STOPPED`** — (no payload)
 - **`LOG_BUFFER_SIZE_CRITICAL`** — (no payload)
 - **`BACKUP_SERVICE_TOGGLED`** — `enabled`
+
+## Fields of the v0.2 sources
+
+`DNS_QUERY` (category `network`, source `network_log`):
+
+| Field | Type | Notes |
+|---|---|---|
+| `package_name` | string or null | App that made the lookup. Null or `android` for the system. |
+| `dns_query` | string | Host name asked. Lower case, no trailing dot. |
+| `resolved_ips` | array of string | The answers. Android keeps at most 10. |
+| `resolved_count` | integer | Total number of answers. Can be more than 10. |
+
+`NETWORK_CONNECT` (category `network`, source `network_log`):
+
+| Field | Type | Notes |
+|---|---|---|
+| `package_name` | string or null | App that made the connection. |
+| `dst_ip` | string | Destination address, IPv4 or IPv6 text. |
+| `dst_port` | integer | Destination port. |
+
+`APP_INVENTORY` (category `package`, source `app_inventory`):
+
+| Field | Type | Notes |
+|---|---|---|
+| `change` | string | `baseline` (first scan), `new`, `changed`, `removed`. |
+| `package_name` | string | |
+| `app_label` | string | Name shown to the user. |
+| `version_code` | integer | 64-bit. |
+| `installer_package` | string or null | Null = installed by adb, or installer unknown (sideloaded). |
+| `signing_cert_sha1` | string | SHA-1 of the signing certificate. Upper-case hex, no colons. Echap uses SHA-1. |
+| `signing_cert_sha256` | string | SHA-256 of the signing certificate. Upper-case hex, no colons. |
+| `first_install_time` | string | RFC3339, UTC. |
+| `system_app` | boolean | Part of the system image. |
+| `launcher_visible` | boolean | False = no launcher icon. Stalkerware often hides its icon. |
+| `accessibility_service` | boolean | The app has an **enabled** accessibility service. |
+| `device_admin` | boolean | The app is an active device admin. |
+| `notification_listener` | boolean or null | The app has notification access. Null if unknown. |
+| `input_method` | boolean | The app is an enabled keyboard. |
+| `permissions` | array of string | Sensitive permissions the app asks for, short names: `READ_SMS`, `RECORD_AUDIO`, `ACCESS_FINE_LOCATION`, `READ_CALL_LOG`, `CAMERA`, `REQUEST_INSTALL_PACKAGES`, `SYSTEM_ALERT_WINDOW`, `BIND_ACCESSIBILITY_SERVICE`, `QUERY_ALL_PACKAGES`, `READ_CONTACTS`, `PACKAGE_USAGE_STATS`, `MANAGE_EXTERNAL_STORAGE`. |
+
+`APP_DATA_USAGE` (category `network`, source `net_stats`), one event per app, per day
+and per network type:
+
+| Field | Type | Notes |
+|---|---|---|
+| `package_name` | string or null | |
+| `uid` | integer | App uid. |
+| `network_type` | string | `wifi` or `mobile`. |
+| `rx_bytes` | integer | Bytes received. |
+| `tx_bytes` | integer | Bytes sent. |
+| `period_start` / `period_end` | string | RFC3339, UTC. |
+
+`DEVICE_POSTURE` (category `system`, source `posture`):
+
+| Field | Type | Notes |
+|---|---|---|
+| `adb_enabled` | boolean | USB debugging is on. |
+| `developer_options` | boolean | Developer options are on. |
+| `security_patch` | string | Security patch level, e.g. `2026-11-05`. |
+| `user_ca_count` | integer | Number of user-installed CA certificates. |
+| `auto_time` | boolean | Network time is on. |
+| `lock_secure` | boolean | A PIN, pattern or password is set. |
 
 > The full `SecurityLog.TAG_*` set is larger; the tags above are v1. New tags are added
 > here first (as the contract), then in the collector and the rules.

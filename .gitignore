@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+dist/
+build/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Resolved IOC feeds pulled from faro-intel (regenerated, not committed)
+feeds/*.json
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/

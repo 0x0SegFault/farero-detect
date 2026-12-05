@@ -1,0 +1,63 @@
+# Faro Android core processing pipeline (YAML form of android.py:android_pipeline).
+#
+# What it does:
+#   1. Maps Faro event-model field names (schema/event-model.md) to a backend
+#      schema. The example target below is Splunk; swap the mapping for another
+#      SIEM without touching the rules.
+#   2. Binds every Android rule to the collector source (faro_source) per
+#      logsource service.
+#
+# Use it with sigma-cli (NOTE: -p takes a YAML file or an installed plugin
+# identifier, never a .py):
+#
+#   sigma convert -t splunk -p sigma/pipeline/android.yml sigma/rules/
+#
+# Rules that match the IOC feed (|expand placeholders) also need an IOC
+# resolution pipeline, e.g. android-ioc-splunk.yml. See docs/sigma-backend.md.
+name: faro-android
+priority: 20
+transformations:
+  - id: faro_android_fields
+    type: field_name_mapping
+    mapping:
+      tag: faro_tag
+      category: faro_category
+      source: faro_source
+      device_id: faro_device_id
+      process_name: process
+      apk_sha256: file_hash
+      package_name: app
+      version_code: app_version
+      cert_subject: cert_subject
+      command: command
+      restriction: restriction
+      admin_package: admin_app
+      verified_boot_state: boot_state
+      outcome: action
+    rule_conditions:
+      - type: logsource
+        product: android
+  - id: faro_android_source_security_log
+    type: add_condition
+    conditions:
+      faro_source: security_log
+    rule_conditions:
+      - type: logsource
+        product: android
+        service: security_log
+  - id: faro_android_source_logcat
+    type: add_condition
+    conditions:
+      faro_source: logcat
+    rule_conditions:
+      - type: logsource
+        product: android
+        service: logcat
+  - id: faro_android_source_intrusion_log
+    type: add_condition
+    conditions:
+      faro_source: intrusion_log
+    rule_conditions:
+      - type: logsource
+        product: android
+        service: intrusion_log

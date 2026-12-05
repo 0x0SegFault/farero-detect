@@ -1,0 +1,31 @@
+title: Known-bad APK process started
+id: 2c8f0a1b-3d4e-4f5a-8b6c-7d8e9f0a1b2c
+status: experimental
+description: |
+  A process started from an APK whose SHA-256 is on the faro-intel known-bad feed
+  (stalkerware, spyware, RAT).
+  What: a known surveillance app is running on the device.
+  Why it matters: this is a direct hit, not a heuristic.
+  Check: identify the package, preserve evidence, follow a safety plan before removal.
+references:
+  - https://developer.android.com/reference/android/app/admin/SecurityLog#TAG_APP_PROCESS_START
+author: CabaneLab
+date: 2026-12-04
+logsource:
+  product: android
+  service: security_log
+detection:
+  sel:
+    tag: APP_PROCESS_START
+    apk_sha256|expand: '%faro_known_bad_apk%'
+  condition: sel
+fields:
+  - process_name
+  - uid
+  - apk_sha256
+falsepositives:
+  - A stale or over-broad feed entry; confirm the hash against the current feed.
+level: high
+tags:
+  - attack.execution
+  - attack.t1636

@@ -1,0 +1,30 @@
+title: Device booted without verified boot
+id: c3d4e5f6-0718-4293-a4b5-c6d7e8f90123
+status: experimental
+description: |
+  At boot, Verified Boot reported a state other than green (yellow/orange/red).
+  What: the device's software integrity is not fully guaranteed.
+  Why it matters: an unlocked bootloader or modified system is how deep implants persist.
+  Check: expected for a developer/rooted device; unexpected on a user's phone is serious.
+references:
+  - https://source.android.com/docs/security/features/verifiedboot/boot-flow
+author: CabaneLab
+date: 2026-12-04
+logsource:
+  product: android
+  service: security_log
+detection:
+  sel:
+    tag: OS_STARTUP
+  filter_green:
+    verified_boot_state: green
+  condition: sel and not filter_green
+fields:
+  - verified_boot_state
+  - verity_mode
+falsepositives:
+  - A device the owner deliberately unlocked or rooted for development.
+level: high
+tags:
+  - attack.privilege-escalation
+  - attack.t1626

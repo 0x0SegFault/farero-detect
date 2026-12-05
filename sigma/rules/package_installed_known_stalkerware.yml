@@ -1,0 +1,30 @@
+title: Known stalkerware package installed
+id: 9f3a7b1c-2d8e-4c5f-a1b2-c3d4e5f60718
+status: experimental
+description: |
+  A package whose name is on the faro-intel stalkerware feed was installed.
+  What: a known stalkerware app was just put on the device.
+  Why it matters: install is the moment to catch it, before it hides its icon.
+  Check: who had the phone around this time? Preserve the install event; plan removal safely.
+  Note: package-install events are Android 14 (API 34)+; on older devices rely on the known-bad APK rule.
+references:
+  - https://github.com/AssoEchap/stalkerware-indicators
+author: CabaneLab
+date: 2026-12-04
+logsource:
+  product: android
+  service: security_log
+detection:
+  sel:
+    tag: PACKAGE_INSTALLED
+    package_name|expand: '%faro_known_stalkerware_pkg%'
+  condition: sel
+fields:
+  - package_name
+  - version_code
+falsepositives:
+  - A dual-use app (e.g. an anti-theft or parental tool) that a package-name list cannot tell apart from stalkerware.
+level: high
+tags:
+  - attack.collection
+  - attack.t1636

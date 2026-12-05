@@ -1,0 +1,31 @@
+title: Install-unknown-sources restriction removed
+id: d4e5f607-1829-43a4-b5c6-d7e8f9012345
+status: experimental
+description: |
+  A device restriction that blocks installing apps from unknown sources was removed.
+  What: the phone will now accept sideloaded apps.
+  Why it matters: it is a common first step to sideload stalkerware or a RAT.
+  Check: was this a deliberate, explained change? A silent removal is suspicious.
+references:
+  - https://developer.android.com/reference/android/os/UserManager#DISALLOW_INSTALL_UNKNOWN_SOURCES
+author: CabaneLab
+date: 2026-12-04
+logsource:
+  product: android
+  service: security_log
+detection:
+  sel:
+    tag: USER_RESTRICTION_REMOVED
+    restriction:
+      - no_install_unknown_sources
+      - no_install_unknown_sources_globally
+  condition: sel
+fields:
+  - restriction
+  - admin_package
+falsepositives:
+  - An administrator intentionally relaxing policy on a managed device.
+level: medium
+tags:
+  - attack.defense-evasion
+  - attack.t1629

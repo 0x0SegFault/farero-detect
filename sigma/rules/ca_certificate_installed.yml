@@ -1,0 +1,30 @@
+title: CA certificate installed on managed device
+id: 7b1e9c2a-0f4d-4a3b-9e21-1a2b3c4d5e6f
+status: experimental
+description: |
+  A new trusted CA certificate was installed. A rogue CA lets an adversary intercept
+  and decrypt TLS traffic (adversary-in-the-middle).
+  What: someone added a certificate authority the phone will now trust.
+  Why it matters: it is a common step to wiretap a target's encrypted traffic.
+  Check: was this your MDM/VPN? If not, treat the device as monitored and investigate.
+references:
+  - https://developer.android.com/reference/android/app/admin/SecurityLog
+author: CabaneLab
+date: 2026-12-04
+logsource:
+  product: android
+  service: security_log
+detection:
+  sel:
+    tag: CERT_AUTHORITY_INSTALLED
+    outcome: success
+  condition: sel
+fields:
+  - cert_subject
+  - user_id
+falsepositives:
+  - Enterprise MDM or corporate VPN pushing its own root CA (expected on managed fleets).
+level: high
+tags:
+  - attack.credential-access
+  - attack.t1638

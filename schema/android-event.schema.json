@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/0x0SegFault/faro-detect/schema/android-event.schema.json",
+  "title": "Faro Android Event",
+  "description": "A normalized Android security event. Envelope plus tag-specific fields. See event-model.md.",
+  "type": "object",
+  "required": ["timestamp", "event_id", "tag", "category", "source", "device_id"],
+  "properties": {
+    "timestamp": { "type": "string", "format": "date-time" },
+    "event_id": { "type": "integer", "minimum": 0, "description": "64-bit monotonic id from the security log." },
+    "tag": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9_]+$",
+      "description": "Normalized SecurityLog tag, TAG_ prefix dropped."
+    },
+    "category": {
+      "type": "string",
+      "enum": ["process", "package", "auth", "admin", "crypto", "network", "media", "system"]
+    },
+    "source": {
+      "type": "string",
+      "enum": ["security_log", "logcat", "intrusion_log"]
+    },
+    "device_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Random per-enrollment id. MUST NOT be a hardware identifier (IMEI, serial, MAC), phone number or account."
+    },
+    "collector_version": { "type": "string" },
+    "log_level": { "type": "string", "enum": ["info", "warn", "error"], "description": "Event severity (security_log, API 34+)." },
+
+    "process_name": { "type": "string" },
+    "pid": { "type": "integer" },
+    "uid": { "type": "integer" },
+    "seinfo": { "type": "string" },
+    "apk_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+
+    "package_name": { "type": "string" },
+    "version_code": { "type": "integer", "description": "Android versionCode (64-bit)." },
+
+    "cert_subject": { "type": "string" },
+    "user_id": { "type": "integer" },
+    "outcome": { "type": "string", "enum": ["success", "failure"] },
+    "restriction": { "type": "string" },
+    "admin_package": { "type": "string" },
+    "command": { "type": "string" },
+    "path": { "type": "string" },
+    "enabled": { "type": "boolean" },
+    "password_complexity": { "type": "string" },
+
+    "key_alias": { "type": "string" },
+    "reason": { "type": "string" },
+
+    "bssid": { "type": "string" },
+    "address": { "type": "string" },
+
+    "mount_point": { "type": "string" },
+    "volume_label": { "type": "string" },
+
+    "verified_boot_state": { "type": "string", "enum": ["green", "yellow", "orange"] },
+    "verity_mode": { "type": "string" }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "tag": { "const": "APP_PROCESS_START" } } },
+      "then": { "required": ["process_name", "uid"] }
+    },
+    {
+      "if": { "properties": { "tag": { "const": "CERT_AUTHORITY_INSTALLED" } } },
+      "then": { "required": ["cert_subject"] }
+    },
+    {
+      "if": { "properties": { "tag": { "const": "OS_STARTUP" } } },
+      "then": { "required": ["verified_boot_state"] }
+    }
+  ],
+  "additionalProperties": false
+}

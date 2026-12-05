@@ -1,0 +1,18 @@
+name: faro-android-ioc-elastic
+priority: 30
+# Elastic has no query-time lookup subsearch (unlike Splunk's inputlookup), so the IOC
+# feed is inlined at CONVERT time from feed files that faro-intel maintains. Re-convert
+# when the feed changes (or run IOC matching at ingest with an Elastic enrich policy;
+# see docs/sigma-backend.md). Needs PYSIGMA_ALLOW_EXTERNAL_SOURCES=1 (pySigma guards
+# reading external files during conversion).
+transformations:
+  - id: faro_resolve_known_bad_apk
+    type: file_placeholders
+    path: feeds/faro_known_bad_apk
+    include:
+      - faro_known_bad_apk
+  - id: faro_resolve_known_stalkerware_pkg
+    type: file_placeholders
+    path: feeds/faro_known_stalkerware_pkg
+    include:
+      - faro_known_stalkerware_pkg

@@ -1,0 +1,18 @@
+version: 2
+updates:
+  # Sigma tool versions for CI (.github/requirements-ci.txt). The pySigma packages
+  # move together: a backend often needs the matching pySigma release.
+  - package-ecosystem: pip
+    directory: /.github
+    schedule:
+      interval: monthly
+    groups:
+      sigma:
+        patterns: ["sigma-cli", "pySigma*", "pysigma*"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]

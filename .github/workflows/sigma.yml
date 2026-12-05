@@ -1,0 +1,71 @@
+name: Sigma rules
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Workflows (including ones from forks) only get read access to the repository.
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # Cancel older runs only on pull requests: a cancelled run on main shows as failing.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  sigma:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: .github/requirements-ci.txt
+      - name: Tools
+        run: pip install -r .github/requirements-ci.txt
+
+      # Fails on any rule error and on any validation issue, except one known gap:
+      # pySigma bundles only the Enterprise ATT&CK dataset, so it reports every Mobile
+      # ATT&CK tag (T1461, T1626, T1629, T1636, T1638, ...) as InvalidATTACKTagIssue.
+      # The tags are correct. The "attacktag" validator is skipped until pySigma knows
+      # Mobile ATT&CK (see docs/sigma-backend.md).
+      - name: Check rules
+        run: sigma check --fail-on-issues --exclude attacktag sigma/rules/
+
+      - name: Event schema is valid JSON Schema
+        run: check-jsonschema --check-metaschema schema/android-event.schema.json
+
+      - name: Convert to Splunk SPL
+        run: |
+          mkdir -p out
+          sigma convert -t splunk -p sigma/pipeline/android.yml -p sigma/pipeline/android-ioc-splunk.yml \
+            sigma/rules/ -o out/splunk.spl
+          cat out/splunk.spl
+
+      # The Elastic IOC pipeline inlines the feed files at convert time, which pySigma
+      # allows only with PYSIGMA_ALLOW_EXTERNAL_SOURCES=1. On lucene a correlation rule
+      # gives a query DSL object while plain rules give query strings, and the backend
+      # refuses to mix both in one run, so each correlation file converts on its own.
+      - name: Convert to Elastic Lucene
+        env:
+          PYSIGMA_ALLOW_EXTERNAL_SOURCES: "1"
+        run: |
+          set -euo pipefail
+          PIPES="-p sigma/pipeline/android-elastic.yml -p sigma/pipeline/android-ioc-elastic.yml"
+          mapfile -t PLAIN < <(grep -L '^correlation:' sigma/rules/*.yml)
+          mapfile -t CORR < <(grep -l '^correlation:' sigma/rules/*.yml || true)
+          sigma convert -t lucene $PIPES "${PLAIN[@]}" -o out/elastic.lucene
+          cat out/elastic.lucene
+          for f in "${CORR[@]}"; do
+            name=$(basename "$f" .yml)
+            sigma convert -t lucene $PIPES "$f" -o "out/elastic-$name.json"
+            cat "out/elastic-$name.json"
+          done
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: converted-queries
+          path: out/

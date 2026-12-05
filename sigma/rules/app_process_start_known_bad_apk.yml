@@ -2,15 +2,17 @@ title: Known-bad APK process started
 id: 2c8f0a1b-3d4e-4f5a-8b6c-7d8e9f0a1b2c
 status: experimental
 description: |
-  A process started from an APK whose SHA-256 is on the farero-intel known-bad feed
-  (stalkerware, spyware, RAT).
+  A process started from an APK whose SHA-256 is on the Farero known-bad list
+  (farero_known_bad_apk: stalkerware samples from Echap, plus farero-intel results).
   What: a known surveillance app is running on the device.
   Why it matters: this is a direct hit, not a heuristic.
   Check: identify the package, preserve evidence, follow a safety plan before removal.
 references:
   - https://developer.android.com/reference/android/app/admin/SecurityLog#TAG_APP_PROCESS_START
+  - https://github.com/AssoEchap/stalkerware-indicators
 author: CabaneLab
 date: 2026-12-04
+modified: 2026-12-05
 logsource:
   product: android
   service: security_log

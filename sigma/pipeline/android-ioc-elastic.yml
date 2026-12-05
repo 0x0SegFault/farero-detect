@@ -1,18 +1,24 @@
 name: farero-android-ioc-elastic
 priority: 30
-# Elastic has no query-time lookup subsearch (unlike Splunk's inputlookup), so the IOC
-# feed is inlined at CONVERT time from feed files that farero-intel maintains. Re-convert
-# when the feed changes (or run IOC matching at ingest with an Elastic enrich policy;
-# see docs/sigma-backend.md). Needs PYSIGMA_ALLOW_EXTERNAL_SOURCES=1 (pySigma guards
-# reading external files during conversion).
+# Elastic has no query-time lookup subsearch (unlike Splunk's inputlookup). Inlining the
+# feeds at convert time does not work either: pySigma stops at 200 values per placeholder,
+# and the Echap lists are larger. So Elastic matches IOCs at INGEST time:
+#
+#   1. Load each file in feeds/ into an enrich source index (one document per value,
+#      with the list name and the family name from iocs/farero-iocs.json).
+#   2. An ingest pipeline runs one enrich processor per list on its event field and, on a
+#      match, appends the list name to farero.ioc.list and the family to farero.ioc.family.
+#
+# This pipeline turns each IOC placeholder into a check on that field. The rules do not
+# change when the feeds change; re-run the enrich policy instead. See docs/sigma-backend.md.
+# The expression is Lucene syntax: use it with -t lucene.
 transformations:
-  - id: farero_resolve_known_bad_apk
-    type: file_placeholders
-    path: feeds/farero_known_bad_apk
+  - id: farero_resolve_ioc_enrich
+    type: query_expression_placeholders
+    expression: 'farero.ioc.list:{id}'
     include:
+      - farero_stalkerware_pkg
+      - farero_stalkerware_cert_sha1
+      - farero_stalkerware_domain
+      - farero_stalkerware_ip
       - farero_known_bad_apk
-  - id: farero_resolve_known_stalkerware_pkg
-    type: file_placeholders
-    path: feeds/farero_known_stalkerware_pkg
-    include:
-      - farero_known_stalkerware_pkg

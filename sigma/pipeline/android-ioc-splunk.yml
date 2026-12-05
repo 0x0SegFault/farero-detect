@@ -5,18 +5,20 @@
 # `|expand` marks the value as a placeholder; it is NOT resolved by a sigma-cli
 # flag. A placeholder transformation in the pipeline resolves it at convert
 # time. This pipeline turns each placeholder into a Splunk `inputlookup`
-# subsearch, so the feed lives as a Splunk lookup table (CSV) that farero-intel
-# refreshes. Rules never need re-converting when the feed changes.
+# subsearch, so the feed lives as a Splunk lookup table (CSV) that you refresh
+# from feeds/. Rules never need re-converting when the feed changes.
 #
 # Priority 30 runs this AFTER the core pipeline (priority 20) so the subsearch
-# references the mapped backend field name (e.g. file_hash, app).
+# references the mapped backend field name (e.g. file_hash, app, query, dest_ip).
+# Each lookup CSV needs one column named like that backend field. The values are
+# the files in feeds/ (one value per line), made by scripts/import_echap.py.
 #
 #   sigma convert -t splunk \
 #       -p sigma/pipeline/android.yml \
 #       -p sigma/pipeline/android-ioc-splunk.yml \
 #       sigma/rules/
 #
-# Point farero-intel at the lookup names below (farero_known_bad_apk.csv etc.).
+# The lookup names below are the IOC pack list names (iocs/farero-iocs.json) + .csv.
 # See docs/sigma-backend.md for the file_placeholders and value_placeholders
 # alternatives (inline the feed at convert time instead of a Splunk lookup).
 name: farero-android-ioc-splunk
@@ -26,5 +28,8 @@ transformations:
     type: query_expression_placeholders
     expression: '{field} IN [| inputlookup {id} | fields {field}]'
     mapping:
+      farero_stalkerware_pkg: farero_stalkerware_pkg.csv
+      farero_stalkerware_cert_sha1: farero_stalkerware_cert_sha1.csv
+      farero_stalkerware_domain: farero_stalkerware_domain.csv
+      farero_stalkerware_ip: farero_stalkerware_ip.csv
       farero_known_bad_apk: farero_known_bad_apk.csv
-      farero_known_stalkerware_pkg: farero_known_stalkerware_pkg.csv

@@ -1,17 +1,23 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: EUPL-1.2
-"""Export the on-device rule subset as farero-rules.json for farero-collector.
+"""Export the on-device rule subset and the IOC pack for farero-collector.
 
-farero-detect is the single source of truth for detection logic. The phone runs only simple
-rules (field equals, field in a list, one "not" filter) and event_count correlations. This
+farero-detect is the single source of truth for detection logic. The phone runs only
+simple rules and event_count correlations (contract v0.2, docs/contract-v0.2.md). This
 script converts those Sigma rules into the compact JSON that the collector's SigmaMatcher
-reads. It stops with an error on anything the phone cannot run, so a rule can never be
-dropped or changed in silence.
+reads (farero-rules.json), and checks and copies the IOC pack (farero-iocs.json). It stops
+with an error on anything the phone cannot run, so a rule can never be dropped or changed
+in silence.
 
-    python3 scripts/export_device_rules.py > ../farero-collector/app/src/main/assets/farero-rules.json
-    python3 scripts/export_device_rules.py --check ../farero-collector/app/src/main/assets/farero-rules.json
+    python3 scripts/export_device_rules.py > farero-rules.json
+    python3 scripts/export_device_rules.py --collector ../farero-collector
+    python3 scripts/export_device_rules.py --check ../farero-collector/app/src/main/assets/farero-rules.json \\
+        --check-iocs ../farero-collector/app/src/main/assets/farero-iocs.json
 """
+from __future__ import annotations
+
 import argparse
+import ipaddress
 import json
 import pathlib
 import re
@@ -26,9 +32,62 @@ DEVICE_RULES = {
     "c3d4e5f6-0718-4293-a4b5-c6d7e8f90123": "farero_verified_boot_not_green",
     "d4e5f607-1829-43a4-b5c6-d7e8f9012345": "farero_unknown_sources_restriction_removed",
     "b2c3d4e5-f607-4182-93a4-b5c6d7e8f901": "farero_keyguard_bruteforce",
+    "9f3a7b1c-2d8e-4c5f-a1b2-c3d4e5f60718": "farero_pkg_install_stalkerware",
+    "2c8f0a1b-3d4e-4f5a-8b6c-7d8e9f0a1b2c": "farero_process_known_bad_apk",
+    "a27819dd-1dfb-41b4-b33a-9a136ab0de9f": "farero_dns_stalkerware_domain",
+    "b0cbac7c-c526-42ae-8e4a-01f34ecc7c28": "farero_connect_stalkerware_ip",
+    "b9cb6d08-e46c-4c52-a481-d6ede3732869": "farero_app_stalkerware_package",
+    "b9ab436c-2f1f-4e96-b79f-48a726b87c93": "farero_app_stalkerware_cert",
+    "5a1ada3e-f0d2-47aa-8c0b-a8cd9b9ab616": "farero_app_hidden_accessibility",
+    "c8852c81-87d3-4316-868c-625f050e59e0": "farero_app_sideloaded_admin",
+    "d9b9a3f7-40e6-4c50-bb3e-9fcb654b9563": "farero_posture_adb_enabled",
 }
-FORMAT_VERSION = "0.1.0"
+FORMAT_VERSION = "0.2.0"
 UNITS = {"s": 1, "m": 60, "h": 3600, "d": 86400}
+
+# Logsource (one key besides product: android) -> event tag the logsource implies.
+# None = the rule must set `tag` itself (security_log has many tags).
+LOGSOURCE_TAGS = {
+    ("service", "security_log"): None,
+    ("category", "dns_query"): "DNS_QUERY",
+    ("category", "network_connection"): "NETWORK_CONNECT",
+    ("service", "app_inventory"): "APP_INVENTORY",
+    ("service", "net_stats"): "APP_DATA_USAGE",
+    ("service", "posture"): "DEVICE_POSTURE",
+}
+# An IOC match on these fields also matches subdomains of a list entry.
+DOMAIN_FIELDS = {"dns_query"}
+STRING_MODIFIERS = ("endswith", "startswith", "contains")
+# Key order in a rule; the collector does not care, but a stable order gives clean diffs.
+RULE_KEYS = ("id", "level", "tag", "equals", "in", "not", "ioc", "true", "false", "null",
+             "endswith", "startswith", "contains", "correlation")
+
+# IOC pack (contract v0.2): list name -> type, and a check per type.
+IOC_LISTS = {
+    "farero_stalkerware_pkg": "package",
+    "farero_stalkerware_cert_sha1": "cert_sha1",
+    "farero_stalkerware_domain": "domain",
+    "farero_stalkerware_ip": "ip",
+    "farero_known_bad_apk": "apk_sha256",
+}
+_DOMAIN_RE = re.compile(r"^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+(xn--[a-z0-9-]+|[a-z]{2,63})$")
+
+
+def _is_ip(v: str) -> bool:
+    try:
+        return str(ipaddress.ip_address(v)) == v
+    except ValueError:
+        return False
+
+
+IOC_CHECKS = {
+    "package": re.compile(r"^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)+$").match,
+    "cert_sha1": re.compile(r"^[0-9A-F]{40}$").match,
+    "cert_sha256": re.compile(r"^[0-9A-F]{64}$").match,
+    "domain": _DOMAIN_RE.match,
+    "ip": _is_ip,
+    "apk_sha256": re.compile(r"^[0-9a-f]{64}$").match,
+}
 
 
 class Unsupported(Exception):
@@ -45,53 +104,81 @@ def load_rules(rules_dir: pathlib.Path) -> list:
     return docs
 
 
-def selection(block, where: str):
-    """A Sigma selection map -> (equals, in). No modifiers: the phone matches plain values."""
+def _strings(value, where: str, field: str) -> list:
+    values = value if isinstance(value, list) else [value]
+    if not values or not all(isinstance(v, (str, int)) and not isinstance(v, bool) for v in values):
+        raise Unsupported(f"{where}: '{field}' needs a string or a list of strings")
+    return [str(v) for v in values]
+
+
+def selection(block, where: str) -> dict:
+    """A Sigma selection map -> the device keys (equals, in, ioc, true, false, null, ...)."""
     if not isinstance(block, dict):
         raise Unsupported(f"{where}: only a field map can run on the phone")
-    equals, in_list = {}, {}
-    for field, value in block.items():
-        if "|" in field:
-            raise Unsupported(f"{where}: modifier in '{field}' cannot run on the phone")
-        if isinstance(value, list):
-            in_list[field] = [str(v) for v in value]
-        elif isinstance(value, bool):
-            equals[field] = "true" if value else "false"
-        elif isinstance(value, (str, int)):
-            equals[field] = str(value)
+    out: dict = {}
+    for key, value in block.items():
+        field, *mods = key.split("|")
+        if not mods:
+            if value is None:
+                out.setdefault("null", []).append(field)
+            elif isinstance(value, bool):
+                out.setdefault("true" if value else "false", []).append(field)
+            elif isinstance(value, list):
+                out.setdefault("in", {})[field] = _strings(value, where, field)
+            elif isinstance(value, (str, int)):
+                out.setdefault("equals", {})[field] = str(value)
+            else:
+                raise Unsupported(f"{where}: value of '{field}' cannot run on the phone")
+        elif mods == ["expand"]:
+            m = re.fullmatch(r"%([a-z0-9_]+)%", value) if isinstance(value, str) else None
+            if not m:
+                raise Unsupported(f"{where}: '{key}' must be one placeholder like '%list_name%'")
+            match = "domain" if field in DOMAIN_FIELDS else "exact"
+            out.setdefault("ioc", {})[field] = {"list": m.group(1), "match": match}
+        elif len(mods) == 1 and mods[0] in STRING_MODIFIERS:
+            out.setdefault(mods[0], {})[field] = _strings(value, where, field)
         else:
-            raise Unsupported(f"{where}: value of '{field}' cannot run on the phone")
-    return equals, in_list
+            raise Unsupported(f"{where}: modifier in '{key}' cannot run on the phone")
+    return out
+
+
+def logsource_tag(doc: dict, where: str):
+    ls = dict(doc.get("logsource", {}))
+    if ls.pop("product", None) != "android" or len(ls) != 1:
+        raise Unsupported(f"{where}: the phone needs product android and one service or category")
+    key = next(iter(ls.items()))
+    if key not in LOGSOURCE_TAGS:
+        raise Unsupported(f"{where}: logsource {key[0]}: {key[1]} cannot run on the phone")
+    return LOGSOURCE_TAGS[key]
 
 
 def simple_rule(doc: dict, device_id: str) -> dict:
     where = f"{doc['_file']} ({doc.get('title')})"
-    ls = doc.get("logsource", {})
-    if ls.get("product") != "android" or ls.get("service") != "security_log":
-        raise Unsupported(f"{where}: the phone reads only product android, service security_log")
+    implied_tag = logsource_tag(doc, where)
     det = doc["detection"]
     cond = det["condition"].strip()
     m = re.fullmatch(r"(\w+)(?:\s+and\s+not\s+(\w+))?", cond)
     if not m:
         raise Unsupported(f"{where}: condition '{cond}' cannot run on the phone")
-    equals, in_list = selection(det[m.group(1)], where)
-    tag = equals.pop("tag", None)
-    if "tag" in in_list:
+    parts = selection(det[m.group(1)], where)
+    if "tag" in parts.get("in", {}):
         raise Unsupported(f"{where}: a list of tags cannot run on the phone")
+    tag = parts.get("equals", {}).pop("tag", None)
+    if not parts.get("equals", True):
+        del parts["equals"]
+    if implied_tag and tag and tag != implied_tag:
+        raise Unsupported(f"{where}: tag {tag} does not fit the logsource ({implied_tag})")
+    tag = tag or implied_tag
+    if not tag:
+        raise Unsupported(f"{where}: a security_log rule must set 'tag'")
 
-    rule = {"id": device_id, "level": doc.get("level", "medium")}
-    if tag:
-        rule["tag"] = tag
-    if equals:
-        rule["equals"] = equals
-    if in_list:
-        rule["in"] = in_list
+    rule = {"id": device_id, "level": doc.get("level", "medium"), "tag": tag, **parts}
     if m.group(2):
-        not_equals, not_in = selection(det[m.group(2)], where)
-        if not_in:
-            raise Unsupported(f"{where}: a 'not' filter with a list cannot run on the phone")
-        rule["not"] = not_equals
-    return rule
+        not_parts = selection(det[m.group(2)], where)
+        if set(not_parts) != {"equals"}:
+            raise Unsupported(f"{where}: a 'not' filter can only hold plain field values")
+        rule["not"] = not_parts["equals"]
+    return {k: rule[k] for k in RULE_KEYS if k in rule}
 
 
 def correlation_rule(doc: dict, device_id: str, by_ref: dict) -> dict:
@@ -131,7 +218,7 @@ def source_ref(repo: pathlib.Path) -> str:
         return "farero-detect@unknown"
 
 
-def export(repo: pathlib.Path) -> dict:
+def export(repo: pathlib.Path, ioc_lists: set | None = None) -> dict:
     docs = load_rules(repo / "sigma" / "rules")
     by_ref = {}
     for d in docs:
@@ -148,33 +235,109 @@ def export(repo: pathlib.Path) -> dict:
     missing = set(DEVICE_RULES) - seen
     if missing:
         raise Unsupported(f"device rules not found in sigma/rules: {sorted(missing)}")
+    if ioc_lists is not None:
+        for r in rules:
+            for field, ref in r.get("ioc", {}).items():
+                if ref["list"] not in ioc_lists:
+                    raise Unsupported(f"{r['id']}: IOC list '{ref['list']}' is not in the IOC pack")
     rules.sort(key=lambda r: list(DEVICE_RULES.values()).index(r["id"]))
     return {"version": FORMAT_VERSION, "source_ref": source_ref(repo), "rules": rules}
 
 
+def check_ioc_pack(pack: dict, feeds_dir: pathlib.Path | None = None) -> None:
+    """Fail unless the pack has the contract format. With feeds_dir, the feed files must
+    hold the same values as the pack (the SIEM and the phone must match the same IOCs)."""
+    if set(pack) != {"version", "source_ref", "lists", "attribution"}:
+        raise Unsupported(f"IOC pack: keys must be version, source_ref, lists, attribution, not {sorted(pack)}")
+    if not isinstance(pack["version"], str) or not re.fullmatch(r"\d+\.\d+\.\d+", pack["version"]):
+        raise Unsupported("IOC pack: version must look like 0.2.0")
+    lists = pack["lists"]
+    for name, want in IOC_LISTS.items():
+        lst = lists.get(name)
+        if not isinstance(lst, dict) or lst.get("type") != want or not isinstance(lst.get("entries"), dict):
+            raise Unsupported(f"IOC pack: list {name} must have type {want} and an entries map")
+    for name, lst in lists.items():
+        test = IOC_CHECKS.get(lst.get("type"))
+        if test is None:
+            raise Unsupported(f"IOC pack: list {name} has an unknown type {lst.get('type')!r}")
+        bad = [v for v, fam in lst["entries"].items() if not test(v) or not isinstance(fam, str) or not fam]
+        if bad:
+            raise Unsupported(f"IOC pack: list {name} has bad entries, e.g. {bad[:3]}")
+        if feeds_dir is not None and (feeds_dir / name).exists():
+            feed = [x for x in (feeds_dir / name).read_text(encoding="utf-8").splitlines() if x]
+            if sorted(feed) != sorted(lst["entries"]):
+                raise Unsupported(f"feeds/{name} does not match the IOC pack. Run scripts/import_echap.py.")
+    attr = pack["attribution"]
+    if not isinstance(attr, list) or not attr or not all(
+            isinstance(a, dict) and a.get("name") and a.get("url") and a.get("license") for a in attr):
+        raise Unsupported("IOC pack: attribution needs name, url and license for each source")
+
+
+def export_iocs(repo: pathlib.Path) -> dict:
+    pack = json.loads((repo / "iocs" / "farero-iocs.json").read_text(encoding="utf-8"))
+    check_ioc_pack(pack, repo / "feeds")
+    pack["source_ref"] = source_ref(repo)
+    return pack
+
+
+def _same(have_path: str, want: dict) -> bool:
+    have = json.loads(pathlib.Path(have_path).read_text(encoding="utf-8"))
+    a, b = dict(have), dict(want)
+    a.pop("source_ref", None)
+    b.pop("source_ref", None)
+    return a == b
+
+
+def _write(path: pathlib.Path, data: dict, compact: bool = False) -> None:
+    text = (json.dumps(data, separators=(",", ":"), ensure_ascii=False) if compact
+            else json.dumps(data, indent=2, ensure_ascii=False))
+    path.write_text(text + "\n", encoding="utf-8")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--rules-out", metavar="FILE", help="write farero-rules.json here (default: stdout)")
+    ap.add_argument("--iocs-out", metavar="FILE", help="write farero-iocs.json here")
+    ap.add_argument("--collector", metavar="DIR",
+                    help="farero-collector checkout: write both files to its app/src/main/assets/")
     ap.add_argument("--check", metavar="FILE",
                     help="compare with an existing farero-rules.json (source_ref is ignored); exit 1 on drift")
+    ap.add_argument("--check-iocs", metavar="FILE",
+                    help="compare with an existing farero-iocs.json (source_ref is ignored); exit 1 on drift")
     args = ap.parse_args()
     repo = pathlib.Path(__file__).resolve().parent.parent
     try:
-        out = export(repo)
+        iocs = export_iocs(repo)
+        out = export(repo, set(iocs["lists"]))
     except Unsupported as e:
         print(f"error: {e}", file=sys.stderr)
         return 2
-    if args.check:
-        have = json.loads(pathlib.Path(args.check).read_text(encoding="utf-8"))
-        a, b = dict(have), dict(out)
-        a.pop("source_ref", None)
-        b.pop("source_ref", None)
-        if a != b:
-            print(f"DRIFT: {args.check} does not match the Sigma rules. Re-export it.", file=sys.stderr)
-            print(json.dumps(out, indent=2), file=sys.stderr)
-            return 1
-        print(f"ok: {args.check} matches the Sigma rules ({len(out['rules'])} device rules)")
-        return 0
-    print(json.dumps(out, indent=2))
+
+    if args.check or args.check_iocs:
+        drift = False
+        for path, data, what in ((args.check, out, "Sigma rules"), (args.check_iocs, iocs, "IOC pack")):
+            if not path:
+                continue
+            if _same(path, data):
+                n = len(data["rules"]) if "rules" in data else sum(len(x["entries"]) for x in data["lists"].values())
+                print(f"ok: {path} matches the {what} ({n} {'device rules' if 'rules' in data else 'IOCs'})")
+            else:
+                print(f"DRIFT: {path} does not match the {what}. Re-export it.", file=sys.stderr)
+                drift = True
+        return 1 if drift else 0
+
+    rules_out, iocs_out = args.rules_out, args.iocs_out
+    if args.collector:
+        assets = pathlib.Path(args.collector) / "app" / "src" / "main" / "assets"
+        rules_out = rules_out or str(assets / "farero-rules.json")
+        iocs_out = iocs_out or str(assets / "farero-iocs.json")
+    if rules_out:
+        _write(pathlib.Path(rules_out), out)
+    else:
+        print(json.dumps(out, indent=2, ensure_ascii=False))
+    if iocs_out:
+        # Compact: the pack ships inside the APK.
+        _write(pathlib.Path(iocs_out), iocs, compact=True)
     return 0
 
 

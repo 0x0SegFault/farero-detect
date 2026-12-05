@@ -116,10 +116,14 @@ def ip_text(value: str) -> str | None:
         return None
 
 
+def is_public(addr) -> bool:
+    """A private, loopback or reserved address would match normal traffic on many phones."""
+    return addr.is_global
+
+
 def add_ip(lists: Lists, ip: str, family: str, what: str) -> None:
-    # A private, loopback or reserved address would match normal traffic on many phones.
     addr = ipaddress.ip_address(ip)
-    if not addr.is_global:
+    if not is_public(addr):
         lists.reject(f"{what}: not a public address", ip, family)
     elif any(addr in net for net in SHARED_CDN_NETWORKS if net.version == addr.version):
         lists.reject(f"{what}: shared CDN address", ip, family)

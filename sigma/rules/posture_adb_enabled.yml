@@ -1,0 +1,29 @@
+title: USB debugging is enabled
+id: d9b9a3f7-40e6-4c50-bb3e-9fcb654b9563
+status: experimental
+description: |
+  The device posture shows that USB debugging (adb) is on.
+  What: a computer connected by cable can install apps and read data on the phone.
+  Why it matters: a person with a short time alone with the phone can use adb to install stalkerware without the app store.
+  Check: did the owner turn on USB debugging? If not, turn it off in Developer options and look for new apps.
+references:
+  - https://developer.android.com/tools/adb
+  - https://attack.mitre.org/techniques/T1458/
+author: CabaneLab
+date: 2026-12-05
+logsource:
+  product: android
+  service: posture
+detection:
+  selection:
+    adb_enabled: true
+  condition: selection
+fields:
+  - adb_enabled
+  - developer_options
+falsepositives:
+  - Developers and testers who use adb on purpose.
+level: low
+tags:
+  - attack.initial-access
+  - attack.t1458

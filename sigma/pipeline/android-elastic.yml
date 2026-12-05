@@ -26,6 +26,41 @@ transformations:
       path: file.path
       key_alias: farero.key_alias
       bssid: farero.bssid
+      # v0.2 sources. ECS where a field exists, farero.* where ECS has none.
+      dns_query: dns.question.name
+      resolved_ips: dns.resolved_ip
+      resolved_count: farero.dns.resolved_count
+      dst_ip: destination.ip
+      dst_port: destination.port
+      change: farero.app.change
+      app_label: farero.app.label
+      installer_package: farero.app.installer
+      signing_cert_sha1: farero.app.signing_cert.sha1
+      signing_cert_sha256: farero.app.signing_cert.sha256
+      first_install_time: package.installed
+      system_app: farero.app.system
+      launcher_visible: farero.app.launcher_visible
+      accessibility_service: farero.app.accessibility_service
+      device_admin: farero.app.device_admin
+      notification_listener: farero.app.notification_listener
+      input_method: farero.app.input_method
+      permissions: farero.app.permissions
+      network_type: farero.net_stats.network_type
+      rx_bytes: farero.net_stats.rx_bytes
+      tx_bytes: farero.net_stats.tx_bytes
+      period_start: event.start
+      period_end: event.end
+      adb_enabled: farero.posture.adb_enabled
+      developer_options: farero.posture.developer_options
+      security_patch: farero.posture.security_patch
+      user_ca_count: farero.posture.user_ca_count
+      auto_time: farero.posture.auto_time
+      lock_secure: farero.posture.lock_secure
+      # Generic Sigma field names (community dns_query / network_connection rules).
+      QueryName: dns.question.name
+      QueryResults: dns.resolved_ip
+      DestinationIp: destination.ip
+      DestinationPort: destination.port
     rule_conditions:
       - type: logsource
         product: android
@@ -53,3 +88,48 @@ transformations:
       - type: logsource
         product: android
         service: intrusion_log
+  - id: farero_android_source_network_log_dns
+    type: add_condition
+    conditions:
+      farero.source: network_log
+      farero.tag: DNS_QUERY
+    rule_conditions:
+      - type: logsource
+        product: android
+        category: dns_query
+  - id: farero_android_source_network_log_connect
+    type: add_condition
+    conditions:
+      farero.source: network_log
+      farero.tag: NETWORK_CONNECT
+    rule_conditions:
+      - type: logsource
+        product: android
+        category: network_connection
+  - id: farero_android_source_app_inventory
+    type: add_condition
+    conditions:
+      farero.source: app_inventory
+      farero.tag: APP_INVENTORY
+    rule_conditions:
+      - type: logsource
+        product: android
+        service: app_inventory
+  - id: farero_android_source_net_stats
+    type: add_condition
+    conditions:
+      farero.source: net_stats
+      farero.tag: APP_DATA_USAGE
+    rule_conditions:
+      - type: logsource
+        product: android
+        service: net_stats
+  - id: farero_android_source_posture
+    type: add_condition
+    conditions:
+      farero.source: posture
+      farero.tag: DEVICE_POSTURE
+    rule_conditions:
+      - type: logsource
+        product: android
+        service: posture

@@ -1,0 +1,31 @@
+title: Connection to a known stalkerware IP address
+id: b0cbac7c-c526-42ae-8e4a-01f34ecc7c28
+status: experimental
+description: |
+  An app opened a TCP connection to an IP address on the Farero stalkerware IP list
+  (farero_stalkerware_ip, from Echap: stalkerware servers and download sites).
+  What: an app on the phone connected to a server that stalkerware uses.
+  Why it matters: stalkerware sends the stolen data to its server.
+  Check: look at package_name to find the app. Hosting companies give old addresses to new customers, so confirm with a domain or app alert. Make a safety plan before you remove anything.
+references:
+  - https://github.com/AssoEchap/stalkerware-indicators
+  - https://developer.android.com/reference/android/app/admin/ConnectEvent
+author: CabaneLab
+date: 2026-12-05
+logsource:
+  product: android
+  category: network_connection
+detection:
+  selection:
+    dst_ip|expand: '%farero_stalkerware_ip%'
+  condition: selection
+fields:
+  - package_name
+  - dst_ip
+  - dst_port
+falsepositives:
+  - The hosting company gave the address to a new, unrelated customer after the list entry was made.
+level: high
+tags:
+  - attack.command-and-control
+  - attack.t1437

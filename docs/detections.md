@@ -21,9 +21,24 @@ a local domestic-violence service).
 | Lockscreen brute force | 5+ failed unlocks on one device in 5 min | medium | T1461 |
 | Device booted without verified boot | Boot state is not green | high | T1626 |
 | Install-unknown-sources restriction removed | Sideloading is re-enabled | medium | T1629 |
+| DNS lookup of a known stalkerware domain | An app looks up a listed stalkerware host | high | T1437.001 |
+| Connection to a known stalkerware IP address | An app connects to a listed stalkerware address | high | T1437 |
+| Known stalkerware package installed (app inventory) | The app scan finds a listed package | high | T1636 |
+| App signed with a known stalkerware certificate | The app scan finds an app with a listed signing certificate | high | T1636 |
+| Hidden app with an enabled accessibility service | A user app has no icon and an enabled accessibility service | medium | T1628.001, T1453 |
+| Sideloaded app is an active device admin | A user app with no installer is a device admin | medium | T1626.001 |
+| USB debugging is enabled | The posture shows adb on | low | T1458 (closest fit) |
 
-Two of these (known-bad APK, known stalkerware) match against the **farero-intel IOC
-feed** via Sigma placeholders, so the intel repo's output drives detection directly.
+Six of these match against **IOC lists** via Sigma placeholders: the known-bad APK and
+known stalkerware package rules, and the four DNS, IP, package and certificate rules.
+The lists come from Echap's stalkerware indicators (CC-BY-4.0) and can take farero-intel
+results too.
+
+The DNS and connection rules need network logging (Device Owner, API 26+). The app
+inventory rules work on all Android versions. They do not fire on a `removed` event.
+
+T1458 (Replication Through Removable Media) is the closest Mobile technique for
+"adb is on". adb is the way in, not the attack itself.
 
 ## Two tiers
 

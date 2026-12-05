@@ -1,0 +1,32 @@
+title: App signed with a known stalkerware certificate
+id: b9ab436c-2f1f-4e96-b79f-48a726b87c93
+status: experimental
+description: |
+  The app scan found an app signed with a certificate on the Farero stalkerware list
+  (farero_stalkerware_cert_sha1, SHA-1 of the signing certificate, from Echap).
+  What: an app made by a stalkerware vendor is installed, maybe under a new or harmless-looking name.
+  Why it matters: vendors often change the package name to hide, but they rarely change their signing key.
+  Check: open the app list in Settings and look for package_name and app_label. Make a safety plan before you remove anything.
+references:
+  - https://github.com/AssoEchap/stalkerware-indicators
+author: CabaneLab
+date: 2026-12-05
+logsource:
+  product: android
+  service: app_inventory
+detection:
+  selection:
+    signing_cert_sha1|expand: '%farero_stalkerware_cert_sha1%'
+  filter_removed:
+    change: removed
+  condition: selection and not filter_removed
+fields:
+  - package_name
+  - app_label
+  - signing_cert_sha1
+falsepositives:
+  - A vendor that signs both stalkerware and other apps with one key. The alert is then still worth a look.
+level: high
+tags:
+  - attack.collection
+  - attack.t1636

@@ -1,0 +1,33 @@
+title: Known stalkerware package installed (app inventory)
+id: b9cb6d08-e46c-4c52-a481-d6ede3732869
+status: experimental
+description: |
+  The app scan found a package whose name is on the Farero stalkerware list
+  (farero_stalkerware_pkg, from Echap).
+  What: a known stalkerware app is installed on the phone.
+  Why it matters: the app scan works on all Android versions, also when the security log has no install event.
+  Check: open the app list in Settings and look for package_name, also when the app has no icon. Make a safety plan before you remove anything: a sudden removal can warn the person who installed it.
+references:
+  - https://github.com/AssoEchap/stalkerware-indicators
+author: CabaneLab
+date: 2026-12-05
+logsource:
+  product: android
+  service: app_inventory
+detection:
+  selection:
+    package_name|expand: '%farero_stalkerware_pkg%'
+  filter_removed:
+    change: removed
+  condition: selection and not filter_removed
+fields:
+  - package_name
+  - app_label
+  - installer_package
+  - signing_cert_sha1
+falsepositives:
+  - A legitimate app that uses the same package name as a listed app. Check the signing certificate.
+level: high
+tags:
+  - attack.collection
+  - attack.t1636

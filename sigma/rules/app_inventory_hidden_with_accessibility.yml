@@ -1,0 +1,36 @@
+title: Hidden app with an enabled accessibility service
+id: 5a1ada3e-f0d2-47aa-8c0b-a8cd9b9ab616
+status: experimental
+description: |
+  A user-installed app has no launcher icon and has an enabled accessibility service.
+  What: an app you cannot see in the app drawer can read the screen and act for the user.
+  Why it matters: stalkerware hides its icon and uses accessibility to read messages, record the screen and stop its removal.
+  Check: Settings > Accessibility lists the enabled services. Did the owner turn this one on? Make a safety plan before you turn it off or remove the app.
+references:
+  - https://developer.android.com/reference/android/accessibilityservice/AccessibilityService
+  - https://attack.mitre.org/techniques/T1628/001/
+author: CabaneLab
+date: 2026-12-05
+logsource:
+  product: android
+  service: app_inventory
+detection:
+  selection:
+    launcher_visible: false
+    accessibility_service: true
+    system_app: false
+  filter_removed:
+    change: removed
+  condition: selection and not filter_removed
+fields:
+  - package_name
+  - app_label
+  - installer_package
+falsepositives:
+  - Real assistive tools without an icon (screen readers, switch access, automation tools) that the owner installed.
+level: medium
+tags:
+  - attack.defense-evasion
+  - attack.t1628.001
+  - attack.collection
+  - attack.t1453

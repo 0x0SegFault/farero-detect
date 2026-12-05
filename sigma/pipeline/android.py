@@ -23,7 +23,7 @@ Two important facts about how this is actually used:
    This file is the canonical, programmatic form of those pipelines and the
    source for the plugin package.
 
-2. IOC-feed placeholders (%farero_known_bad_apk%, %farero_known_stalkerware_pkg%)
+2. IOC-feed placeholders (%farero_known_bad_apk%, %farero_stalkerware_pkg%, ...)
    are resolved by a *placeholder transformation* in the pipeline, not by a
    sigma-cli flag. `|expand` in a rule marks a value as a placeholder; a
    transformation (value_placeholders / file_placeholders /
@@ -68,12 +68,49 @@ FIELD_MAP = {
     "admin_package": "admin_app",
     "verified_boot_state": "boot_state",
     "outcome": "action",
+    # v0.2 sources: CIM names where the DNS, Network Traffic and Change models have one.
+    "dns_query": "query",
+    "resolved_ips": "answer",
+    "resolved_count": "answer_count",
+    "dst_ip": "dest_ip",
+    "dst_port": "dest_port",
+    "change": "change_type",
+    "installer_package": "installer",
+    "rx_bytes": "bytes_in",
+    "tx_bytes": "bytes_out",
+    # Generic Sigma field names (community dns_query / network_connection rules).
+    "QueryName": "query",
+    "QueryResults": "answer",
+    "DestinationIp": "dest_ip",
+    "DestinationPort": "dest_port",
 }
 
 # Collector source marker per logsource service: lets the SIEM scope the
 # search to the Farero collector's data, and ties each Farero service to an
 # index-time field value.
 _SERVICES = ("security_log", "logcat", "intrusion_log")
+
+# v0.2 logsources: (item id suffix, logsource key, logsource value, source, tag).
+# A rule for these logsources does not need to set `tag`: the pipeline adds it.
+_TAGGED_LOGSOURCES = (
+    ("network_log_dns", "category", "dns_query", "network_log", "DNS_QUERY"),
+    ("network_log_connect", "category", "network_connection", "network_log", "NETWORK_CONNECT"),
+    ("app_inventory", "service", "app_inventory", "app_inventory", "APP_INVENTORY"),
+    ("net_stats", "service", "net_stats", "net_stats", "APP_DATA_USAGE"),
+    ("posture", "service", "posture", "posture", "DEVICE_POSTURE"),
+)
+
+# IOC pack list name (iocs/farero-iocs.json) -> Splunk lookup.
+IOC_LOOKUPS = {
+    name: f"{name}.csv"
+    for name in (
+        "farero_stalkerware_pkg",
+        "farero_stalkerware_cert_sha1",
+        "farero_stalkerware_domain",
+        "farero_stalkerware_ip",
+        "farero_known_bad_apk",
+    )
+}
 
 
 def android_pipeline() -> ProcessingPipeline:
@@ -96,6 +133,16 @@ def android_pipeline() -> ProcessingPipeline:
                 ],
             )
         )
+    for ident, key, value, source, tag in _TAGGED_LOGSOURCES:
+        items.append(
+            ProcessingItem(
+                identifier=f"farero_android_source_{ident}",
+                transformation=AddConditionTransformation(
+                    {"farero_source": source, "farero_tag": tag}
+                ),
+                rule_conditions=[LogsourceCondition(product="android", **{key: value})],
+            )
+        )
     return ProcessingPipeline(name="farero-android", priority=20, items=items)
 
 
@@ -112,10 +159,7 @@ def android_ioc_splunk_pipeline() -> ProcessingPipeline:
                 identifier="farero_resolve_ioc_lookup",
                 transformation=QueryExpressionPlaceholderTransformation(
                     expression="{field} IN [| inputlookup {id} | fields {field}]",
-                    mapping={
-                        "farero_known_bad_apk": "farero_known_bad_apk.csv",
-                        "farero_known_stalkerware_pkg": "farero_known_stalkerware_pkg.csv",
-                    },
+                    mapping=IOC_LOOKUPS,
                 ),
             ),
         ],

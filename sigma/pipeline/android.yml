@@ -5,7 +5,7 @@
 #      schema. The example target below is Splunk; swap the mapping for another
 #      SIEM without touching the rules.
 #   2. Binds every Android rule to the collector source (farero_source) per
-#      logsource service.
+#      logsource, and for the v0.2 logsources also to the event tag (farero_tag).
 #
 # Use it with sigma-cli (NOTE: -p takes a YAML file or an installed plugin
 # identifier, never a .py):
@@ -34,6 +34,22 @@ transformations:
       admin_package: admin_app
       verified_boot_state: boot_state
       outcome: action
+      # v0.2 sources. CIM names where the Network Resolution (DNS), Network Traffic and
+      # Change data models have one; other fields keep their event-model name.
+      dns_query: query
+      resolved_ips: answer
+      resolved_count: answer_count
+      dst_ip: dest_ip
+      dst_port: dest_port
+      change: change_type
+      installer_package: installer
+      rx_bytes: bytes_in
+      tx_bytes: bytes_out
+      # Generic Sigma field names (community dns_query / network_connection rules).
+      QueryName: query
+      QueryResults: answer
+      DestinationIp: dest_ip
+      DestinationPort: dest_port
     rule_conditions:
       - type: logsource
         product: android
@@ -61,3 +77,48 @@ transformations:
       - type: logsource
         product: android
         service: intrusion_log
+  - id: farero_android_source_network_log_dns
+    type: add_condition
+    conditions:
+      farero_source: network_log
+      farero_tag: DNS_QUERY
+    rule_conditions:
+      - type: logsource
+        product: android
+        category: dns_query
+  - id: farero_android_source_network_log_connect
+    type: add_condition
+    conditions:
+      farero_source: network_log
+      farero_tag: NETWORK_CONNECT
+    rule_conditions:
+      - type: logsource
+        product: android
+        category: network_connection
+  - id: farero_android_source_app_inventory
+    type: add_condition
+    conditions:
+      farero_source: app_inventory
+      farero_tag: APP_INVENTORY
+    rule_conditions:
+      - type: logsource
+        product: android
+        service: app_inventory
+  - id: farero_android_source_net_stats
+    type: add_condition
+    conditions:
+      farero_source: net_stats
+      farero_tag: APP_DATA_USAGE
+    rule_conditions:
+      - type: logsource
+        product: android
+        service: net_stats
+  - id: farero_android_source_posture
+    type: add_condition
+    conditions:
+      farero_source: posture
+      farero_tag: DEVICE_POSTURE
+    rule_conditions:
+      - type: logsource
+        product: android
+        service: posture

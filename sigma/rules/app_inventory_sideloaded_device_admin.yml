@@ -1,0 +1,35 @@
+title: Sideloaded app is an active device admin
+id: c8852c81-87d3-4316-868c-625f050e59e0
+status: experimental
+description: |
+  A user-installed app with no known installer (installed by adb or from a file) is an active device admin.
+  What: an app that did not come from an app store has admin rights on the phone.
+  Why it matters: stalkerware takes device admin rights to block its removal, and it is installed from a file, not from a store.
+  Check: Settings > Security > Device admin apps lists the admins. Did the owner install and allow this app? Make a safety plan before you remove it.
+references:
+  - https://developer.android.com/reference/android/app/admin/DeviceAdminReceiver
+  - https://attack.mitre.org/techniques/T1626/001/
+author: CabaneLab
+date: 2026-12-05
+logsource:
+  product: android
+  service: app_inventory
+detection:
+  selection:
+    installer_package: null
+    device_admin: true
+    system_app: false
+  filter_removed:
+    change: removed
+  condition: selection and not filter_removed
+fields:
+  - package_name
+  - app_label
+  - first_install_time
+falsepositives:
+  - A work or school MDM agent that an administrator installed by adb.
+  - An app that the owner installed on purpose from a downloaded APK file.
+level: medium
+tags:
+  - attack.privilege-escalation
+  - attack.t1626.001

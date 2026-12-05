@@ -1,6 +1,6 @@
 # Detections
 
-Every Faro rule ships with plain-language guidance, not just detection logic, so a
+Every Farero rule ships with plain-language guidance, not just detection logic, so a
 person without a SOC can act on it. Each rule's `description` holds three lines:
 
 - **What** happened on the device.
@@ -22,12 +22,12 @@ a local domestic-violence service).
 | Device booted without verified boot | Boot state is not green | high | T1626 |
 | Install-unknown-sources restriction removed | Sideloading is re-enabled | medium | T1629 |
 
-Two of these (known-bad APK, known stalkerware) match against the **faro-intel IOC
+Two of these (known-bad APK, known stalkerware) match against the **farero-intel IOC
 feed** via Sigma placeholders, so the intel repo's output drives detection directly.
 
 ## Two tiers
 
-- **On-device (faro-collector):** a subset of these rules runs locally for a fast,
+- **On-device (farero-collector):** a subset of these rules runs locally for a fast,
   low-confidence "this already looks weird" signal.
 - **SIEM:** the full set plus cross-device correlation for high-confidence alerts.
 

@@ -1,15 +1,15 @@
-name: faro-android-elastic
+name: farero-android-elastic
 priority: 20
-# Faro event-model field names -> Elastic ECS (and faro.* custom namespace where ECS
+# Farero event-model field names -> Elastic ECS (and farero.* custom namespace where ECS
 # has no mobile-security field). Rules reference event-model names only; this pipeline
 # is the Elastic counterpart of android.yml (Splunk). Use with -t lucene / eql / esql.
 transformations:
-  - id: faro_android_fields_ecs
+  - id: farero_android_fields_ecs
     type: field_name_mapping
     mapping:
-      tag: faro.tag
-      category: faro.category
-      source: faro.source
+      tag: farero.tag
+      category: farero.category
+      source: farero.source
       device_id: device.id
       log_level: log.level
       process_name: process.name
@@ -19,36 +19,36 @@ transformations:
       version_code: package.version
       cert_subject: x509.subject.distinguished_name
       command: process.command_line
-      restriction: faro.restriction
-      admin_package: faro.admin_app
-      verified_boot_state: faro.boot_state
+      restriction: farero.restriction
+      admin_package: farero.admin_app
+      verified_boot_state: farero.boot_state
       outcome: event.outcome
       path: file.path
-      key_alias: faro.key_alias
-      bssid: faro.bssid
+      key_alias: farero.key_alias
+      bssid: farero.bssid
     rule_conditions:
       - type: logsource
         product: android
-  - id: faro_android_source_security_log
+  - id: farero_android_source_security_log
     type: add_condition
     conditions:
-      faro.source: security_log
+      farero.source: security_log
     rule_conditions:
       - type: logsource
         product: android
         service: security_log
-  - id: faro_android_source_logcat
+  - id: farero_android_source_logcat
     type: add_condition
     conditions:
-      faro.source: logcat
+      farero.source: logcat
     rule_conditions:
       - type: logsource
         product: android
         service: logcat
-  - id: faro_android_source_intrusion_log
+  - id: farero_android_source_intrusion_log
     type: add_condition
     conditions:
-      faro.source: intrusion_log
+      farero.source: intrusion_log
     rule_conditions:
       - type: logsource
         product: android

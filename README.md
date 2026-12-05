@@ -1,12 +1,12 @@
-# faro-detect
+# farero-detect
 
-**FARO — Forensic Android Rule & Observability.**
+**FARERO — Forensic Android Rule Engine & Remote Observability.**
 
-Data models, Sigma detection content, and IOC feeds for **Faro** — a FOSS toolset to
+Data models, Sigma detection content, and IOC feeds for **Farero** — a FOSS toolset to
 find Android spyware and detect it on managed phones. Built by CabaneLab (`0x0SegFault`).
 
-This is one of three repos. The others: **faro-collector** (the on-device agent) and
-**faro-intel** (APK → IOC analysis). They are coupled only by the data models defined here.
+This is one of three repos. The others: **farero-collector** (the on-device agent) and
+**farero-intel** (APK → IOC analysis). They are coupled only by the data models defined here.
 
 ## What's here
 
@@ -30,11 +30,11 @@ docs/
 
 1. **One event model.** [`schema/event-model.md`](schema/event-model.md) defines
    normalized Android security events, grounded in `DevicePolicyManager` security logs,
-   logcat and Intrusion Logging. faro-collector emits it; the rules match on it.
+   logcat and Intrusion Logging. farero-collector emits it; the rules match on it.
 2. **Sigma, upstream.** The [logsource taxonomy](sigma/taxonomy.md) and
    [pipeline](sigma/pipeline/android.py) are built to be accepted into SigmaHQ, so the
    rules translate to any SIEM (Splunk first).
-3. **IOC-driven.** Two rules match against the faro-intel IOC feed via Sigma
+3. **IOC-driven.** Two rules match against the farero-intel IOC feed via Sigma
    placeholders, so analysis output drives detection.
 4. **Two tiers.** A subset runs on-device for a fast low-signal flag; the SIEM does
    cross-device correlation.
@@ -73,4 +73,4 @@ Code: EUPL-1.2 (see `LICENSE`). Rules: SigmaHQ norms (Detection Rule License / C
 
 ## How this was made
 
-Faro is AI-assisted. The code was written with an AI coding assistant. The maintainer sets the requirements, reviews and tests every change, and is responsible for each release.
+Farero is AI-assisted. The code was written with an AI coding assistant. The maintainer sets the requirements, reviews and tests every change, and is responsible for each release.

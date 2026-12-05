@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: EUPL-1.2
-"""Export the on-device rule subset as faro-rules.json for faro-collector.
+"""Export the on-device rule subset as farero-rules.json for farero-collector.
 
-faro-detect is the single source of truth for detection logic. The phone runs only simple
+farero-detect is the single source of truth for detection logic. The phone runs only simple
 rules (field equals, field in a list, one "not" filter) and event_count correlations. This
 script converts those Sigma rules into the compact JSON that the collector's SigmaMatcher
 reads. It stops with an error on anything the phone cannot run, so a rule can never be
 dropped or changed in silence.
 
-    python3 scripts/export_device_rules.py > ../faro-collector/app/src/main/assets/faro-rules.json
-    python3 scripts/export_device_rules.py --check ../faro-collector/app/src/main/assets/faro-rules.json
+    python3 scripts/export_device_rules.py > ../farero-collector/app/src/main/assets/farero-rules.json
+    python3 scripts/export_device_rules.py --check ../farero-collector/app/src/main/assets/farero-rules.json
 """
 import argparse
 import json
@@ -22,10 +22,10 @@ import yaml
 
 # Sigma rule id -> on-device rule id. Only these rules run on the phone.
 DEVICE_RULES = {
-    "7b1e9c2a-0f4d-4a3b-9e21-1a2b3c4d5e6f": "faro_cert_authority_installed",
-    "c3d4e5f6-0718-4293-a4b5-c6d7e8f90123": "faro_verified_boot_not_green",
-    "d4e5f607-1829-43a4-b5c6-d7e8f9012345": "faro_unknown_sources_restriction_removed",
-    "b2c3d4e5-f607-4182-93a4-b5c6d7e8f901": "faro_keyguard_bruteforce",
+    "7b1e9c2a-0f4d-4a3b-9e21-1a2b3c4d5e6f": "farero_cert_authority_installed",
+    "c3d4e5f6-0718-4293-a4b5-c6d7e8f90123": "farero_verified_boot_not_green",
+    "d4e5f607-1829-43a4-b5c6-d7e8f9012345": "farero_unknown_sources_restriction_removed",
+    "b2c3d4e5-f607-4182-93a4-b5c6d7e8f901": "farero_keyguard_bruteforce",
 }
 FORMAT_VERSION = "0.1.0"
 UNITS = {"s": 1, "m": 60, "h": 3600, "d": 86400}
@@ -126,9 +126,9 @@ def source_ref(repo: pathlib.Path) -> str:
     try:
         sha = subprocess.run(["git", "-C", str(repo), "rev-parse", "--short", "HEAD"],
                              capture_output=True, text=True, check=True).stdout.strip()
-        return f"faro-detect@{sha}"
+        return f"farero-detect@{sha}"
     except (OSError, subprocess.CalledProcessError):
-        return "faro-detect@unknown"
+        return "farero-detect@unknown"
 
 
 def export(repo: pathlib.Path) -> dict:
@@ -155,7 +155,7 @@ def export(repo: pathlib.Path) -> dict:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--check", metavar="FILE",
-                    help="compare with an existing faro-rules.json (source_ref is ignored); exit 1 on drift")
+                    help="compare with an existing farero-rules.json (source_ref is ignored); exit 1 on drift")
     args = ap.parse_args()
     repo = pathlib.Path(__file__).resolve().parent.parent
     try:

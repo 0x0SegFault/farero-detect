@@ -1,11 +1,11 @@
-# Faro IOC-feed resolution for Splunk (production mechanism).
+# Farero IOC-feed resolution for Splunk (production mechanism).
 #
-# Rules that match the faro-intel IOC feed use Sigma value placeholders, e.g.
-#   apk_sha256|expand: '%faro_known_bad_apk%'
+# Rules that match the farero-intel IOC feed use Sigma value placeholders, e.g.
+#   apk_sha256|expand: '%farero_known_bad_apk%'
 # `|expand` marks the value as a placeholder; it is NOT resolved by a sigma-cli
 # flag. A placeholder transformation in the pipeline resolves it at convert
 # time. This pipeline turns each placeholder into a Splunk `inputlookup`
-# subsearch, so the feed lives as a Splunk lookup table (CSV) that faro-intel
+# subsearch, so the feed lives as a Splunk lookup table (CSV) that farero-intel
 # refreshes. Rules never need re-converting when the feed changes.
 #
 # Priority 30 runs this AFTER the core pipeline (priority 20) so the subsearch
@@ -16,15 +16,15 @@
 #       -p sigma/pipeline/android-ioc-splunk.yml \
 #       sigma/rules/
 #
-# Point faro-intel at the lookup names below (faro_known_bad_apk.csv etc.).
+# Point farero-intel at the lookup names below (farero_known_bad_apk.csv etc.).
 # See docs/sigma-backend.md for the file_placeholders and value_placeholders
 # alternatives (inline the feed at convert time instead of a Splunk lookup).
-name: faro-android-ioc-splunk
+name: farero-android-ioc-splunk
 priority: 30
 transformations:
-  - id: faro_resolve_ioc_lookup
+  - id: farero_resolve_ioc_lookup
     type: query_expression_placeholders
     expression: '{field} IN [| inputlookup {id} | fields {field}]'
     mapping:
-      faro_known_bad_apk: faro_known_bad_apk.csv
-      faro_known_stalkerware_pkg: faro_known_stalkerware_pkg.csv
+      farero_known_bad_apk: farero_known_bad_apk.csv
+      farero_known_stalkerware_pkg: farero_known_stalkerware_pkg.csv

@@ -38,7 +38,7 @@ jobs:
       # The phone runs a subset of these rules. They must stay convertible to the compact
       # on-device format; this fails if a device rule uses something the phone cannot run.
       - name: Export the on-device rules
-        run: python3 scripts/export_device_rules.py > faro-rules.json
+        run: python3 scripts/export_device_rules.py > farero-rules.json
 
       - name: Event schema is valid JSON Schema
         run: check-jsonschema --check-metaschema schema/android-event.schema.json

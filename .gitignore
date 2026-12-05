@@ -10,7 +10,7 @@ build/
 .mypy_cache/
 .ruff_cache/
 
-# Resolved IOC feeds pulled from faro-intel (regenerated, not committed)
+# Resolved IOC feeds pulled from farero-intel (regenerated, not committed)
 feeds/*.json
 
 # Editor / OS

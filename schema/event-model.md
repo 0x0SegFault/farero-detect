@@ -1,6 +1,6 @@
-# Faro event data model
+# Farero event data model
 
-The normalized Android security event. The collector (faro-collector) emits it; the
+The normalized Android security event. The collector (farero-collector) emits it; the
 Sigma rules in this repo match on its field names; the on-device engine and the SIEM
 both read it. One model, three readers.
 
@@ -26,7 +26,7 @@ security logging on managed (Device Owner) devices, plus logcat and Intrusion Lo
 | `category` | string | `process`, `package`, `auth`, `admin`, `crypto`, `network`, `media`, `system`. |
 | `source` | string | `security_log`, `logcat`, `intrusion_log`. |
 | `device_id` | string | Random per-enrollment id. Not a hardware identifier. |
-| `collector_version` | string | faro-collector version that produced the event. |
+| `collector_version` | string | farero-collector version that produced the event. |
 | `log_level` | string | Event severity (`info`/`warn`/`error`). `security_log` only, API 34+. |
 
 ## Event types and their fields
@@ -35,7 +35,7 @@ Only the fields specific to each `tag` are listed; every event also carries the 
 
 ### process
 - **`APP_PROCESS_START`** — `process_name`, `pid`, `uid`, `seinfo`, `apk_sha256`
-  (SHA-256 of the base APK; the key join to faro-intel IOC feeds).
+  (SHA-256 of the base APK; the key join to farero-intel IOC feeds).
 
 ### package
 - **`PACKAGE_INSTALLED`** — `package_name`, `version_code`

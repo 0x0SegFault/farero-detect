@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/0x0SegFault/faro-detect/schema/android-event.schema.json",
-  "title": "Faro Android Event",
+  "$id": "https://github.com/0x0SegFault/farero-detect/schema/android-event.schema.json",
+  "title": "Farero Android Event",
   "description": "A normalized Android security event. Envelope plus tag-specific fields. See event-model.md.",
   "type": "object",
   "required": ["timestamp", "event_id", "tag", "category", "source", "device_id"],

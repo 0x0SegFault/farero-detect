@@ -1,5 +1,5 @@
 title: Repeated lockscreen unlock failures
-name: faro_keyguard_auth_failure
+name: farero_keyguard_auth_failure
 id: a1b2c3d4-e5f6-4071-8293-a4b5c6d7e8f9
 status: experimental
 description: |
@@ -31,7 +31,7 @@ description: |
 correlation:
   type: event_count
   rules:
-    - faro_keyguard_auth_failure
+    - farero_keyguard_auth_failure
   group-by:
     - device_id
   timespan: 5m

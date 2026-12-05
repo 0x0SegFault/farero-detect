@@ -1,6 +1,6 @@
 {
   "version": "0.2.0",
-  "source_ref": "farero-detect@80701e2",
+  "source_ref": "farero-detect@6f360e9",
   "lists": {
     "farero_stalkerware_pkg": {
       "type": "package",
@@ -5860,6 +5860,30 @@
         "ffac75e8020fcb44db4354d59d7fb8674709f28c52142215ec7c68c0667ba3a8": "EasyPhoneTrack",
         "ffef95c056a19e07ae8f8c968f2ecc43df3ca1ad79ba160c945e8e879431a672": "TheTruthSpy"
       }
+    },
+    "farero_feed_domain": {
+      "type": "domain",
+      "entries": {}
+    },
+    "farero_feed_ip": {
+      "type": "ip",
+      "entries": {}
+    },
+    "farero_feed_package": {
+      "type": "package",
+      "entries": {}
+    },
+    "farero_feed_cert_sha1": {
+      "type": "cert_sha1",
+      "entries": {}
+    },
+    "farero_feed_cert_sha256": {
+      "type": "cert_sha256",
+      "entries": {}
+    },
+    "farero_feed_apk_sha256": {
+      "type": "apk_sha256",
+      "entries": {}
     }
   },
   "attribution": [

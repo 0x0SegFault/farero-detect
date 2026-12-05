@@ -28,11 +28,22 @@ a local domestic-violence service).
 | Hidden app with an enabled accessibility service | A user app has no icon and an enabled accessibility service | medium | T1628.001, T1453 |
 | Sideloaded app is an active device admin | A user app with no installer is a device admin | medium | T1626.001 |
 | USB debugging is enabled | The posture shows adb on | low | T1458 (closest fit) |
+| DNS lookup of a domain from a threat-intel feed | An app looks up a domain from your feed | high | T1437.001 |
+| Connection to an IP address from a threat-intel feed | An app connects to an address from your feed | high | T1437 |
+| DNS answer points to an IP address from a threat-intel feed | A DNS answer is an address from your feed | high | T1437.001 |
+| App package from a threat-intel feed is installed | The app scan finds a package from your feed | high | T1636 |
+| App signed with a certificate from a threat-intel feed (SHA-1 / SHA-256) | The app scan finds a signing certificate from your feed (two rules) | high | T1636 |
+| Process started from an APK in a threat-intel feed | A process starts from an APK hash in your feed | high | T1636 |
 
 Six of these match against **IOC lists** via Sigma placeholders: the known-bad APK and
 known stalkerware package rules, and the four DNS, IP, package and certificate rules.
 The lists come from Echap's stalkerware indicators (CC-BY-4.0) and can take farero-intel
 results too.
+
+The seven threat-feed rules match the `farero_feed_*` lists. These lists are empty
+until the user imports a feed (MISP, OpenCTI/TAXII, STIX such as the MVT indicators, or a
+plain list). The certificate check is two rules, because the phone cannot match one of two
+fields in one rule.
 
 The DNS and connection rules need network logging (Device Owner, API 26+). The app
 inventory rules work on all Android versions. They do not fire on a `removed` event.

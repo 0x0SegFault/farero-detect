@@ -17,7 +17,6 @@ in silence.
 from __future__ import annotations
 
 import argparse
-import ipaddress
 import json
 import pathlib
 import re
@@ -25,6 +24,8 @@ import subprocess
 import sys
 
 import yaml
+
+from iocpack import ALL_LISTS, CHECKS
 
 # Sigma rule id -> on-device rule id. Only these rules run on the phone.
 DEVICE_RULES = {
@@ -41,6 +42,14 @@ DEVICE_RULES = {
     "5a1ada3e-f0d2-47aa-8c0b-a8cd9b9ab616": "farero_app_hidden_accessibility",
     "c8852c81-87d3-4316-868c-625f050e59e0": "farero_app_sideloaded_admin",
     "d9b9a3f7-40e6-4c50-bb3e-9fcb654b9563": "farero_posture_adb_enabled",
+    # Generic rules on the user's threat-intel feed lists (farero_feed_*).
+    "2f0e8546-311d-42a8-a540-dbe765d7c048": "farero_dns_feed_domain",
+    "55be0c54-6132-43f4-87c3-13fdd6f96940": "farero_connect_feed_ip",
+    "05d8a837-0d19-486e-829c-f0b5ead8b574": "farero_dns_feed_resolved_ip",
+    "5bb8fab0-8781-4e53-b65f-fa7e422163a3": "farero_app_feed_package",
+    "c1fffeaf-fda9-44a8-96d9-c05faf51a8a1": "farero_app_feed_cert_sha1",
+    "9497eea4-e6a8-449f-aa7d-14696a36f877": "farero_app_feed_cert_sha256",
+    "e8ac5c5a-ca8e-4fe8-b59d-3069d210c87b": "farero_process_feed_apk",
 }
 FORMAT_VERSION = "0.2.0"
 UNITS = {"s": 1, "m": 60, "h": 3600, "d": 86400}
@@ -62,32 +71,9 @@ STRING_MODIFIERS = ("endswith", "startswith", "contains")
 RULE_KEYS = ("id", "level", "tag", "equals", "in", "not", "ioc", "true", "false", "null",
              "endswith", "startswith", "contains", "correlation")
 
-# IOC pack (contract v0.2): list name -> type, and a check per type.
-IOC_LISTS = {
-    "farero_stalkerware_pkg": "package",
-    "farero_stalkerware_cert_sha1": "cert_sha1",
-    "farero_stalkerware_domain": "domain",
-    "farero_stalkerware_ip": "ip",
-    "farero_known_bad_apk": "apk_sha256",
-}
-_DOMAIN_RE = re.compile(r"^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+(xn--[a-z0-9-]+|[a-z]{2,63})$")
-
-
-def _is_ip(v: str) -> bool:
-    try:
-        return str(ipaddress.ip_address(v)) == v
-    except ValueError:
-        return False
-
-
-IOC_CHECKS = {
-    "package": re.compile(r"^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)+$").match,
-    "cert_sha1": re.compile(r"^[0-9A-F]{40}$").match,
-    "cert_sha256": re.compile(r"^[0-9A-F]{64}$").match,
-    "domain": _DOMAIN_RE.match,
-    "ip": _is_ip,
-    "apk_sha256": re.compile(r"^[0-9a-f]{64}$").match,
-}
+# IOC pack (contract v0.2): every list the bundled pack must hold, and a check per type.
+IOC_LISTS = ALL_LISTS
+IOC_CHECKS = CHECKS
 
 
 class Unsupported(Exception):
@@ -244,16 +230,22 @@ def export(repo: pathlib.Path, ioc_lists: set | None = None) -> dict:
     return {"version": FORMAT_VERSION, "source_ref": source_ref(repo), "rules": rules}
 
 
-def check_ioc_pack(pack: dict, feeds_dir: pathlib.Path | None = None) -> None:
-    """Fail unless the pack has the contract format. With feeds_dir, the feed files must
-    hold the same values as the pack (the SIEM and the phone must match the same IOCs)."""
+def check_ioc_pack(pack: dict, feeds_dir: pathlib.Path | None = None, required=None) -> None:
+    """Fail unless the pack has the contract format and holds the required lists (default:
+    every contract list, as the bundled pack must). With feeds_dir, the feed files must hold
+    the same values as the pack (the SIEM and the phone must match the same IOCs)."""
+    required = IOC_LISTS if required is None else required
     if set(pack) != {"version", "source_ref", "lists", "attribution"}:
         raise Unsupported(f"IOC pack: keys must be version, source_ref, lists, attribution, not {sorted(pack)}")
     if not isinstance(pack["version"], str) or not re.fullmatch(r"\d+\.\d+\.\d+", pack["version"]):
         raise Unsupported("IOC pack: version must look like 0.2.0")
     lists = pack["lists"]
+    if not isinstance(lists, dict):
+        raise Unsupported("IOC pack: lists must be a map")
     for name, want in IOC_LISTS.items():
         lst = lists.get(name)
+        if lst is None and name not in required:
+            continue
         if not isinstance(lst, dict) or lst.get("type") != want or not isinstance(lst.get("entries"), dict):
             raise Unsupported(f"IOC pack: list {name} must have type {want} and an entries map")
     for name, lst in lists.items():
@@ -269,8 +261,8 @@ def check_ioc_pack(pack: dict, feeds_dir: pathlib.Path | None = None) -> None:
                 raise Unsupported(f"feeds/{name} does not match the IOC pack. Run scripts/import_echap.py.")
     attr = pack["attribution"]
     if not isinstance(attr, list) or not attr or not all(
-            isinstance(a, dict) and a.get("name") and a.get("url") and a.get("license") for a in attr):
-        raise Unsupported("IOC pack: attribution needs name, url and license for each source")
+            isinstance(a, dict) and a.get("name") and a.get("license") for a in attr):
+        raise Unsupported("IOC pack: attribution needs a name and a license for each source")
 
 
 def export_iocs(repo: pathlib.Path) -> dict:

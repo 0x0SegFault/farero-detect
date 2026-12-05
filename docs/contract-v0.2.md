@@ -84,6 +84,20 @@ Per app per day and network type.
 ```
 entries maps IOC value -> family name (shown to the user). Values normalised: package as is; certs upper hex; domains lower case without leading "*." or trailing dot; ips text.
 
+### User threat-intel feed lists (filled on the device from feeds; empty in the bundled pack)
+The phone imports user threat-intel feeds (MISP, OpenCTI/TAXII, STIX, plain lists) into these lists, named by type.
+The bundled `farero-iocs.json` holds them with empty `entries`. The entry value maps to "family" text (e.g. "Pegasus (MVT indicators)").
+| list | type |
+|---|---|
+| farero_feed_domain | domain |
+| farero_feed_ip | ip |
+| farero_feed_package | package |
+| farero_feed_cert_sha1 | cert_sha1 |
+| farero_feed_cert_sha256 | cert_sha256 |
+| farero_feed_apk_sha256 | apk_sha256 |
+In Splunk / Elastic the same placeholders point at the SIEM's own threat-intel lookups / lists.
+farero-detect ships `scripts/import_stix.py` and `scripts/import_misp.py`, which build a pack with these lists from STIX 2.1 or MISP files.
+
 ## Device rule format additions (`farero-rules.json`, RuleDef)
 Existing: id, level, tag, equals, in, not, correlation.
 New optional keys:
@@ -105,3 +119,13 @@ on DNS fields (`dns_query`) the export uses `match: domain`.
 - posture_adb_enabled                        -> farero_posture_adb_enabled          (low)
 - existing package_installed_known_stalkerware -> farero_pkg_install_stalkerware (high), now via ioc list farero_stalkerware_pkg
 - existing app_process_start_known_bad_apk   -> farero_process_known_bad_apk (high), ioc list farero_known_bad_apk
+
+## Generic threat-feed rules (farero-detect) and their device ids (all high)
+- dns_query_threat_feed_domain              -> farero_dns_feed_domain        (dns_query, list farero_feed_domain, match domain)
+- network_connection_threat_feed_ip         -> farero_connect_feed_ip        (dst_ip, list farero_feed_ip)
+- dns_query_threat_feed_resolved_ip         -> farero_dns_feed_resolved_ip   (resolved_ips, list farero_feed_ip; any element)
+- app_inventory_threat_feed_package         -> farero_app_feed_package       (package_name, list farero_feed_package)
+- app_inventory_threat_feed_cert_sha1       -> farero_app_feed_cert_sha1     (signing_cert_sha1, list farero_feed_cert_sha1)
+- app_inventory_threat_feed_cert_sha256     -> farero_app_feed_cert_sha256   (signing_cert_sha256, list farero_feed_cert_sha256)
+- app_process_start_threat_feed_apk         -> farero_process_feed_apk       (apk_sha256, tag APP_PROCESS_START, list farero_feed_apk_sha256)
+The device format has no OR across two fields (all `ioc` keys must hold), so the certificate rule is two rules.

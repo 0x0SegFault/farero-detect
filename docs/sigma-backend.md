@@ -158,6 +158,15 @@ for the SIEM. See the README for how to refresh them.
 | `farero_stalkerware_domain` | `dns_query` | `query` | `dns.question.name` |
 | `farero_stalkerware_ip` | `dst_ip` | `dest_ip` | `destination.ip` |
 | `farero_known_bad_apk` | `apk_sha256` | `file_hash` | `process.hash.sha256` |
+| `farero_feed_domain` | `dns_query` | `query` | `dns.question.name` |
+| `farero_feed_ip` | `dst_ip`, `resolved_ips` | `dest_ip`, `answer` | `destination.ip`, `dns.resolved_ip` |
+| `farero_feed_package` | `package_name` | `app` | `package.name` |
+| `farero_feed_cert_sha1` / `_sha256` | `signing_cert_sha1` / `_sha256` | same | `farero.app.signing_cert.sha1` / `.sha256` |
+| `farero_feed_apk_sha256` | `apk_sha256` | `file_hash` | `process.hash.sha256` |
+
+The `farero_feed_*` lists are your **own threat-intel lookups**. Farero ships no data for
+them. Fill them from your threat-intel platform, or build them with
+`scripts/import_stix.py` / `scripts/import_misp.py --feeds-dir <dir>` (one file per list).
 
 `|expand` turns the value into a Sigma placeholder. It is **not** resolved by a sigma-cli
 flag. A placeholder transformation in the pipeline replaces it. If no transformation
@@ -251,7 +260,7 @@ Correlation support differs per backend, so test it on your target before you re
 
 ## Validation
 
-`sigma check sigma/rules/` reports 0 errors. It reports 17 medium issues, all
+`sigma check sigma/rules/` reports 0 errors. It reports 24 medium issues, all
 `InvalidATTACKTagIssue`:
 
 - The technique tags are MITRE ATT&CK **for Mobile** IDs (T1636, T1638, T1626, T1629,

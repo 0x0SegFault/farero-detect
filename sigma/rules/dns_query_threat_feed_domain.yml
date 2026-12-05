@@ -1,0 +1,32 @@
+title: DNS lookup of a domain from a threat-intel feed
+id: 2f0e8546-311d-42a8-a540-dbe765d7c048
+status: experimental
+description: |
+  An app looked up a host name that is on one of your threat-intel feeds
+  (farero_feed_domain). The phone also matches subdomains of a listed domain.
+  What: an app on the phone asked for the address of a host that your feed marks as malicious.
+  Why it matters: spyware and stalkerware contact their servers often, so a lookup is a strong sign that the app runs on the phone.
+  Check: look at package_name and at the family name of the feed entry. A link opened in a browser also gives this alert. Make a safety plan before you remove anything.
+  Note: the list is empty in the bundled pack. The phone fills it from the threat-intel feeds the user imports (MISP, OpenCTI/TAXII, STIX, plain lists). In a SIEM, it is your own threat-intel lookup.
+references:
+  - https://developer.android.com/reference/android/app/admin/DnsEvent
+author: CabaneLab
+date: 2026-12-05
+logsource:
+  product: android
+  category: dns_query
+detection:
+  selection:
+    dns_query|expand: '%farero_feed_domain%'
+  condition: selection
+fields:
+  - package_name
+  - dns_query
+  - resolved_ips
+falsepositives:
+  - A feed entry for a shared or reused host name.
+  - A person who opens the listed site in a browser on purpose.
+level: high
+tags:
+  - attack.command-and-control
+  - attack.t1437.001

@@ -9,6 +9,9 @@ priority: 30
 #   2. An ingest pipeline runs one enrich processor per list on its event field and, on a
 #      match, appends the list name to farero.ioc.list and the family to farero.ioc.family.
 #
+# The farero_feed_* lists are your own threat-intel lists (MISP, OpenCTI, STIX...): load
+# them into the enrich index the same way. Farero ships no data for them.
+#
 # This pipeline turns each IOC placeholder into a check on that field. The rules do not
 # change when the feeds change; re-run the enrich policy instead. See docs/sigma-backend.md.
 # The expression is Lucene syntax: use it with -t lucene.
@@ -22,3 +25,9 @@ transformations:
       - farero_stalkerware_domain
       - farero_stalkerware_ip
       - farero_known_bad_apk
+      - farero_feed_domain
+      - farero_feed_ip
+      - farero_feed_package
+      - farero_feed_cert_sha1
+      - farero_feed_cert_sha256
+      - farero_feed_apk_sha256

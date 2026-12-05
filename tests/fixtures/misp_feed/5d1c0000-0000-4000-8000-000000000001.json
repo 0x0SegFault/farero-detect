@@ -1,0 +1,29 @@
+{"Event": {
+  "uuid": "5d1c0000-0000-4000-8000-000000000001",
+  "info": "Example campaign against journalists",
+  "Tag": [{"name": "tlp:clear"}, {"name": "misp-galaxy:malpedia=\"ExampleSpy\""}],
+  "Attribute": [
+    {"type": "domain", "value": "c2.examplespy.example", "to_ids": true},
+    {"type": "hostname", "value": "Upload.ExampleSpy.example.", "to_ids": true},
+    {"type": "domain|ip", "value": "relay.example|198.51.100.30", "to_ids": true},
+    {"type": "ip-dst|port", "value": "203.0.113.40|443", "to_ids": true},
+    {"type": "ip-src", "value": "10.1.2.3", "to_ids": true},
+    {"type": "url", "value": "http://dl.example/payload.apk", "to_ids": true},
+    {"type": "sha256", "value": "ABCDEF0000000000000000000000000000000000000000000000000000000002", "to_ids": true},
+    {"type": "filename|sha256", "value": "update.apk|abcdef0000000000000000000000000000000000000000000000000000000003", "to_ids": true},
+    {"type": "x509-fingerprint-sha1", "value": "11:22:33:44:55:66:77:88:99:00:aa:bb:cc:dd:ee:ff:11:22:33:44", "to_ids": true},
+    {"type": "domain", "value": "notids.example", "to_ids": false},
+    {"type": "domain", "value": "deleted.example", "to_ids": true, "deleted": true},
+    {"type": "email-src", "value": "x@example.com", "to_ids": true},
+    {"type": "domain", "value": "tagged.example", "to_ids": true, "Tag": [{"name": "misp-galaxy:mitre-malware=\"OtherSpy\""}]}
+  ],
+  "Object": [
+    {"name": "android-app", "Attribute": [
+      {"object_relation": "appid", "type": "text", "value": "com.example.misp", "to_ids": true},
+      {"object_relation": "certificate", "type": "sha1", "value": "ffeeddccbbaa99887766554433221100ffeeddcc", "to_ids": true},
+      {"object_relation": "certificate", "type": "sha256", "value": "00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff", "to_ids": true},
+      {"object_relation": "domain", "type": "domain", "value": "app-backend.example", "to_ids": true},
+      {"object_relation": "sha256", "type": "sha256", "value": "abcdef0000000000000000000000000000000000000000000000000000000004", "to_ids": true}
+    ]}
+  ]
+}}

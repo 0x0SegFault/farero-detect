@@ -1,0 +1,31 @@
+title: DNS answer points to an IP address from a threat-intel feed
+id: 05d8a837-0d19-486e-829c-f0b5ead8b574
+status: experimental
+description: |
+  A DNS lookup gave an answer that is an IP address on one of your threat-intel feeds
+  (farero_feed_ip). Any of the answers can match.
+  What: an app looked up a host name, and the name points to a server that your feed marks as malicious.
+  Why it matters: spyware servers change their names often, but their addresses less often. This catches a new name on a known server.
+  Check: look at package_name and dns_query. Hosting companies share and reuse addresses, so confirm with a second alert.
+  Note: the list is empty in the bundled pack. The phone fills it from the threat-intel feeds the user imports (MISP, OpenCTI/TAXII, STIX, plain lists). In a SIEM, it is your own threat-intel lookup.
+references:
+  - https://developer.android.com/reference/android/app/admin/DnsEvent
+author: CabaneLab
+date: 2026-12-05
+logsource:
+  product: android
+  category: dns_query
+detection:
+  selection:
+    resolved_ips|expand: '%farero_feed_ip%'
+  condition: selection
+fields:
+  - package_name
+  - dns_query
+  - resolved_ips
+falsepositives:
+  - A shared hosting or CDN address in the feed: many unrelated sites resolve to it.
+level: high
+tags:
+  - attack.command-and-control
+  - attack.t1437.001

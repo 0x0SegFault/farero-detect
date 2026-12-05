@@ -1,0 +1,32 @@
+title: Connection to an IP address from a threat-intel feed
+id: 55be0c54-6132-43f4-87c3-13fdd6f96940
+status: experimental
+description: |
+  An app opened a TCP connection to an IP address on one of your threat-intel feeds
+  (farero_feed_ip).
+  What: an app on the phone connected to a server that your feed marks as malicious.
+  Why it matters: spyware sends the stolen data to its server.
+  Check: look at package_name and at the family name of the feed entry. Hosting companies give old addresses to new customers, so confirm with a domain or app alert.
+  Note: the list is empty in the bundled pack. The phone fills it from the threat-intel feeds the user imports (MISP, OpenCTI/TAXII, STIX, plain lists). In a SIEM, it is your own threat-intel lookup.
+references:
+  - https://developer.android.com/reference/android/app/admin/ConnectEvent
+author: CabaneLab
+date: 2026-12-05
+logsource:
+  product: android
+  category: network_connection
+detection:
+  selection:
+    dst_ip|expand: '%farero_feed_ip%'
+  condition: selection
+fields:
+  - package_name
+  - dst_ip
+  - dst_port
+falsepositives:
+  - An old feed entry for an address that now belongs to someone else.
+  - A shared hosting or CDN address in the feed.
+level: high
+tags:
+  - attack.command-and-control
+  - attack.t1437

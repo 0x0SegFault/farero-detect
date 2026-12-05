@@ -1,0 +1,32 @@
+title: Process started from an APK in a threat-intel feed
+id: e8ac5c5a-ca8e-4fe8-b59d-3069d210c87b
+status: experimental
+description: |
+  A process started from an APK whose SHA-256 is on one of your threat-intel feeds
+  (farero_feed_apk_sha256).
+  What: a known malicious app is running on the device.
+  Why it matters: a file hash is a direct hit, not a heuristic.
+  Check: identify the package from the process name, preserve evidence, and make a safety plan before removal.
+  Note: the list is empty in the bundled pack. The phone fills it from the threat-intel feeds the user imports (MISP, OpenCTI/TAXII, STIX, plain lists). In a SIEM, it is your own threat-intel lookup.
+references:
+  - https://developer.android.com/reference/android/app/admin/SecurityLog#TAG_APP_PROCESS_START
+author: CabaneLab
+date: 2026-12-05
+logsource:
+  product: android
+  service: security_log
+detection:
+  selection:
+    tag: APP_PROCESS_START
+    apk_sha256|expand: '%farero_feed_apk_sha256%'
+  condition: selection
+fields:
+  - process_name
+  - uid
+  - apk_sha256
+falsepositives:
+  - A wrong feed entry, for example the hash of a legitimate app. Check the feed source.
+level: high
+tags:
+  - attack.execution
+  - attack.t1636

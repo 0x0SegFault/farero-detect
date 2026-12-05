@@ -1,0 +1,4 @@
+{"response": {"Attribute": [
+  {"type": "domain", "value": "rest.example", "to_ids": true, "Event": {"info": "RestSearch event"}},
+  {"type": "ip-dst", "value": "198.51.100.77", "to_ids": true, "Event": {"info": "RestSearch event", "Tag": [{"name": "misp-galaxy:malpedia=\"RestSpy\""}]}}
+]}}

@@ -109,6 +109,13 @@ IOC_LOOKUPS = {
         "farero_stalkerware_domain",
         "farero_stalkerware_ip",
         "farero_known_bad_apk",
+        # Your own threat-intel lookups; Farero ships no data for these.
+        "farero_feed_domain",
+        "farero_feed_ip",
+        "farero_feed_package",
+        "farero_feed_cert_sha1",
+        "farero_feed_cert_sha256",
+        "farero_feed_apk_sha256",
     )
 }
 

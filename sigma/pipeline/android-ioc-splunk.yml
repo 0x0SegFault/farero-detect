@@ -33,3 +33,12 @@ transformations:
       farero_stalkerware_domain: farero_stalkerware_domain.csv
       farero_stalkerware_ip: farero_stalkerware_ip.csv
       farero_known_bad_apk: farero_known_bad_apk.csv
+      # Your own threat-intel lookups (MISP, OpenCTI, STIX...). Farero ships no data for
+      # these; fill them from your threat-intel platform, or with scripts/import_stix.py
+      # or scripts/import_misp.py and --feeds-dir.
+      farero_feed_domain: farero_feed_domain.csv
+      farero_feed_ip: farero_feed_ip.csv
+      farero_feed_package: farero_feed_package.csv
+      farero_feed_cert_sha1: farero_feed_cert_sha1.csv
+      farero_feed_cert_sha256: farero_feed_cert_sha256.csv
+      farero_feed_apk_sha256: farero_feed_apk_sha256.csv

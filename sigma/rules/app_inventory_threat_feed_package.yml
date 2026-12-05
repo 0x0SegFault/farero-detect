@@ -1,0 +1,32 @@
+title: App package from a threat-intel feed is installed
+id: 5bb8fab0-8781-4e53-b65f-fa7e422163a3
+status: experimental
+description: |
+  The app scan found a package whose name is on one of your threat-intel feeds
+  (farero_feed_package).
+  What: an app that your feed marks as malicious is installed on the phone.
+  Why it matters: the app scan works on all Android versions and also finds apps without an icon.
+  Check: open the app list in Settings and look for package_name. Compare the signing certificate with the feed. Make a safety plan before you remove anything.
+  Note: the list is empty in the bundled pack. The phone fills it from the threat-intel feeds the user imports (MISP, OpenCTI/TAXII, STIX, plain lists). In a SIEM, it is your own threat-intel lookup.
+author: CabaneLab
+date: 2026-12-05
+logsource:
+  product: android
+  service: app_inventory
+detection:
+  selection:
+    package_name|expand: '%farero_feed_package%'
+  filter_removed:
+    change: removed
+  condition: selection and not filter_removed
+fields:
+  - package_name
+  - app_label
+  - installer_package
+  - signing_cert_sha256
+falsepositives:
+  - A legitimate app that uses the same package name as a listed app. Check the signing certificate.
+level: high
+tags:
+  - attack.collection
+  - attack.t1636

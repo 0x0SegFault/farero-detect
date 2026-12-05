@@ -1,0 +1,31 @@
+title: App signed with a certificate from a threat-intel feed (SHA-256)
+id: 9497eea4-e6a8-449f-aa7d-14696a36f877
+status: experimental
+description: |
+  The app scan found an app whose signing certificate SHA-256 is on one of your threat-intel feeds
+  (farero_feed_cert_sha256). A second rule checks SHA-1: the phone cannot match one of two fields in one rule.
+  What: an app made by a malicious developer is installed, maybe under a harmless-looking name.
+  Why it matters: malware authors often change the package name, but they rarely change their signing key.
+  Check: open the app list in Settings and look for package_name and app_label. Make a safety plan before you remove anything.
+  Note: the list is empty in the bundled pack. The phone fills it from the threat-intel feeds the user imports (MISP, OpenCTI/TAXII, STIX, plain lists). In a SIEM, it is your own threat-intel lookup.
+author: CabaneLab
+date: 2026-12-05
+logsource:
+  product: android
+  service: app_inventory
+detection:
+  selection:
+    signing_cert_sha256|expand: '%farero_feed_cert_sha256%'
+  filter_removed:
+    change: removed
+  condition: selection and not filter_removed
+fields:
+  - package_name
+  - app_label
+  - signing_cert_sha256
+falsepositives:
+  - A public test or debug key in the feed: many unrelated apps use it.
+level: high
+tags:
+  - attack.collection
+  - attack.t1636

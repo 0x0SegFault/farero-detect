@@ -106,6 +106,22 @@ rule stays small and the feed stays current:
 The names are the list names of the IOC pack `iocs/farero-iocs.json` that the phone reads.
 The files in `feeds/` hold the same values, one per line, for the SIEM pipelines.
 
+Six more placeholders are for **your own threat-intel feeds** (MISP, OpenCTI/TAXII,
+STIX, plain lists). They are empty in the bundled pack: the phone fills them from the
+feeds the user imports, and in a SIEM they point at your own threat-intel lookups.
+
+| Placeholder | Values | Event field |
+|---|---|---|
+| `%farero_feed_domain%` | Domains | `dns_query` |
+| `%farero_feed_ip%` | IP addresses | `dst_ip`, `resolved_ips` |
+| `%farero_feed_package%` | Package names | `package_name` |
+| `%farero_feed_cert_sha1%` | Signing certificate SHA-1, upper-case hex | `signing_cert_sha1` |
+| `%farero_feed_cert_sha256%` | Signing certificate SHA-256, upper-case hex | `signing_cert_sha256` |
+| `%farero_feed_apk_sha256%` | APK SHA-256 | `apk_sha256` |
+
+`scripts/import_stix.py` and `scripts/import_misp.py` build these lists from STIX 2.1
+(including MVT `.stix2` files) and MISP files.
+
 Example rule line:
 
 ```yaml

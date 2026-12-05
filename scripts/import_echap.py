@@ -27,54 +27,21 @@ import ipaddress
 import json
 import pathlib
 import re
-import subprocess
 import sys
 import urllib.request
 
 import yaml
 
+from iocpack import (DOMAIN_RE, ECHAP_LISTS, FEED_LISTS, PACK_VERSION, PACKAGE_RE, SHA256_RE,
+                     SHARED_PLATFORMS, CERT_SHA1_RE, head_ref, ip_text, is_public, is_shared_cdn,
+                     norm_domain)
+
 ECHAP_REPO = "AssoEchap/stalkerware-indicators"
 ECHAP_URL = f"https://github.com/{ECHAP_REPO}"
 ECHAP_COMMIT = "426156175adc84af7fbdd41486c046f9ecb40436"
 RAW = "https://raw.githubusercontent.com/" + ECHAP_REPO + "/{commit}/{name}"
-PACK_VERSION = "0.2.0"
-
 # Contract list name -> IOC type. The order here is the order in the pack.
-LISTS = {
-    "farero_stalkerware_pkg": "package",
-    "farero_stalkerware_cert_sha1": "cert_sha1",
-    "farero_stalkerware_domain": "domain",
-    "farero_stalkerware_ip": "ip",
-    "farero_known_bad_apk": "apk_sha256",
-}
-
-# The phone matches a domain entry and all its subdomains. An entry for a shared
-# platform would flag every site on it, so these are never accepted as entries.
-# A full host name on the platform (e.g. x-1234.firebaseio.com) is fine.
-SHARED_PLATFORMS = {
-    "amazonaws.com", "appspot.com", "azurewebsites.net", "blogspot.com", "cloudfront.net",
-    "digitaloceanspaces.com", "dropbox.com", "firebaseapp.com", "firebaseio.com",
-    "github.com", "github.io", "githubusercontent.com", "google.com", "googleapis.com",
-    "herokuapp.com", "pages.dev", "web.app", "wordpress.com",
-}
-
-# Shared CDN addresses serve many unrelated sites. A connection to one says nothing about
-# stalkerware, so these addresses are never accepted. Cloudflare publishes its ranges at
-# https://www.cloudflare.com/ips/.
-SHARED_CDN_NETWORKS = [ipaddress.ip_network(n) for n in (
-    "173.245.48.0/20", "103.21.244.0/22", "103.22.200.0/22", "103.31.4.0/22",
-    "141.101.64.0/18", "108.162.192.0/18", "190.93.240.0/20", "188.114.96.0/20",
-    "197.234.240.0/22", "198.41.128.0/17", "162.158.0.0/15", "104.16.0.0/13",
-    "104.24.0.0/14", "172.64.0.0/13", "131.0.72.0/22",
-    "2400:cb00::/32", "2606:4700::/32", "2803:f800::/32", "2405:b500::/32",
-    "2405:8100::/32", "2a06:98c0::/29", "2c0f:f248::/32",
-)]
-
-PACKAGE_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)+$")
-CERT_SHA1_RE = re.compile(r"^[0-9A-F]{40}$")
-SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
-DOMAIN_RE = re.compile(
-    r"^(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+(xn--[a-z0-9-]{1,59}|[a-z]{2,63})$")
+LISTS = ECHAP_LISTS
 
 
 class Lists:
@@ -101,31 +68,11 @@ def as_list(value) -> list:
     return value if isinstance(value, list) else [value]
 
 
-def norm_domain(value: str) -> str:
-    v = str(value).strip().lower()
-    if v.startswith("*."):
-        v = v[2:]
-    return v.rstrip(".")
-
-
-def ip_text(value: str) -> str | None:
-    """The IP address as text, or None if the value is not an IP address."""
-    try:
-        return str(ipaddress.ip_address(str(value).strip()))
-    except ValueError:
-        return None
-
-
-def is_public(addr) -> bool:
-    """A private, loopback or reserved address would match normal traffic on many phones."""
-    return addr.is_global
-
-
 def add_ip(lists: Lists, ip: str, family: str, what: str) -> None:
     addr = ipaddress.ip_address(ip)
     if not is_public(addr):
         lists.reject(f"{what}: not a public address", ip, family)
-    elif any(addr in net for net in SHARED_CDN_NETWORKS if net.version == addr.version):
+    elif is_shared_cdn(addr):
         lists.reject(f"{what}: shared CDN address", ip, family)
     else:
         lists.add("farero_stalkerware_ip", ip, family)
@@ -208,7 +155,11 @@ def pack(lists: Lists, commit: str, source_ref: str) -> dict:
     return {
         "version": PACK_VERSION,
         "source_ref": source_ref,
-        "lists": {name: {"type": t, "entries": lists.entries(name)} for name, t in LISTS.items()},
+        "lists": {
+            **{name: {"type": t, "entries": lists.entries(name)} for name, t in LISTS.items()},
+            # Filled on the phone from the user's threat-intel feeds; empty here.
+            **{name: {"type": t, "entries": {}} for name, t in FEED_LISTS.items()},
+        },
         "attribution": [{
             "name": "Echap stalkerware-indicators",
             "url": ECHAP_URL,
@@ -227,15 +178,6 @@ def fetch(commit: str, name: str) -> str:
     url = RAW.format(commit=commit, name=name)
     with urllib.request.urlopen(url, timeout=60) as r:  # noqa: S310 (fixed https host)
         return r.read().decode("utf-8")
-
-
-def head_ref(repo: pathlib.Path) -> str:
-    try:
-        sha = subprocess.run(["git", "-C", str(repo), "rev-parse", "--short", "HEAD"],
-                             capture_output=True, text=True, check=True).stdout.strip()
-        return f"farero-detect@{sha}"
-    except (OSError, subprocess.CalledProcessError):
-        return "farero-detect@unknown"
 
 
 def write(repo: pathlib.Path, lists: Lists, commit: str) -> dict:

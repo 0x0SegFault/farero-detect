@@ -3,7 +3,8 @@
 ## Report a problem
 
 Do not open a public issue for a security problem. Use GitHub's private reporting:
-**Security** tab, **Report a vulnerability**, in this repository.
+**Security** tab, **Report a vulnerability**, in this repository. If you cannot use
+GitHub, write to [lacabanelab@farero.org](mailto:lacabanelab@farero.org).
 
 In scope: a rule or pipeline that an attacker can avoid in a simple way, an importer that
 a crafted feed can abuse (for example to run code or to hide indicators), and wrong data

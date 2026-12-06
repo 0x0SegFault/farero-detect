@@ -192,6 +192,16 @@ New rules, fixes to false positives, pipeline work and feed importers are welcom
 
 Security problems: see [SECURITY.md](SECURITY.md).
 
+## Contact
+
+- Email: [lacabanelab@farero.org](mailto:lacabanelab@farero.org): questions, deployment in an organisation, helplines and
+  NGOs that want to test Farero, press.
+- Bugs and ideas: a GitHub issue. Security problems: see [SECURITY.md](SECURITY.md).
+- If you are at risk, we cannot check your phone. Contact a support service such as the
+  [Access Now Digital Security Helpline](https://www.accessnow.org/help/). Do not put
+  personal details in an issue or an email about a case.
+- Website: [farero.org](https://farero.org/#contact).
+
 ## Licence
 
 Code: EUPL-1.2 (see `LICENSE`). Rules: SigmaHQ norms (Detection Rule License / CC-BY).

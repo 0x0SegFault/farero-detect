@@ -1,0 +1,25 @@
+id: bugreport_tombstones
+title: Native crash files (tombstones)
+description: >
+  One SYSTEM_CRASH event per tombstone file in the bug report (FS/data/tombstones/). Android
+  writes a tombstone when a native process crashes. It keeps the last 32 or so, which can be
+  weeks or months old: older than the DropBox crash records. The fields tell which process
+  crashed, its user id, the signal, what sent it, and the cause or abort message that Android
+  wrote. A process with a user id below 10000 is part of the system, not an app.
+kind: properties
+files: {bugreport: "FS/data/tombstones/tombstone_[0-9][0-9]"}
+max_lines: 80
+fields:
+  timestamp: {regex: '^Timestamp: (\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)', type: datetime}
+  process_name: '>>> (\S+) <<<'
+  uid: {regex: '^uid: (\d+)\s*$', type: int}
+  system_process: {regex: '^uid: (\d{1,4})\s*$', type: present}
+  crash_signal: '^signal \d+ \((\w+)\)'
+  crash_code: '^signal \d+ \(\w+\), code -?\d+ \(([^)]*)\)'
+  crash_cause: '^Cause: (.+)$'
+  crash_abort: "^Abort message: '(.*)'"
+  crash_frame: '^\s+#00 pc \S+\s+(.+?)(?: \(BuildId: \S+\))?\s*$'
+emit:
+  tag: SYSTEM_CRASH
+  category: system
+  set: {crash_tag: tombstone}

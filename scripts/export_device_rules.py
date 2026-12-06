@@ -42,6 +42,8 @@ DEVICE_RULES = {
     "5a1ada3e-f0d2-47aa-8c0b-a8cd9b9ab616": "farero_app_hidden_accessibility",
     "c8852c81-87d3-4316-868c-625f050e59e0": "farero_app_sideloaded_admin",
     "d9b9a3f7-40e6-4c50-bb3e-9fcb654b9563": "farero_posture_adb_enabled",
+    "0fd526bc-69ac-4395-8014-a1d2f24aa1d0": "farero_posture_patch_outdated",
+    "cfad46d9-4256-4637-83a3-7412d17e5a09": "farero_crash_tombstone_system",
     # Generic rules on the user's threat-intel feed lists (farero_feed_*).
     "2f0e8546-311d-42a8-a540-dbe765d7c048": "farero_dns_feed_domain",
     "55be0c54-6132-43f4-87c3-13fdd6f96940": "farero_connect_feed_ip",

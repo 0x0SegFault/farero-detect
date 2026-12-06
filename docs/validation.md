@@ -2,7 +2,7 @@
 
 This file is made by `scripts/validate.py`. Do not edit it by hand.
 
-The corpus in [tests/corpus/](../tests/corpus/) has 12 attack scenarios and 3 normal phones. Each scenario is a list of events written by hand from public reports. It holds no data from a real person. The script runs the 31 device rules on each scenario with the same matcher as the phone and as `hunt.py`.
+The corpus in [tests/corpus/](../tests/corpus/) has 13 attack scenarios and 3 normal phones. Each scenario is a list of events written by hand from public reports. It holds no data from a real person. The script runs the 33 device rules on each scenario with the same matcher as the phone and as `hunt.py`.
 
 How to read the table:
 
@@ -25,6 +25,8 @@ How to read the table:
 | `farero_app_hidden_accessibility`<br>Hidden app with an enabled accessibility service | medium | attack_hidden_spy_powers | - | - |
 | `farero_app_sideloaded_admin`<br>Sideloaded app is an active device admin | medium | attack_hidden_spy_powers | attack_sideload_by_file | benign_work_phone |
 | `farero_posture_adb_enabled`<br>USB debugging is enabled | low | attack_adb_left_on | - | benign_developer_phone |
+| `farero_posture_patch_outdated`<br>Security patch is more than 6 months old | medium | attack_old_patch_media_exploit | - | - |
+| `farero_crash_tombstone_system`<br>A system process crashed (crash file) | low | attack_old_patch_media_exploit | - | - |
 | `farero_dns_feed_domain`<br>DNS lookup of a domain from a threat-intel feed | high | attack_feed_indicators | - | - |
 | `farero_connect_feed_ip`<br>Connection to an IP address from a threat-intel feed | high | attack_feed_indicators | - | - |
 | `farero_dns_feed_resolved_ip`<br>DNS answer points to an IP address from a threat-intel feed | high | attack_feed_indicators | - | - |
@@ -110,6 +112,14 @@ Known stalkerware on the phone, calling home. A partner installs a commercial st
 - Events: 4. Rules that fire: `farero_app_stalkerware_package`, `farero_connect_stalkerware_ip`, `farero_dns_stalkerware_domain`, `farero_pkg_install_stalkerware`.
 - Source: <https://github.com/AssoEchap/stalkerware-indicators>
 
+### attack_old_patch_media_exploit (attack)
+
+Exploit of a known hole on a phone with an old patch. The phone has not had a security update for a year. A crafted media file in a message exploits a known hole in a media service. The first tries crash the service and leave crash files.
+
+- Events: 3. Rules that fire: `farero_crash_tombstone_system`, `farero_posture_patch_outdated`.
+- Source: <https://source.android.com/docs/security/bulletin>
+- Source: <https://docs.mvt.re/en/latest/android/methodology/>
+
 ### attack_renamed_stalkerware (attack)
 
 Stalkerware with a new package name, same signing certificate. The vendor renames the package to avoid package-name lists. The signing certificate stays the same.
@@ -143,9 +153,9 @@ A developer's phone. USB debugging is on. The owner installs a camera app they b
 
 ### benign_personal_phone (benign)
 
-A normal personal phone. Apps from Google Play and F-Droid, a password manager with accessibility, a call app that uses the microphone in the background, one restart, two wrong PINs.
+A normal personal phone. Apps from Google Play and F-Droid, a game that crashed, a password manager with accessibility, a call app that uses the microphone in the background, one restart, two wrong PINs.
 
-- Events: 10. Rules that fire: `farero_appop_background_mic_camera`.
+- Events: 11. Rules that fire: `farero_appop_background_mic_camera`.
 - False positive, `farero_appop_background_mic_camera`: A call app records in the background during calls. The rule is low level for this reason.
 
 ### benign_work_phone (benign)

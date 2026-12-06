@@ -97,7 +97,16 @@
     "app_op_mode": { "type": "string", "description": "APP_OP_USED: the app-op mode (allow, ignore, deny, default, foreground)." },
     "last_access_time": { "type": "string", "description": "APP_OP_USED: the last use, local phone time (YYYY-MM-DDTHH:MM:SS)." },
     "background_access": { "type": "boolean", "description": "APP_OP_USED: a use happened while the app was not on the screen (background or cached)." },
-    "crash_tag": { "type": "string", "description": "SYSTEM_CRASH: the DropBox tag, for example system_server_crash, SYSTEM_TOMBSTONE." }
+    "crash_tag": { "type": "string", "description": "SYSTEM_CRASH: the DropBox tag, for example system_server_crash, SYSTEM_TOMBSTONE, or tombstone for a crash file." },
+    "system_process": { "type": "boolean", "description": "SYSTEM_CRASH from a crash file: the process user id is below 10000 (a system process, not an app)." },
+    "crash_signal": { "type": "string", "description": "SYSTEM_CRASH from a crash file: the signal, for example SIGSEGV, SIGABRT." },
+    "crash_code": { "type": "string", "description": "SYSTEM_CRASH from a crash file: the signal code text, for example SEGV_MAPERR or 'SI_USER from pid 123, uid 0'." },
+    "crash_cause": { "type": "string", "description": "SYSTEM_CRASH from a crash file: the Cause line, for example 'null pointer dereference'." },
+    "crash_abort": { "type": "string", "description": "SYSTEM_CRASH from a crash file: the abort message." },
+    "crash_frame": { "type": "string", "description": "SYSTEM_CRASH from a crash file: the top frame of the crash backtrace (library and function)." },
+    "security_patch_outdated": { "type": "boolean", "description": "DEVICE_POSTURE: the security patch level is more than 180 days older than the capture." },
+    "build_date": { "type": "string", "description": "DEVICE_POSTURE: the build date of the installed system (RFC3339, UTC)." },
+    "last_backup": { "type": "string", "description": "DEVICE_POSTURE: the start of the last backup pass of the Android backup service (RFC3339, UTC)." }
   },
   "allOf": [
     {

@@ -30,7 +30,7 @@ REPO = pathlib.Path(__file__).resolve().parent.parent
 PARSERS = REPO / "parsers"
 FORMATS = ("bugreport", "androidqf")
 KINDS = ("set", "records", "lines", "properties", "json_records")
-TYPES = ("str", "int", "bool01", "contains", "present", "datetime")
+TYPES = ("str", "int", "bool01", "contains", "present", "datetime", "epoch_s", "epoch_ms", "older_than")
 MAIN = "main"  # the main text of a bug report
 
 SERVICE_HEADER = re.compile(r"^DUMP OF SERVICE (?:CRITICAL |HIGH |NORMAL )?(\S+):\s*$")
@@ -59,6 +59,12 @@ class Capture:
 
     def names(self) -> list:
         return list(self._names)
+
+    def matching(self, pattern: str) -> list:
+        """The file names that a parser's file pattern names: itself, or all glob matches."""
+        if not is_glob(pattern):
+            return [pattern]
+        return sorted(n for n in self._names if fnmatch.fnmatchcase(n, pattern))
 
     def text(self, name: str) -> str | None:
         real = self._names.get(name)
@@ -101,7 +107,9 @@ def open_capture(path: pathlib.Path) -> Capture:
         main = next((n for n in names if re.fullmatch(r"bugreport-[^/]*\.txt", n)), None)
     if main is None:
         raise ParserError(f"{path}: not a bug report (no bugreport-*.txt) and not an AndroidQF archive")
-    return Capture("bugreport", {MAIN: main}, read)
+    files = {n: n for n in names if not n.endswith("/")}
+    files[MAIN] = main
+    return Capture("bugreport", files, read)
 
 
 def read_text(path: pathlib.Path) -> str:
@@ -198,8 +206,18 @@ def check_parser(doc, where: str) -> None:
             raise ParserError(f"{where}: field {name}: needs 'path'")
         if spec.get("type", "str") not in TYPES:
             raise ParserError(f"{where}: field {name}: unknown type {spec['type']}")
+        if spec.get("type") == "older_than" and not isinstance(spec.get("days"), int):
+            raise ParserError(f"{where}: field {name}: older_than needs 'days'")
         if spec.get("pick", "first") not in ("first", "max"):
             raise ParserError(f"{where}: field {name}: pick must be first or max")
+
+
+def is_glob(name: str) -> bool:
+    return any(c in name for c in "*?[")
+
+
+# Set by parse_capture: the capture date, for the "older_than" field type.
+_NOW: list = [None]
 
 
 def files_of(doc: dict) -> dict:
@@ -243,6 +261,21 @@ def convert(spec: dict, raw):
     if kind == "datetime":
         m = LOCAL_TIME.match(str(raw))
         return f"{m.group(1)}T{m.group(2)}" if m else None
+    if kind in ("epoch_s", "epoch_ms"):
+        try:
+            n = int(raw) // (1000 if kind == "epoch_ms" else 1)
+        except ValueError:
+            return None
+        if n <= 0:
+            return None
+        return datetime.datetime.fromtimestamp(n, datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    if kind == "older_than":
+        m = re.match(r"(\d{4}-\d\d-\d\d)", str(raw))
+        if not m or not _NOW[0]:
+            return None
+        then = datetime.date.fromisoformat(m.group(1))
+        now = datetime.date.fromisoformat(_NOW[0][:10])
+        return (now - then).days > int(spec["days"])
     return raw
 
 
@@ -358,7 +391,10 @@ def run_properties(doc: dict, cap: Capture, file: str) -> list:
     for name, spec in doc["fields"].items():
         spec = field_spec(spec)
         f = spec.get("file", {}).get(cap.format, file) if isinstance(spec.get("file"), dict) else file
-        found, value = field_value(cap.lines(f, spec.get("section")), spec)
+        lines = cap.lines(f, spec.get("section"))
+        if doc.get("max_lines"):
+            lines = lines[: int(doc["max_lines"])]
+        found, value = field_value(lines, spec)
         if found:
             fields[name] = value
     return [fields] if fields else []
@@ -402,19 +438,23 @@ def run_json_records(doc: dict, cap: Capture, file: str, sets: dict) -> list:
 def parse_capture(cap: Capture, parsers: list) -> list:
     """Events (dicts in the Farero event model) from a bug report or AndroidQF archive."""
     when = capture_time(cap)
+    _NOW[0] = when
     sets, events, joins = {}, [], []
     for doc in parsers:
-        file = files_of(doc).get(cap.format)
-        if file is None:
+        pattern = files_of(doc).get(cap.format)
+        if pattern is None:
             continue
         kind = doc["kind"]
         if kind == "set":
-            sets[doc["name"]] = sets.get(doc["name"], set()) | run_set(doc, cap, file)
+            for file in cap.matching(pattern):
+                sets[doc["name"]] = sets.get(doc["name"], set()) | run_set(doc, cap, file)
             continue
-        rows = {"records": lambda: run_records(doc, cap, file, sets),
-                "lines": lambda: run_lines(doc, cap, file),
-                "properties": lambda: run_properties(doc, cap, file),
-                "json_records": lambda: run_json_records(doc, cap, file, sets)}[kind]()
+        rows = []
+        for file in cap.matching(pattern):
+            rows += {"records": lambda: run_records(doc, cap, file, sets),
+                     "lines": lambda: run_lines(doc, cap, file),
+                     "properties": lambda: run_properties(doc, cap, file),
+                     "json_records": lambda: run_json_records(doc, cap, file, sets)}[kind]()
         emit = doc["emit"]
         for row in rows:
             e = {"timestamp": when, "event_id": 0, "tag": emit["tag"], "category": emit["category"],

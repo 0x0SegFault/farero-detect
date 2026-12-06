@@ -47,6 +47,11 @@ have sections with these headers:
 
 A section ends at the next header, or at a `------ N.NNNs was the duration of` line.
 
+The bug report zip also holds files from the phone under `FS/`. Farero reads the crash
+files in `FS/data/tombstones/` (`tombstone_00` to about `tombstone_31`, text; the `.pb`
+copies are skipped). Each one starts with the time, the process, its user id, the signal
+and, when Android wrote them, a `Cause:` or an `Abort message:` line.
+
 Neither has the security log or the network log. For those, Farero needs the device-owner
 or delegate rights.
 
@@ -61,7 +66,8 @@ the capture, or the event time when the parser sets it (for example a crash).
 | `id` | yes | Unique id, `<format>_<what>` |
 | `title`, `description` | no | For people. Say what the parser finds and why it matters. |
 | `kind` | yes | `set`, `records`, `lines`, `properties` or `json_records` |
-| `files` | no | Format → file to read. Default `{bugreport: main}`. Example: `{bugreport: main, androidqf: dumpsys.txt}`. A parser with no file for a format does not run on it. |
+| `files` | no | Format → file to read. Default `{bugreport: main}`. Example: `{bugreport: main, androidqf: dumpsys.txt}`. A parser with no file for a format does not run on it. A bug report file can be a zip entry name or a glob pattern (`FS/data/tombstones/tombstone_[0-9][0-9]`): the parser then runs once per matching entry, in name order. |
+| `max_lines` | no | Read only the first lines of each file. For big files where the facts are at the top (crash files). |
 | `section` | no | The section to read. Without it, the whole file. |
 | `block` | no | `{start, end}`: only the lines after the first `start` match, up to the next `end` match |
 | `emit` | not for `set` | `tag`, `category`, and `set` (fixed fields) |
@@ -134,7 +140,7 @@ A field is a regex (group 1 is the value) or a mapping:
 | Key | What |
 |---|---|
 | `regex` | The regex. The first matching line gives the value. |
-| `type` | `str` (default), `int`, `bool01` (`1` → `true`), `contains` (`true` when the word `value` is in group 1), `present` (`true` when any line matches), `datetime` (local `YYYY-MM-DD HH:MM:SS` → UTC) |
+| `type` | `str` (default), `int`, `bool01` (`1` → `true`), `contains` (`true` when the word `value` is in group 1), `present` (`true` when any line matches), `datetime` (local `YYYY-MM-DD HH:MM:SS` → UTC), `epoch_s` and `epoch_ms` (Unix time → RFC3339 UTC; 0 gives no value), `older_than` (`true` when the date in group 1 is more than `days` days before the capture date) |
 | `pick` | `first` (default) or `max` (the largest value of all matches, for example the last use) |
 | `null_if` | Values that mean "no value", for example `['null']`. The field is then `null`, also when nothing matches. |
 

@@ -1,7 +1,7 @@
 id: benign_personal_phone
 title: A normal personal phone
 kind: benign
-pattern: Apps from Google Play and F-Droid, a password manager with accessibility, a call app that uses the microphone in the background, one restart, two wrong PINs.
+pattern: Apps from Google Play and F-Droid, a game that crashed, a password manager with accessibility, a call app that uses the microphone in the background, one restart, two wrong PINs.
 events:
   - {tag: APP_INVENTORY, change: baseline, package_name: com.example.passwords, installer_package: org.fdroid.fdroid, system_app: false,
      launcher_visible: true, accessibility_service: true}
@@ -15,6 +15,9 @@ events:
   - {tag: KEYGUARD_DISMISS_AUTH_ATTEMPT, timestamp: "2026-01-02T08:01:00Z", outcome: failure}
   - {tag: KEYGUARD_DISMISS_AUTH_ATTEMPT, timestamp: "2026-01-02T08:01:10Z", outcome: failure}
   - {tag: KEYGUARD_DISMISS_AUTH_ATTEMPT, timestamp: "2026-01-02T08:01:20Z", outcome: success}
-  - {tag: DEVICE_POSTURE, adb_enabled: false, developer_options: false, security_patch: "2025-12-05"}
+  - {tag: DEVICE_POSTURE, adb_enabled: false, developer_options: false, security_patch: "2025-12-05",
+     security_patch_outdated: false, last_backup: "2026-01-01T02:00:00Z"}
+  - {tag: SYSTEM_CRASH, source: bugreport, timestamp: "2026-01-02T09:00:00Z", crash_tag: tombstone, process_name: com.example.game,
+     uid: 10155, system_process: false, crash_signal: SIGABRT, crash_abort: "out of memory"}
 known_fp:
   farero_appop_background_mic_camera: A call app records in the background during calls. The rule is low level for this reason.

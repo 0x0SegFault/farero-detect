@@ -183,3 +183,33 @@ def test_age_archive_is_refused_with_a_hint(br, tmp_path):
     f.write_bytes(b"age-encryption.org/v1\n")
     with pytest.raises(br.ParserError, match="age -d"):
         br.open_capture(f)
+
+
+def test_crash_files_and_update_dates_from_a_zip(br, tmp_path):
+    z = tmp_path / "br.zip"
+    with zipfile.ZipFile(z, "w") as f:
+        f.writestr("main_entry.txt", "bugreport-x.txt")
+        f.writestr("bugreport-x.txt", TEXT)
+        for name in ("tombstone_00", "tombstone_01"):
+            f.writestr(f"FS/data/tombstones/{name}", (FIXTURES / "bugreport" / name).read_text(encoding="utf-8"))
+        f.writestr("FS/data/tombstones/tombstone_00.pb", "binary")
+    events = br.parse_capture(br.open_capture(z), br.load_parsers())
+    crashes = [e for e in events if e.get("crash_tag") == "tombstone"]
+    assert [c["process_name"] for c in crashes] == ["/vendor/bin/example_daemon", "com.example.game"]
+    assert crashes[0]["system_process"] is True and crashes[0]["crash_signal"] == "SIGABRT"
+    assert crashes[0]["crash_abort"] == "example: buffer length check failed"
+    assert crashes[0]["timestamp"] == "2026-01-01T21:15:30Z"
+    assert crashes[1]["system_process"] is False and crashes[1]["crash_cause"] == "null pointer dereference"
+    (p,) = [e for e in events if e["tag"] == "DEVICE_POSTURE"]
+    assert p["security_patch_outdated"] is False
+    assert p["build_date"] == "2025-12-01T00:00:00Z" and p["last_backup"] == "2026-01-01T02:00:00Z"
+
+
+def test_older_than_compares_with_the_capture_date(br):
+    br._NOW[0] = "2026-12-06T10:00:00"
+    spec = {"type": "older_than", "days": 180}
+    assert br.convert(spec, "2025-05-05") is True
+    assert br.convert(spec, "2026-11-05") is False
+    assert br.convert(spec, "") is None
+    assert br.convert({"type": "epoch_ms"}, "0") is None
+    assert br.convert({"type": "epoch_s"}, "1764547200") == "2025-12-01T00:00:00Z"

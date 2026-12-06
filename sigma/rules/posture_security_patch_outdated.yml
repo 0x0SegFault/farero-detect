@@ -1,0 +1,29 @@
+title: Security patch is more than 6 months old
+id: 0fd526bc-69ac-4395-8014-a1d2f24aa1d0
+status: experimental
+description: |
+  The security patch level of the phone is more than 180 days older than the capture.
+  What: Android fixes known security holes every month. This phone did not get those fixes for more than 6 months.
+  Why it matters: spyware vendors use known holes that are fixed in newer patches. An old patch makes an attack with a public exploit possible.
+  Check: open Settings, System, Software update. Install the updates. If the phone gets no more updates, think about a newer phone.
+references:
+  - https://source.android.com/docs/security/bulletin
+  - https://docs.mvt.re/en/latest/android/methodology/
+author: CabaneLab
+date: 2026-12-06
+logsource:
+  product: android
+  service: posture
+detection:
+  selection:
+    security_patch_outdated: true
+  condition: selection
+fields:
+  - security_patch
+  - build_date
+falsepositives:
+  - A phone that the maker no longer updates. The risk is real, but it is not a sign of an attack.
+level: medium
+tags:
+  - attack.initial-access
+  - attack.t1404

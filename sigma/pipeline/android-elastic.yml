@@ -53,6 +53,9 @@ transformations:
       adb_enabled: farero.posture.adb_enabled
       developer_options: farero.posture.developer_options
       security_patch: farero.posture.security_patch
+      security_patch_outdated: farero.posture.security_patch_outdated
+      build_date: farero.posture.build_date
+      last_backup: farero.posture.last_backup
       user_ca_count: farero.posture.user_ca_count
       auto_time: farero.posture.auto_time
       lock_secure: farero.posture.lock_secure
@@ -61,6 +64,12 @@ transformations:
       last_access_time: farero.app_op.last_access
       background_access: farero.app_op.background
       crash_tag: farero.crash.tag
+      system_process: farero.crash.system_process
+      crash_signal: farero.crash.signal
+      crash_code: farero.crash.code
+      crash_cause: farero.crash.cause
+      crash_abort: farero.crash.abort
+      crash_frame: farero.crash.frame
       # Generic Sigma field names (community dns_query / network_connection rules).
       QueryName: dns.question.name
       QueryResults: dns.resolved_ip

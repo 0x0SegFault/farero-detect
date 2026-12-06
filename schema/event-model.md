@@ -118,11 +118,14 @@ Only the fields specific to each `tag` are listed; every event also carries the 
 
 ### system
 - **`DEVICE_POSTURE`** (source `posture`) — `adb_enabled`, `developer_options`,
-  `security_patch`, `user_ca_count`, `auto_time`, `lock_secure`
+  `security_patch`, `security_patch_outdated`, `build_date`, `last_backup`, `user_ca_count`,
+  `auto_time`, `lock_secure`
 - **`OS_STARTUP`** — `verified_boot_state` (`green`/`yellow`/`orange`), `verity_mode`
 - **`OS_SHUTDOWN`** — (no payload)
 - **`SYSTEM_CRASH`** (source `bugreport`) — `crash_tag` (the DropBox tag). `timestamp` is the
   crash time, local phone time. One event per crash of a system process or a native crash.
+  Crash files (tombstones, `crash_tag: tombstone`) add `process_name`, `uid`, `system_process`,
+  `crash_signal`, `crash_code`, `crash_cause`, `crash_abort` and `crash_frame`.
 - **`WIPE_FAILURE`** — (no payload)
 - **`LOGGING_STARTED`** / **`LOGGING_STOPPED`** — (no payload)
 - **`LOG_BUFFER_SIZE_CRITICAL`** — (no payload)
@@ -186,6 +189,9 @@ and per network type:
 | `adb_enabled` | boolean | USB debugging is on. |
 | `developer_options` | boolean | Developer options are on. |
 | `security_patch` | string | Security patch level, e.g. `2026-11-05`. |
+| `security_patch_outdated` | boolean | The patch level is more than 180 days older than the capture. |
+| `build_date` | string | Build date of the installed system (RFC3339, UTC): the last system update. |
+| `last_backup` | string | Start of the last Android backup pass (RFC3339, UTC). |
 | `user_ca_count` | integer | Number of user-installed CA certificates. |
 | `auto_time` | boolean | Network time is on. |
 | `lock_secure` | boolean | A PIN, pattern or password is set. |

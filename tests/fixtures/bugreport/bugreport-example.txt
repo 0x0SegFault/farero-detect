@@ -4,6 +4,7 @@
 
 ------ SYSTEM PROPERTIES (getprop) ------
 [ro.boot.verifiedbootstate]: [green]
+[ro.build.date.utc]: [1764547200]
 [ro.build.version.security_patch]: [2025-12-05]
 [persist.sys.timezone]: [Europe/Paris]
 ------ 0.010s was the duration of 'SYSTEM PROPERTIES' ------
@@ -48,6 +49,11 @@ Max entries: 1000
 2026-01-02 01:22:00 system_server_native_crash (compressed text, 9000 bytes)
 2026-01-02 01:23:00 SYSTEM_TOMBSTONE (compressed text, 20000 bytes)
 -------------------------------------------------------------------------------
+DUMP OF SERVICE backup:
+Backup Manager is enabled / provisioned / not pending init
+Auto-restore is enabled
+Last backup pass started: 1767232800000 (now = 1767323045000)
+  next scheduled: 1767319200000
 DUMP OF SERVICE device_policy:
 Current Device Policy Manager state:
   Enabled Device Admins (User 0, provisioningState: 0):

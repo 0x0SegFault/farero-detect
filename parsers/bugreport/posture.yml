@@ -1,12 +1,19 @@
 id: bugreport_posture
 title: Device settings
-description: One DEVICE_POSTURE event from system properties and global settings.
+description: >
+  One DEVICE_POSTURE event from system properties, global settings and the backup service.
+  security_patch_outdated is true when the patch level is more than 180 days older than the
+  bug report. build_date is the date of the installed system update. last_backup is the start
+  of the last backup pass (Android backup service).
 kind: properties
 fields:
   security_patch: {section: "SYSTEM PROPERTIES", regex: '^\[ro\.build\.version\.security_patch\]: \[([^\]]*)\]'}
   verified_boot_state: {section: "SYSTEM PROPERTIES", regex: '^\[ro\.boot\.verifiedbootstate\]: \[([^\]]*)\]'}
   adb_enabled: {section: "DUMP OF SERVICE settings:", regex: '^_id:\d+ name:adb_enabled \S* ?value:(\d)', type: bool01}
   developer_options: {section: "DUMP OF SERVICE settings:", regex: '^_id:\d+ name:development_settings_enabled \S* ?value:(\d)', type: bool01}
+  security_patch_outdated: {section: "SYSTEM PROPERTIES", regex: '^\[ro\.build\.version\.security_patch\]: \[([^\]]*)\]', type: older_than, days: 180}
+  build_date: {section: "SYSTEM PROPERTIES", regex: '^\[ro\.build\.date\.utc\]: \[(\d+)\]', type: epoch_s}
+  last_backup: {section: "DUMP OF SERVICE backup:", regex: '^\s*Last backup pass started: (\d+)', type: epoch_ms}
   auto_time: {section: "DUMP OF SERVICE settings:", regex: '^_id:\d+ name:auto_time \S* ?value:(\d)', type: bool01}
 emit:
   tag: DEVICE_POSTURE

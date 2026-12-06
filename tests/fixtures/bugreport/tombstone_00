@@ -1,0 +1,17 @@
+*** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+Build fingerprint: 'example/example/example:15/EX1A.000000.001/1:user/release-keys'
+Revision: '0'
+ABI: 'arm64'
+Timestamp: 2026-01-01 22:15:30.123456789+0100
+Process uptime: 120s
+Cmdline: /vendor/bin/example_daemon
+pid: 812, tid: 840, name: worker  >>> /vendor/bin/example_daemon <<<
+uid: 1000
+tagged_addr_ctrl: 0000000000000001 (PR_TAGGED_ADDR_ENABLE)
+signal 6 (SIGABRT), code -1 (SI_QUEUE), fault addr --------
+Abort message: 'example: buffer length check failed'
+    x0  0000000000000000  x1  0000000000000348  x2  0000000000000006  x3  0000007fe1b0e0e0
+
+backtrace:
+      #00 pc 000000000005d8b4  /apex/com.android.runtime/lib64/bionic/libc.so (abort+164) (BuildId: 0123456789abcdef)
+      #01 pc 0000000000012340  /vendor/lib64/libexample.so (example_check+52)

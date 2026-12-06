@@ -1,0 +1,9 @@
+*** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+Timestamp: 2026-01-02 01:00:00.000000000+0100
+Cmdline: com.example.game
+pid: 4321, tid: 4321, name: example.game  >>> com.example.game <<<
+uid: 10155
+signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x0000000000000010
+Cause: null pointer dereference
+backtrace:
+      #00 pc 0000000000001234  /data/app/~~example==/com.example.game-1/lib/arm64/libgame.so (Game::step()+20)

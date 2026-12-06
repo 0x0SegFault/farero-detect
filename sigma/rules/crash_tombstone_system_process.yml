@@ -1,0 +1,33 @@
+title: A system process crashed (crash file)
+id: cfad46d9-4256-4637-83a3-7412d17e5a09
+status: experimental
+description: |
+  A crash file (tombstone) shows a native crash of a system process (user id below 10000).
+  What: Android writes a crash file when a native process crashes. Farero reads the process, the signal and the cause.
+  Why it matters: a failed exploit often crashes the system service it attacks, for example the media services. MVT flags these crashes for a closer look.
+  Check: look at the process and the date. Many crashes of the same process after a message, a link or a call need a closer look by a helpline. One crash after an update is common.
+references:
+  - https://source.android.com/docs/core/tests/debug/native-crash
+  - https://docs.mvt.re/en/latest/android/methodology/
+author: CabaneLab
+date: 2026-12-06
+logsource:
+  product: android
+  service: crash_log
+detection:
+  selection:
+    crash_tag: tombstone
+    system_process: true
+  condition: selection
+fields:
+  - process_name
+  - uid
+  - crash_signal
+  - crash_cause
+  - crash_abort
+falsepositives:
+  - Bugs in the phone software, often in vendor drivers or modem services. They repeat with the same process and the same cause.
+level: low
+tags:
+  - attack.privilege-escalation
+  - attack.t1404

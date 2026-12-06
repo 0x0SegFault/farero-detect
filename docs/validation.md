@@ -2,7 +2,7 @@
 
 This file is made by `scripts/validate.py`. Do not edit it by hand.
 
-The corpus in [tests/corpus/](../tests/corpus/) has 15 attack scenarios and 3 normal phones. Each scenario is a list of events written by hand from public reports. It holds no data from a real person. The script runs the 40 device rules on each scenario with the same matcher as the phone and as `hunt.py`.
+The corpus in [tests/corpus/](../tests/corpus/) has 17 attack scenarios and 3 normal phones. Each scenario is a list of events written by hand from public reports. It holds no data from a real person. The script runs the 46 device rules on each scenario with the same matcher as the phone and as `hunt.py`.
 
 How to read the table:
 
@@ -22,9 +22,15 @@ How to read the table:
 | `farero_connect_stalkerware_ip`<br>Connection to a known stalkerware IP address | high | attack_known_stalkerware | - | - |
 | `farero_app_stalkerware_package`<br>Known stalkerware package installed (app inventory) | high | attack_known_stalkerware | - | - |
 | `farero_app_stalkerware_cert`<br>App signed with a known stalkerware certificate | high | attack_renamed_stalkerware | - | - |
-| `farero_app_hidden_accessibility`<br>Hidden app with an enabled accessibility service | medium | attack_hidden_spy_powers | - | - |
+| `farero_app_hidden_accessibility`<br>Hidden app with an enabled accessibility service | medium | attack_forensic_unlock_install, attack_hidden_spy_powers | - | - |
 | `farero_app_sideloaded_admin`<br>Sideloaded app is an active device admin | medium | attack_hidden_spy_powers | attack_sideload_by_file | benign_work_phone |
 | `farero_posture_adb_enabled`<br>USB debugging is enabled | low | attack_adb_left_on | - | benign_developer_phone |
+| `farero_crash_memory_attack_surface`<br>Memory-safety crash in a process that reads data from outside | high | attack_zero_click_messaging | - | - |
+| `farero_crash_mte_fault`<br>Memory tagging stopped a memory-safety error | high | attack_zero_click_messaging | - | - |
+| `farero_crash_memory_system`<br>Memory-safety crash in a system process | medium | attack_zero_click_messaging | - | - |
+| `farero_crash_burst`<br>Many crashes of one system process in a short time | medium | attack_zero_click_messaging | - | - |
+| `farero_app_adb_installed_accessibility`<br>App installed over USB (adb) that reads the screen (accessibility) | high | attack_forensic_unlock_install | - | - |
+| `farero_app_adb_installed_notification`<br>App installed over USB (adb) that reads notifications | high | attack_forensic_unlock_install | - | - |
 | `farero_removed_stalkerware`<br>Known stalkerware was removed before the check | high | attack_removed_before_check | - | - |
 | `farero_removed_feed_package`<br>An app from an indicator feed was removed before the check | high | attack_feed_indicators | - | - |
 | `farero_posture_boot_not_green`<br>Verified boot is not green (bootloader unlocked or system changed) | medium | attack_removed_before_check | - | - |
@@ -33,7 +39,7 @@ How to read the table:
 | `farero_app_sideloaded_call_receiver`<br>App from outside a store watches calls | low | attack_dropper_banker | - | - |
 | `farero_app_sideloaded_sms_receiver`<br>App from outside a store receives incoming SMS | medium | attack_dropper_banker | - | - |
 | `farero_posture_patch_outdated`<br>Security patch is more than 6 months old | medium | attack_old_patch_media_exploit | - | - |
-| `farero_crash_tombstone_system`<br>A system process crashed (crash file) | low | attack_old_patch_media_exploit | - | - |
+| `farero_crash_tombstone_system`<br>A system process crashed (crash file) | low | attack_old_patch_media_exploit, attack_zero_click_messaging | - | - |
 | `farero_dns_feed_domain`<br>DNS lookup of a domain from a threat-intel feed | high | attack_feed_indicators | - | - |
 | `farero_connect_feed_ip`<br>Connection to an IP address from a threat-intel feed | high | attack_feed_indicators | - | - |
 | `farero_dns_feed_resolved_ip`<br>DNS answer points to an IP address from a threat-intel feed | high | attack_feed_indicators | - | - |
@@ -106,6 +112,14 @@ Hits on your own indicators (for example an MVT STIX file). A helpline imports a
 - Events: 6. Rules that fire: `farero_app_feed_apk`, `farero_app_feed_cert_sha1`, `farero_app_feed_cert_sha256`, `farero_app_feed_package`, `farero_connect_feed_ip`, `farero_dns_feed_domain`, `farero_dns_feed_resolved_ip`, `farero_process_feed_apk`, `farero_removed_feed_package`.
 - Source: <https://github.com/mvt-project/mvt-indicators>
 
+### attack_forensic_unlock_install (attack)
+
+Spyware installed over USB after a forensic unlock. The phone is taken at a police stop or a border. A forensic tool unlocks it, USB debugging is turned on, and a spy app is installed with adb. The app reads the screen and the notifications. USB debugging is turned off again before the phone goes back to the owner.
+
+- Events: 2. Rules that fire: `farero_app_adb_installed_accessibility`, `farero_app_adb_installed_notification`, `farero_app_hidden_accessibility`.
+- Source: <https://www.amnesty.org/en/documents/eur70/8813/2024/en/>
+- Source: <https://attack.mitre.org/techniques/T1458/>
+
 ### attack_hidden_spy_powers (attack)
 
 Unknown spy app with a hidden icon, accessibility and device admin. An app on no list hides its icon, reads the screen with an accessibility service and takes device admin to block removal.
@@ -166,11 +180,20 @@ Banking malware installed from a phishing SMS. A text says a parcel is waiting a
 - Events: 3. Rules that fire: `farero_appop_sideloaded_sms`.
 - Source: <https://www.ncsc.gov.uk/guidance/flubot-guidance-for-text-message-scam>
 
+### attack_zero_click_messaging (attack)
+
+Zero-click exploit tries through a message and a media file. A crafted message reaches the messaging app, and a crafted media file reaches the media services. The exploit fails a few times before it works. Each failed try crashes the target with a memory-safety error. On a phone with memory tagging (MTE), the hardware stops one try.
+
+- Events: 5. Rules that fire: `farero_crash_burst`, `farero_crash_memory_attack_surface`, `farero_crash_memory_system`, `farero_crash_mte_fault`, `farero_crash_tombstone_system`.
+- Source: <https://securitylab.amnesty.org/>
+- Source: <https://citizenlab.ca/>
+- Source: <https://source.android.com/docs/security/test/memory-safety/arm-mte>
+
 ### benign_developer_phone (benign)
 
-A developer's phone. USB debugging is on. The owner installs a camera app they build with adb.
+A developer's phone. USB debugging is on. The owner installs a camera app they build with adb. A vendor service crashes on a null pointer twice, and the owner stops a service on purpose with kill.
 
-- Events: 3. Rules that fire: `farero_appop_sideloaded_mic_camera`, `farero_posture_adb_enabled`.
+- Events: 6. Rules that fire: `farero_appop_sideloaded_mic_camera`, `farero_posture_adb_enabled`.
 - False positive, `farero_posture_adb_enabled`: The owner uses adb on purpose.
 - False positive, `farero_appop_sideloaded_mic_camera`: The owner installed the app by adb on purpose.
 

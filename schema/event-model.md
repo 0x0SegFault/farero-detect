@@ -125,7 +125,9 @@ Only the fields specific to each `tag` are listed; every event also carries the 
 - **`SYSTEM_CRASH`** (source `bugreport`) — `crash_tag` (the DropBox tag). `timestamp` is the
   crash time, local phone time. One event per crash of a system process or a native crash.
   Crash files (tombstones, `crash_tag: tombstone`) add `process_name`, `uid`, `system_process`,
-  `crash_signal`, `crash_code`, `crash_cause`, `crash_abort` and `crash_frame`.
+  `crash_signal`, `crash_code`, `crash_cause`, `crash_abort` and `crash_frame`, and the
+  triage fields `crash_memory_error`, `crash_mte`, `crash_killed` and `crash_null_deref`.
+  Source `dropbox`: the same fields, read live from the DropBox crash store of the phone.
 - **`APP_REMOVED`** (source `bugreport`) — `package_name`. An app that the battery history saw
   removed. It can be installed again since.
 - **`APP_BATTERY_USE`** (source `bugreport`) — `uid`, `power_mah`, and `package_name`,

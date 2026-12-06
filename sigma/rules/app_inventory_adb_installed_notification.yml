@@ -1,0 +1,36 @@
+title: App installed over USB (adb) that reads notifications
+id: 5da9871c-bedb-4c72-bf8b-0cf910fc45bd
+status: experimental
+description: |
+  An app was installed with adb (the install was started by com.android.shell) and it reads notifications.
+  What: adb installs need the phone unlocked and USB debugging on, or a forensic tool that unlocks the phone.
+  Why it matters: in Serbia in 2024, police unlocked the phones of journalists and activists with a forensic tool and then installed spyware (NoviSpy) over adb, with the same kind of powers (Amnesty International, "A Digital Prison"). The same happens with stalkerware when a person has the phone in hand.
+  Check: did you or your IT team install this app with a computer? If not, do not remove it yet. Ask a digital-security helpline first: the app is evidence.
+references:
+  - https://www.amnesty.org/en/documents/eur70/8813/2024/en/
+  - https://attack.mitre.org/techniques/T1458/
+author: CabaneLab
+date: 2026-12-06
+logsource:
+  product: android
+  service: app_inventory
+detection:
+  selection:
+    initiating_package: com.android.shell
+    system_app: false
+    notification_listener: true
+  filter_removed:
+    change: removed
+  condition: selection and not filter_removed
+fields:
+  - package_name
+  - app_label
+  - first_install_time
+falsepositives:
+  - A developer or a work IT team that installs apps over USB.
+level: high
+tags:
+  - attack.initial-access
+  - attack.t1458
+  - attack.collection
+  - attack.t1517

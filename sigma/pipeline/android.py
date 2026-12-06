@@ -100,7 +100,8 @@ _TAGGED_LOGSOURCES = (
     ("posture", "service", "posture", "posture", "DEVICE_POSTURE"),
     # From an Android bug report or an AndroidQF archive (parsers/).
     ("app_ops", "service", "app_ops", "bugreport", "APP_OP_USED"),
-    ("crash_log", "service", "crash_log", "bugreport", "SYSTEM_CRASH"),
+    # Crash files from a bug report, or crash records read live from DropBox.
+    ("crash_log", "service", "crash_log", ["bugreport", "dropbox"], "SYSTEM_CRASH"),
     ("app_removed", "service", "app_removed", "bugreport", "APP_REMOVED"),
 )
 

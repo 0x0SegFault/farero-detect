@@ -6,6 +6,10 @@ description: >
   weeks or months old: older than the DropBox crash records. The fields tell which process
   crashed, its user id, the signal, what sent it, and the cause or abort message that Android
   wrote. A process with a user id below 10000 is part of the system, not an app.
+  Triage fields: crash_memory_error (a memory-safety error: use-after-free, overflow, heap
+  corruption, MTE tag fault; what a failed exploit leaves), crash_mte (a Memory Tagging
+  Extension fault, strong on phones with MTE on), crash_killed (another process sent the
+  signal: a person or a tool, not a bug), crash_null_deref (a null pointer: most often a bug).
 kind: properties
 files: {bugreport: "FS/data/tombstones/tombstone_[0-9][0-9]"}
 max_lines: 80
@@ -19,6 +23,11 @@ fields:
   crash_cause: '^Cause: (.+)$'
   crash_abort: "^Abort message: '(.*)'"
   crash_frame: '^\s+#00 pc \S+\s+(.+?)(?: \(BuildId: \S+\))?\s*$'
+  # Triage: is this crash likely a memory-safety problem (what an exploit causes), or not?
+  crash_memory_error: {regex: '(?i)(use[- ]after[- ]free|buffer (over|under)flow|double free|invalid free|heap corruption|stack corruption detected|Scudo ERROR|GWP-ASan|FORTIFY:|SEGV_MTE[AS]ERR|tag[- ]mismatch)', type: present}
+  crash_mte: {regex: '\bSEGV_MTE[AS]ERR\b', type: present}
+  crash_killed: {regex: '^signal \d+ \(\w+\), code -?\d+ \(SI_\w+ from pid \d+', type: present}
+  crash_null_deref: {regex: '^Cause: null pointer dereference', type: present}
 emit:
   tag: SYSTEM_CRASH
   category: system

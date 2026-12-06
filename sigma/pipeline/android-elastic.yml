@@ -73,6 +73,11 @@ transformations:
       crash_cause: farero.crash.cause
       crash_abort: farero.crash.abort
       crash_frame: farero.crash.frame
+      crash_memory_error: farero.crash.memory_error
+      crash_mte: farero.crash.mte
+      crash_killed: farero.crash.killed
+      crash_null_deref: farero.crash.null_deref
+      initiating_package: farero.app.initiating_package
       # Generic Sigma field names (community dns_query / network_connection rules).
       QueryName: dns.question.name
       QueryResults: dns.resolved_ip
@@ -162,7 +167,7 @@ transformations:
   - id: farero_android_source_crash_log
     type: add_condition
     conditions:
-      farero.source: bugreport
+      farero.source: [bugreport, dropbox]
       farero.tag: SYSTEM_CRASH
     rule_conditions:
       - type: logsource

@@ -1,10 +1,19 @@
 id: benign_developer_phone
 title: A developer's phone
 kind: benign
-pattern: USB debugging is on. The owner installs a camera app they build with adb.
+pattern: USB debugging is on. The owner installs a camera app they build with adb. A vendor service crashes on a null pointer twice, and the owner stops a service on purpose with kill.
 events:
   - {tag: DEVICE_POSTURE, adb_enabled: true, developer_options: true}
-  - {tag: APP_INVENTORY, change: new, package_name: com.example.mycamera, installer_package: null, system_app: false, launcher_visible: true}
+  - {tag: APP_INVENTORY, change: new, package_name: com.example.mycamera, installer_package: null, initiating_package: com.android.shell, system_app: false, launcher_visible: true}
+  - {tag: SYSTEM_CRASH, source: dropbox, timestamp: "2026-01-02T10:00:00Z", crash_tag: SYSTEM_TOMBSTONE, process_name: vendor.example.sensors,
+     uid: 1000, system_process: true, crash_signal: SIGSEGV, crash_code: SEGV_MAPERR, crash_cause: "null pointer dereference", crash_memory_error: false,
+     crash_mte: false, crash_killed: false, crash_null_deref: true}
+  - {tag: SYSTEM_CRASH, source: dropbox, timestamp: "2026-01-02T10:02:00Z", crash_tag: SYSTEM_TOMBSTONE, process_name: vendor.example.sensors,
+     uid: 1000, system_process: true, crash_signal: SIGSEGV, crash_code: SEGV_MAPERR, crash_cause: "null pointer dereference", crash_memory_error: false,
+     crash_mte: false, crash_killed: false, crash_null_deref: true}
+  - {tag: SYSTEM_CRASH, source: dropbox, timestamp: "2026-01-02T10:05:00Z", crash_tag: SYSTEM_TOMBSTONE, process_name: media.extractor,
+     uid: 1040, system_process: true, crash_signal: SIGSEGV, crash_code: SI_USER, crash_memory_error: false,
+     crash_mte: false, crash_killed: true, crash_null_deref: false}
   - {tag: APP_OP_USED, package_name: com.example.mycamera, app_op: CAMERA, app_op_mode: allow, background_access: false,
      last_access_time: "2026-01-02T12:00:00Z", installer_package: null, system_app: false}
 known_fp:

@@ -79,6 +79,29 @@ it, and the logs keep some of them:
   successfully hacked". Farero has no rule for this today.
   ([Citizen Lab, Mar 2025](https://citizenlab.ca/research/a-first-look-at-paragons-proliferating-spyware-operations/).)
 
+### Crash triage and installs over USB
+
+A crash alone says little: bugs crash processes every day. What the crash looks like says
+more. The tombstone parser (bug report) and the collector's live crash reader (DropBox,
+rights given with adb) set four fields: `crash_memory_error` (use-after-free, overflow,
+heap corruption, MTE fault), `crash_mte`, `crash_killed` (another process sent the signal:
+a person or a tool) and `crash_null_deref` (most often a bug).
+
+| Rule id | Fires when | Level |
+|---|---|---|
+| `farero_crash_memory_attack_surface` | A memory error in a process that reads data from outside: media, Bluetooth, NFC, radio, messaging apps, the browser sandbox | high |
+| `farero_crash_mte_fault` | Memory tagging (MTE) stopped a memory error | high |
+| `farero_crash_memory_system` | A memory error in a system process | medium |
+| `farero_crash_burst` | 3+ crashes of one system process in 10 min, not stopped by another process | medium |
+| `farero_app_adb_installed_accessibility` | An app installed with adb (initiating package `com.android.shell`) has accessibility on | high |
+| `farero_app_adb_installed_notification` | The same, with notification access | high |
+
+The two adb rules follow the NoviSpy cases: police in Serbia unlocked phones with a forensic
+tool and installed spyware over adb
+([Amnesty International, "A Digital Prison", December 2024](https://www.amnesty.org/en/documents/eur70/8813/2024/en/)).
+The initiating package is in the bug report (`initiatingPackageName`) and in the live app
+scan (Android 11 and later).
+
 The rules above that need one event or a count run as Sigma, on the phone and in the SIEM.
 These need a sequence or a missing event, so the collector runs them in code
 (`shared/.../detect/ExploitTraces.kt`). They reach the SIEM as `FARERO_ALERT` events:

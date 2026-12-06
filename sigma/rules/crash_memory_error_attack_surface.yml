@@ -1,0 +1,55 @@
+title: Memory-safety crash in a process that reads data from outside
+id: 9cbabd49-b21a-4de4-b93b-18b0e1de72d6
+status: experimental
+description: |
+  A crash shows a memory-safety error (use-after-free, overflow, heap corruption, MTE fault) in a process that reads data from other people: media parsing, Bluetooth, NFC, the radio, a messaging app or the browser sandbox.
+  What: these processes are the "attack surface" of zero-click and one-click exploits. Pegasus, Predator and others used bugs in exactly these places.
+  Why it matters: a failed or partly failed exploit often leaves this crash. A normal bug can too, but it is rare.
+  Check: note the date. Did a strange message, call, file or link arrive then? Keep the bug report, update the phone, and ask a digital-security helpline to look at it.
+references:
+  - https://googleprojectzero.blogspot.com/
+  - https://securitylab.amnesty.org/
+  - https://citizenlab.ca/
+author: CabaneLab
+date: 2026-12-06
+logsource:
+  product: android
+  service: crash_log
+detection:
+  selection:
+    crash_memory_error: true
+    process_name|contains:
+      - media.extractor
+      - media.codec
+      - media.swcodec
+      - mediaserver
+      - media.c2
+      - bluetooth
+      - com.android.nfc
+      - rild
+      - com.android.phone
+      - sandboxed_process
+      - com.google.android.apps.messaging
+      - com.android.messaging
+      - com.android.mms
+      - com.whatsapp
+      - org.thoughtcrime.securesms
+      - org.telegram.messenger
+      - com.facebook.orca
+      - com.viber.voip
+      - surfaceflinger
+  condition: selection
+fields:
+  - process_name
+  - crash_signal
+  - crash_cause
+  - crash_abort
+  - crash_frame
+falsepositives:
+  - A real bug in a media codec or a messaging app. It repeats with the same cause after an update.
+level: high
+tags:
+  - attack.privilege-escalation
+  - attack.t1404
+  - attack.initial-access
+  - attack.t1456

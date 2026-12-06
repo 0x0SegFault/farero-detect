@@ -134,7 +134,7 @@ transformations:
   - id: farero_android_source_crash_log
     type: add_condition
     conditions:
-      farero_source: bugreport
+      farero_source: [bugreport, dropbox]
       farero_tag: SYSTEM_CRASH
     rule_conditions:
       - type: logsource

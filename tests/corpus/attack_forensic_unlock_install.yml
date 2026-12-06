@@ -1,0 +1,10 @@
+id: attack_forensic_unlock_install
+title: Spyware installed over USB after a forensic unlock
+kind: attack
+pattern: The phone is taken at a police stop or a border. A forensic tool unlocks it, USB debugging is turned on, and a spy app is installed with adb. The app reads the screen and the notifications. USB debugging is turned off again before the phone goes back to the owner.
+references: [https://www.amnesty.org/en/documents/eur70/8813/2024/en/, https://attack.mitre.org/techniques/T1458/]
+events:
+  - {tag: APP_INVENTORY, change: new, package_name: com.example.syncservice, installer_package: null, initiating_package: com.android.shell,
+     system_app: false, launcher_visible: false, accessibility_service: true, notification_listener: true}
+  - {tag: DEVICE_POSTURE, adb_enabled: false, developer_options: true}
+expect: [farero_app_adb_installed_accessibility, farero_app_adb_installed_notification, farero_app_hidden_accessibility]

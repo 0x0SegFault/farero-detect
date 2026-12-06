@@ -1,0 +1,31 @@
+title: Memory-safety crash in a system process
+id: e907dbf0-0d9a-4e9c-afa1-167491d0edb9
+status: experimental
+description: |
+  A crash of a system process (user id below 10000) shows a memory-safety error: use-after-free, overflow, heap corruption.
+  What: a system process holds more rights than an app. A memory error in it can be a bug, or a try to take over the process.
+  Why it matters: privilege-escalation exploits target system services and the kernel drivers they use.
+  Check: does the same crash repeat after each update (a bug), or did it start at a moment that you remember? Ask a helpline if you are at risk.
+references:
+  - https://source.android.com/docs/core/tests/debug/native-crash
+author: CabaneLab
+date: 2026-12-06
+logsource:
+  product: android
+  service: crash_log
+detection:
+  selection:
+    crash_memory_error: true
+    system_process: true
+  condition: selection
+fields:
+  - process_name
+  - uid
+  - crash_cause
+  - crash_abort
+falsepositives:
+  - Bugs in vendor services, often the same process and cause again and again.
+level: medium
+tags:
+  - attack.privilege-escalation
+  - attack.t1404

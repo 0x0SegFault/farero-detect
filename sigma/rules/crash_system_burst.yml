@@ -1,0 +1,44 @@
+title: A system process crashed (not stopped by another process)
+id: b4bc6471-1164-48a4-9a06-b868118de3d4
+name: farero_crash_system_unexplained
+status: experimental
+description: |
+  A crash file or crash record of a system process that no other process stopped. Base rule for the burst rule below.
+author: CabaneLab
+date: 2026-12-06
+logsource:
+  product: android
+  service: crash_log
+detection:
+  selection:
+    system_process: true
+    crash_killed: false
+  condition: selection
+level: informational
+tags:
+  - attack.privilege-escalation
+  - attack.t1404
+---
+title: Many crashes of one system process in a short time
+id: e6024600-3b27-47b5-969b-d01363d67945
+status: experimental
+description: |
+  The same system process crashed three times or more within ten minutes.
+  What: Android restarts a crashed service, and it crashed again and again.
+  Why it matters: an exploit that does not work at once is tried again, and each try crashes the target. A bug that crashes in a loop does the same, so look at the cause of each crash.
+  Check: what happened at that time (a message, a call, a file, a Bluetooth or NFC contact)? Ask a digital-security helpline if the crashes show memory errors.
+references:
+  - https://securitylab.amnesty.org/
+correlation:
+  type: event_count
+  rules:
+    - farero_crash_system_unexplained
+  group-by:
+    - process_name
+  timespan: 10m
+  condition:
+    gte: 3
+level: medium
+tags:
+  - attack.privilege-escalation
+  - attack.t1404

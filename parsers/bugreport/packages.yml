@@ -13,6 +13,7 @@ fields:
   version_code: {regex: '^\s+versionCode=(\d+)', type: int}
   uid: {regex: '^\s+(?:appId|userId)=(\d+)', type: int}
   installer_package: {regex: '^\s+installerPackageName=(\S+)', null_if: ['null']}
+  initiating_package: {regex: '^\s+initiatingPackageName=(\S+)', null_if: ['null']}
   first_install_time: {regex: '^\s+firstInstallTime=(.+?)\s*$', type: datetime}
   system_app: {regex: '^\s+flags=\[([^\]]*)\]', type: contains, value: SYSTEM}
 lookups:

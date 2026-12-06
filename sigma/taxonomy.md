@@ -31,7 +31,7 @@ Where the events come from:
 | `net_stats` | Data use per app, per day (`NetworkStatsManager`) | Device Owner |
 | `posture` | Snapshot of device settings | None |
 | `app_ops` | App-op uses from a bug report | None (bug report) |
-| `crash_log` | Crash records and crash files from a bug report | None (bug report) |
+| `crash_log` | Crash records and crash files from a bug report, or crash records read live from DropBox | None (bug report), or `READ_LOGS` granted with adb (live) |
 | `app_removed` | Apps the battery history saw removed, from a bug report | None (bug report) |
 
 ### `category`
@@ -65,7 +65,7 @@ v0.2 logsources, the event `tag`. So a rule does not need to repeat the tag.
 | `service: net_stats` | `net_stats` | `APP_DATA_USAGE` |
 | `service: posture` | `posture` | `DEVICE_POSTURE` |
 | `service: app_ops` | `bugreport` | `APP_OP_USED` |
-| `service: crash_log` | `bugreport` | `SYSTEM_CRASH` |
+| `service: crash_log` | `bugreport` or `dropbox` | `SYSTEM_CRASH` |
 | `service: app_removed` | `bugreport` | `APP_REMOVED` |
 
 ### Generic Sigma field names

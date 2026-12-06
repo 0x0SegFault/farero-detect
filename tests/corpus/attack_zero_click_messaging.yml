@@ -1,0 +1,22 @@
+id: attack_zero_click_messaging
+title: Zero-click exploit tries through a message and a media file
+kind: attack
+pattern: A crafted message reaches the messaging app, and a crafted media file reaches the media services. The exploit fails a few times before it works. Each failed try crashes the target with a memory-safety error. On a phone with memory tagging (MTE), the hardware stops one try.
+references: [https://securitylab.amnesty.org/, https://citizenlab.ca/, https://source.android.com/docs/security/test/memory-safety/arm-mte]
+events:
+  - {tag: SYSTEM_CRASH, source: bugreport, timestamp: "2026-01-02T03:10:00Z", crash_tag: tombstone, process_name: com.google.android.apps.messaging,
+     uid: 10120, system_process: false, crash_signal: SIGSEGV, crash_code: SEGV_ACCERR, crash_cause: "use-after-free", crash_memory_error: true,
+     crash_mte: false, crash_killed: false, crash_null_deref: false}
+  - {tag: SYSTEM_CRASH, source: dropbox, timestamp: "2026-01-02T03:11:00Z", crash_tag: SYSTEM_TOMBSTONE, process_name: media.swcodec,
+     uid: 1046, system_process: true, crash_signal: SIGSEGV, crash_code: SEGV_MTESERR, crash_memory_error: true, crash_mte: true,
+     crash_killed: false, crash_null_deref: false}
+  - {tag: SYSTEM_CRASH, source: bugreport, timestamp: "2026-01-02T03:12:00Z", crash_tag: tombstone, process_name: media.extractor,
+     uid: 1040, system_process: true, crash_signal: SIGABRT, crash_abort: "Scudo ERROR: corrupted chunk header", crash_memory_error: true,
+     crash_mte: false, crash_killed: false, crash_null_deref: false}
+  - {tag: SYSTEM_CRASH, source: bugreport, timestamp: "2026-01-02T03:13:00Z", crash_tag: tombstone, process_name: media.extractor,
+     uid: 1040, system_process: true, crash_signal: SIGSEGV, crash_code: SEGV_MAPERR, crash_memory_error: false,
+     crash_mte: false, crash_killed: false, crash_null_deref: false}
+  - {tag: SYSTEM_CRASH, source: bugreport, timestamp: "2026-01-02T03:15:00Z", crash_tag: tombstone, process_name: media.extractor,
+     uid: 1040, system_process: true, crash_signal: SIGSEGV, crash_code: SEGV_MAPERR, crash_memory_error: false,
+     crash_mte: false, crash_killed: false, crash_null_deref: false}
+expect: [farero_crash_memory_attack_surface, farero_crash_mte_fault, farero_crash_memory_system, farero_crash_burst, farero_crash_tombstone_system]

@@ -1,0 +1,30 @@
+title: Memory tagging stopped a memory-safety error
+id: 978c22fc-bfdc-412b-b138-4b0d18aed42c
+status: experimental
+description: |
+  A crash shows a Memory Tagging Extension fault (SEGV_MTESERR or SEGV_MTEAERR).
+  What: on phones with MTE turned on (for example a Pixel 8 or later in Advanced Protection), the hardware stops a program that uses memory it does not own.
+  Why it matters: this is what an exploit for a memory bug does. MTE blocked it. Google turns on MTE against mercenary spyware.
+  Check: which process, and when? Keep the bug report and ask a digital-security helpline to look at it.
+references:
+  - https://source.android.com/docs/security/test/memory-safety/arm-mte
+  - https://security.googleblog.com/
+author: CabaneLab
+date: 2026-12-06
+logsource:
+  product: android
+  service: crash_log
+detection:
+  selection:
+    crash_mte: true
+  condition: selection
+fields:
+  - process_name
+  - crash_cause
+  - crash_frame
+falsepositives:
+  - A real memory bug that MTE found. Rare in system processes.
+level: high
+tags:
+  - attack.privilege-escalation
+  - attack.t1404

@@ -1,0 +1,8 @@
+id: bugreport_device_admins
+title: Active device admins
+description: Apps that are an active device admin for the main user. Used to fill device_admin on APP_INVENTORY.
+section: "DUMP OF SERVICE device_policy:"
+block: {start: '^\s+Enabled Device Admins \(User 0\b', end: '^\s{0,2}\S'}
+kind: set
+name: device_admins
+item: '^\s{4}([A-Za-z0-9_.]+)/\S+:\s*$'

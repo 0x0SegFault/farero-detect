@@ -1,0 +1,24 @@
+id: bugreport_packages
+title: Installed apps
+description: >
+  One APP_INVENTORY event per installed app, from "dumpsys package". The same Sigma rules
+  as the live app scan apply: known stalkerware, sideloaded device admin, app installed by
+  a browser, and the indicator feeds.
+section: "DUMP OF SERVICE package:"
+block: {start: '^Packages:', end: '^\S'}
+kind: records
+record: '^  Package \[([^\]]+)\]'
+key: package_name
+fields:
+  version_code: {regex: '^\s+versionCode=(\d+)', type: int}
+  installer_package: {regex: '^\s+installerPackageName=(\S+)', null_if: ['null']}
+  first_install_time: '^\s+firstInstallTime=(.+?)\s*$'
+  system_app: {regex: '^\s+flags=\[([^\]]*)\]', type: contains, value: SYSTEM}
+lookups:
+  device_admin: device_admins
+  accessibility_service: accessibility_services
+  notification_listener: notification_listeners
+emit:
+  tag: APP_INVENTORY
+  category: package
+  set: {change: baseline}

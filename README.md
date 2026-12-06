@@ -57,6 +57,8 @@ scripts/
   import_echap.py           refreshes iocs/ and feeds/ from Echap (by hand, not in CI)
   import_stix.py            STIX 2.1 / MVT .stix2 -> IOC pack (your own feeds)
   import_misp.py            MISP events / restSearch / feed dir -> IOC pack
+  bugreport_hunt.py         hunt in an Android bug report with the parsers, rules and IOCs
+parsers/bugreport/          YAML parsers: bug report sections -> event-model events
 sigma/
   taxonomy.md               the Android Sigma logsource (for upstream SigmaHQ)
   rules/                    detection rules, ATT&CK Mobile tagged
@@ -87,6 +89,9 @@ docs/
    feeds (MISP, OpenCTI, STIX, MVT) go into the `farero_feed_*` lists.
 4. **Two tiers.** A subset runs on-device for a fast low-signal flag; the SIEM does
    cross-device correlation.
+5. **Parsers as data.** [YAML parsers](parsers/README.md) turn an Android bug report into
+   the same events. A one-shot hunt then runs the same rules and indicators, with no
+   device owner and no adb.
 
 ## Try it
 
@@ -109,6 +114,21 @@ sigma convert -t lucene \
 `sigma-cli -p` takes a YAML pipeline or an installed plugin identifier, not a `.py`
 file. `sigma/pipeline/android.py` is the same pipeline as a pySigma plugin module; see
 [`docs/sigma-backend.md`](docs/sigma-backend.md).
+
+## Hunt in a bug report
+
+Make a bug report on the phone (**Developer options → Take bug report → Full report**) and
+share the `.zip` to your computer:
+
+```sh
+python3 scripts/bugreport_hunt.py bugreport.zip                          # alerts
+python3 scripts/bugreport_hunt.py bugreport.zip --events events.ndjson   # and the events
+```
+
+It finds known stalkerware (package names from the indicator pack and your feeds), device
+admins not installed from a store, and adb turned on. It lists the apps with an
+accessibility service or notification access. A bug report has no security log and no network log. How to write a parser:
+[parsers/README.md](parsers/README.md).
 
 ## Rules for the phone
 

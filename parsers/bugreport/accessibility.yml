@@ -1,0 +1,8 @@
+id: bugreport_accessibility
+title: Enabled accessibility services
+description: Apps with an enabled accessibility service. Stalkerware uses it to read the screen. Fills accessibility_service.
+section: "DUMP OF SERVICE accessibility:"
+kind: set
+name: accessibility_services
+line: '^\s*Enabled services:\{(.*)\}\s*$'
+item: '([A-Za-z0-9_.]+)/'

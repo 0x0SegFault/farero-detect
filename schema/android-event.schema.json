@@ -19,7 +19,7 @@
     },
     "source": {
       "type": "string",
-      "enum": ["security_log", "logcat", "intrusion_log", "network_log", "app_inventory", "net_stats", "posture"],
+      "enum": ["security_log", "logcat", "intrusion_log", "network_log", "app_inventory", "net_stats", "posture", "bugreport"],
       "description": "network_log: Device Owner, API 26+. net_stats: Device Owner. See event-model.md."
     },
     "device_id": {

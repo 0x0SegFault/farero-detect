@@ -1,0 +1,8 @@
+id: bugreport_notification_listeners
+title: Apps with notification access
+description: Apps that read all notifications (messages, 2FA codes). Fills notification_listener.
+section: "DUMP OF SERVICE notification:"
+block: {start: '^\s+All notification listeners \(\d+\) enabled', end: '^\s{0,4}\S'}
+kind: set
+name: notification_listeners
+item: 'ComponentInfo\{([A-Za-z0-9_.]+)/'

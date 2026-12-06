@@ -1,0 +1,62 @@
+========================================================
+== dumpstate: 2026-01-02 03:04:05
+========================================================
+
+------ SYSTEM PROPERTIES (getprop) ------
+[ro.boot.verifiedbootstate]: [green]
+[ro.build.version.security_patch]: [2025-12-05]
+------ 0.010s was the duration of 'SYSTEM PROPERTIES' ------
+------ DUMPSYS (/system/bin/dumpsys) ------
+-------------------------------------------------------------------------------
+DUMP OF SERVICE accessibility:
+ACCESSIBILITY MANAGER (dumpsys accessibility)
+User state[
+     attributes:{id=0, touchExplorationEnabled=false}
+     Enabled services:{{com.example.helper/com.example.helper.ReadService}, {com.example.notes/.A11y}}
+]
+-------------------------------------------------------------------------------
+DUMP OF SERVICE device_policy:
+Current Device Policy Manager state:
+  Enabled Device Admins (User 0, provisioningState: 0):
+    com.example.helper/com.example.helper.Admin:
+      uid=10123
+      testOnlyAdmin=false
+  Device Owner:
+-------------------------------------------------------------------------------
+DUMP OF SERVICE notification:
+    All notification listeners (1) enabled for current profiles:
+      ComponentInfo{com.example.notes/com.example.notes.Listener}
+    Live notification listeners (0):
+-------------------------------------------------------------------------------
+DUMP OF SERVICE package:
+Packages:
+  Package [com.example.helper] (1a2b3c):
+    userId=10123
+    versionCode=7 minSdk=26 targetSdk=33
+    versionName=1.0
+    flags=[ HAS_CODE ALLOW_CLEAR_USER_DATA ]
+    installerPackageName=null
+    initiatingPackageName=com.android.shell
+    firstInstallTime=2026-01-01 10:00:00
+  Package [com.example.notes] (4d5e6f):
+    userId=10124
+    versionCode=42 minSdk=26 targetSdk=34
+    flags=[ HAS_CODE ]
+    installerPackageName=org.fdroid.fdroid
+    firstInstallTime=2025-11-11 11:11:11
+  Package [com.example.system] (7a8b9c):
+    userId=1000
+    versionCode=1 minSdk=26 targetSdk=34
+    flags=[ SYSTEM HAS_CODE PERSISTENT ]
+    installerPackageName=null
+    firstInstallTime=2009-01-01 00:00:00
+
+Package Changes:
+  Sequence number=3
+-------------------------------------------------------------------------------
+DUMP OF SERVICE settings:
+GLOBAL SETTINGS (user 0)
+_id:12 name:adb_enabled pkg:android value:1 default:0 defaultSystemSet:true
+_id:30 name:auto_time pkg:android value:1 default:1 defaultSystemSet:true
+_id:41 name:development_settings_enabled pkg:com.android.settings value:1
+------ 0.500s was the duration of 'DUMPSYS' ------

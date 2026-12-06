@@ -26,7 +26,7 @@ a device posture snapshot (see [Sources](#sources)).
 | `event_id` | integer | Monotonic id, for ordering and dedup. The security log id for `security_log`; the collector's own id for the other sources. |
 | `tag` | string | Normalized event type (see below). |
 | `category` | string | `process`, `package`, `auth`, `admin`, `crypto`, `network`, `media`, `system`. |
-| `source` | string | `security_log`, `logcat`, `intrusion_log`, `network_log`, `app_inventory`, `net_stats`, `posture`. See [Sources](#sources). |
+| `source` | string | `security_log`, `logcat`, `intrusion_log`, `network_log`, `app_inventory`, `net_stats`, `posture`, `bugreport`. See [Sources](#sources). |
 | `device_id` | string | Random per-enrollment id. Not a hardware identifier. |
 | `collector_version` | string | farero-collector version that produced the event. |
 | `log_level` | string | Event severity (`info`/`warn`/`error`). `security_log` only, API 34+. |
@@ -42,6 +42,7 @@ a device posture snapshot (see [Sources](#sources)).
 | `app_inventory` | The collector's scan of installed apps (`PackageManager`). It sends an event when it first sees an app, when the app fingerprint changes, and when the app is removed. | No admin role. To see every app on API 30+, the app needs package visibility (`QUERY_ALL_PACKAGES`). |
 | `net_stats` | Data use per app, per day and per network type (`NetworkStatsManager`) | Device Owner (device-wide access) |
 | `posture` | A snapshot of device settings, sent when one changes | None |
+| `bugreport` | An Android bug report, read by the parsers in [`parsers/bugreport/`](../parsers/README.md). Gives `APP_INVENTORY` and `DEVICE_POSTURE` events with the same fields, so the same rules apply. `timestamp` is the time of the report. | None: the user makes the report in Developer options |
 
 ## Event types and their fields
 

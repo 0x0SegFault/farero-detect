@@ -50,6 +50,12 @@ DEVICE_RULES = {
     "c1fffeaf-fda9-44a8-96d9-c05faf51a8a1": "farero_app_feed_cert_sha1",
     "9497eea4-e6a8-449f-aa7d-14696a36f877": "farero_app_feed_cert_sha256",
     "e8ac5c5a-ca8e-4fe8-b59d-3069d210c87b": "farero_process_feed_apk",
+    # Exploit traces that one event or a count can show (the sequence rules are in the app).
+    "ed747798-6233-46c4-9555-6c1c86bb5a73": "farero_app_installed_by_browser",
+    "ae9923eb-17bf-41c8-a854-eb77832b6d0d": "farero_restart_burst",
+    "2d75ea4d-9147-4e60-8dea-c07c58ea80af": "farero_key_integrity_violation",
+    "56185a4a-d132-43b8-aff8-1e7ce85423fe": "farero_crypto_self_test_failed",
+    "85341a07-db0e-4917-8d13-032fdbe11776": "farero_logging_stopped",
 }
 FORMAT_VERSION = "0.2.0"
 UNITS = {"s": 1, "m": 60, "h": 3600, "d": 86400}

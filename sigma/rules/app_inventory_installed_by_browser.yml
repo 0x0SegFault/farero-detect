@@ -1,0 +1,53 @@
+title: App installed from a web browser
+id: ed747798-6233-46c4-9555-6c1c86bb5a73
+status: experimental
+description: |
+  A new app was installed by a web browser: the browser downloaded an APK and asked Android to install it.
+  What: an app came from a web page, not from an app store.
+  Why it matters: drive-by and one-click attacks send a link that installs an app. In Serbia (2024), after a phone was unlocked with a forensic exploit, Chrome was used to try to install an app (Amnesty International).
+  Check: did the owner download this app on purpose? Look at the app's powers. If the phone may be watched, talk to a support service before you remove it.
+references:
+  - https://www.amnesty.org/fr/wp-content/uploads/2025/03/EUR7091182025ENGLISH.pdf
+  - https://attack.mitre.org/techniques/T1456/
+author: CabaneLab
+date: 2026-12-06
+logsource:
+  product: android
+  service: app_inventory
+detection:
+  selection:
+    change: new
+    installer_package:
+      - com.android.chrome
+      - com.chrome.beta
+      - com.chrome.dev
+      - com.chrome.canary
+      - org.chromium.chrome
+      - org.mozilla.firefox
+      - org.mozilla.firefox_beta
+      - org.mozilla.fenix
+      - org.mozilla.focus
+      - com.sec.android.app.sbrowser
+      - com.brave.browser
+      - com.opera.browser
+      - com.opera.mini.native
+      - com.microsoft.emmx
+      - com.duckduckgo.mobile.android
+      - com.vivaldi.browser
+      - com.kiwibrowser.browser
+      - com.UCMobile.intl
+      - com.mi.globalbrowser
+      - com.huawei.browser
+      - com.android.browser
+      - com.yandex.browser
+  condition: selection
+fields:
+  - package_name
+  - app_label
+  - installer_package
+falsepositives:
+  - The owner installed an app from a project web site on purpose (for example from GitHub releases).
+level: high
+tags:
+  - attack.initial-access
+  - attack.t1456

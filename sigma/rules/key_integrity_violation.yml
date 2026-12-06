@@ -1,0 +1,27 @@
+title: Keystore key failed its integrity check
+id: 2d75ea4d-9147-4e60-8dea-c07c58ea80af
+status: experimental
+description: |
+  A key in the Android keystore failed its integrity check.
+  What: Android found a stored key that was changed or damaged.
+  Why it matters: it can mean tampering with the system or with an app's keys.
+  Check: note the app (uid and key alias). If it happens again, ask an expert before you use the phone for sensitive work.
+references:
+  - https://developer.android.com/reference/android/app/admin/SecurityLog#TAG_KEY_INTEGRITY_VIOLATION
+author: CabaneLab
+date: 2026-12-06
+logsource:
+  product: android
+  service: security_log
+detection:
+  sel:
+    tag: KEY_INTEGRITY_VIOLATION
+  condition: sel
+fields:
+  - key_alias
+  - uid
+falsepositives:
+  - Storage damage on an old phone.
+level: high
+tags:
+  - attack.defense-evasion

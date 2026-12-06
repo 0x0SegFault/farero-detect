@@ -1,0 +1,25 @@
+title: Crypto self-test failed
+id: 56185a4a-d132-43b8-aff8-1e7ce85423fe
+status: experimental
+description: |
+  The cryptographic self-test that Android runs at start failed.
+  What: the crypto module did not pass its own check.
+  Why it matters: a modified system or broken hardware can cause it. Encryption on the phone may not be safe.
+  Check: restart the phone. If it fails again, ask an expert.
+references:
+  - https://developer.android.com/reference/android/app/admin/SecurityLog#TAG_CRYPTO_SELF_TEST_COMPLETED
+author: CabaneLab
+date: 2026-12-06
+logsource:
+  product: android
+  service: security_log
+detection:
+  sel:
+    tag: CRYPTO_SELF_TEST_COMPLETED
+    outcome: failure
+  condition: sel
+falsepositives:
+  - Hardware failure.
+level: high
+tags:
+  - attack.defense-evasion

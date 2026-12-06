@@ -1,0 +1,24 @@
+title: Security log stopped
+id: 85341a07-db0e-4917-8d13-032fdbe11776
+status: experimental
+description: |
+  The security log stopped.
+  What: some events from this time may be missing.
+  Why it matters: an attacker who controls the phone may stop the log to hide what they do. (A full buffer, LOG_BUFFER_SIZE_CRITICAL, is shown in the phone report as a gap.)
+  Check: did someone change Farero or the device owner? Compare with the time the phone was out of your hands.
+references:
+  - https://developer.android.com/reference/android/app/admin/SecurityLog#TAG_LOGGING_STOPPED
+author: CabaneLab
+date: 2026-12-06
+logsource:
+  product: android
+  service: security_log
+detection:
+  sel:
+    tag: LOGGING_STOPPED
+  condition: sel
+falsepositives:
+  - Farero was turned off or set up again on purpose.
+level: medium
+tags:
+  - attack.defense-evasion

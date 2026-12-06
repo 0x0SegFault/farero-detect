@@ -34,6 +34,11 @@ a local domestic-violence service).
 | App package from a threat-intel feed is installed | The app scan finds a package from your feed | high | T1636 |
 | App signed with a certificate from a threat-intel feed (SHA-1 / SHA-256) | The app scan finds a signing certificate from your feed (two rules) | high | T1636 |
 | Process started from an APK in a threat-intel feed | A process starts from an APK hash in your feed | high | T1636 |
+| App installed from a web browser | The app scan finds a new app whose installer is a browser | high | T1456 |
+| Many restarts in a short time | 3+ starts of one device in 30 min | medium | T1461 |
+| Keystore key failed its integrity check | `KEY_INTEGRITY_VIOLATION` | high | (defense evasion) |
+| Crypto self-test failed | `CRYPTO_SELF_TEST_COMPLETED` with outcome failure | high | (defense evasion) |
+| Security log stopped | `LOGGING_STOPPED` | medium | (defense evasion) |
 
 Six of these match against **IOC lists** via Sigma placeholders: the known-bad APK and
 known stalkerware package rules, and the four DNS, IP, package and certificate rules.
@@ -50,6 +55,48 @@ inventory rules work on all Android versions. They do not fire on a `removed` ev
 
 T1458 (Replication Through Removable Media) is the closest Mobile technique for
 "adb is on". adb is the way in, not the attack itself.
+
+## Exploit traces
+
+No app can see an exploit in memory or in the kernel. Public cases show the steps around
+it, and the logs keep some of them:
+
+- **Physical access with a forensic exploit.** Amnesty International found that phones of
+  a Serbian student activist and of journalists were unlocked with a Cellebrite exploit
+  chain over USB (CVE-2024-53104, CVE-2024-53197, CVE-2024-50302). The timeline on the phone:
+  turned on twice, emulated USB devices, root code execution, screen unlocked, restart from
+  a shell, Chrome allowed to install an app, `falcon` binary copied over adb.
+  ([Amnesty, Feb 2025](https://www.amnesty.org/fr/wp-content/uploads/2025/03/EUR7091182025ENGLISH.pdf);
+  NoviSpy indicators in [AmnestyTech/investigations](https://github.com/AmnestyTech/investigations/tree/master/2024-12-16_serbia_novispy).)
+- **Network injection and one-click links.** In Egypt, plain-HTTP pages loaded on mobile
+  data were silently redirected to a one-time exploit server (Predator; Chrome V8
+  CVE-2023-4762 on Android).
+  ([Citizen Lab](https://citizenlab.ca/2023/09/predator-in-the-wires-ahmed-eltantawy-targeted-with-predator-spyware-after-announcing-presidential-ambitions/),
+  [Google TAG](https://blog.google/threat-analysis-group/0-days-exploited-by-commercial-surveillance-vendor-in-egypt/),
+  [Google GTIG 2025](https://cloud.google.com/blog/topics/threat-intelligence/intellexa-zero-day-exploits-continue).)
+- **Zero-click through a messenger.** Paragon Graphite loads into legitimate apps. Citizen
+  Lab notes that "the absence of a finding [...] does not mean that the phone wasn't
+  successfully hacked". Farero has no rule for this today.
+  ([Citizen Lab, Mar 2025](https://citizenlab.ca/research/a-first-look-at-paragons-proliferating-spyware-operations/).)
+
+The rules above that need one event or a count run as Sigma, on the phone and in the SIEM.
+These need a sequence or a missing event, so the collector runs them in code
+(`shared/.../detect/ExploitTraces.kt`). They reach the SIEM as `FARERO_ALERT` events:
+
+| Rule id | Fires when | Level |
+|---|---|---|
+| `farero_trace_unlock_without_auth` | First unlock after a restart, with no successful PIN, pattern or password before it, on a phone with a secure lock | high |
+| `farero_trace_adb_while_locked` | adb shell or adb file copy within 6 h after a restart, before the owner unlocked the phone | high |
+| `farero_trace_restart_without_shutdown` | A start with no `OS_SHUTDOWN` since the start before it (only when the logs from before the restart were read) | medium |
+| `farero_trace_browser_http_new_domain` | A browser opened a port-80 connection, then within 10 s looked up a domain this phone never used before (at most once per 30 min) | low |
+
+Limits: the security log arrives in batches, so these are not live alarms. A rooted
+attacker can change what the log says. Chrome with secure DNS (DoH) does not show its
+lookups in the network log. Treat each hit as a sign to check.
+
+Next: a security patch level, Chrome and WebView version below the fix of an exploited
+CVE (CISA KEV and the Android bulletins), and a system process that contacts a domain
+never seen before.
 
 ## Two tiers
 

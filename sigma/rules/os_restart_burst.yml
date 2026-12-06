@@ -1,0 +1,41 @@
+title: Phone started
+name: farero_os_startup
+id: 3b57ed65-0a1e-4413-9095-f45fb9cc8435
+status: experimental
+description: |
+  Base rule: the phone started. Used by the correlation rule below.
+author: CabaneLab
+date: 2026-12-06
+logsource:
+  product: android
+  service: security_log
+detection:
+  sel:
+    tag: OS_STARTUP
+  condition: sel
+level: informational
+tags:
+  - attack.t1461
+---
+title: Many restarts in a short time
+id: ae9923eb-17bf-41c8-a854-eb77832b6d0d
+status: experimental
+description: |
+  Three or more starts of one phone within 30 minutes.
+  What: the phone was restarted again and again.
+  Why it matters: forensic unlock tools and exploits restart a phone many times. In Serbia (2024), a phone held at a police station started three times in 90 minutes while a Cellebrite exploit ran (Amnesty International). A crashing exploit also restarts the phone.
+  Check: was it you, an update or an empty battery? If the phone was out of your hands, keep a report and ask a digital-security helpline.
+references:
+  - https://www.amnesty.org/fr/wp-content/uploads/2025/03/EUR7091182025ENGLISH.pdf
+correlation:
+  type: event_count
+  rules:
+    - farero_os_startup
+  group-by:
+    - device_id
+  timespan: 30m
+  condition:
+    gte: 3
+level: medium
+tags:
+  - attack.t1461

@@ -2,14 +2,46 @@
 
 <p align="center"><img src="docs/banner.png" alt="Farero: a lighthouse at night with its beam lit, and the name FARERO" width="720"></p>
 
+<p align="center">
+  <a href="https://github.com/0x0SegFault/farero-detect/actions/workflows/sigma.yml"><img alt="Sigma rules check" src="https://github.com/0x0SegFault/farero-detect/actions/workflows/sigma.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="Licence: EUPL-1.2" src="https://img.shields.io/badge/licence-EUPL--1.2-1E2A3A?style=flat-square"></a>
+  <img alt="Sigma rules" src="https://img.shields.io/badge/rules-Sigma-C9A15A?style=flat-square">
+  <img alt="pySigma: Splunk and Elastic" src="https://img.shields.io/badge/pySigma-Splunk%20%C2%B7%20Elastic-C9A15A?style=flat-square">
+  <img alt="ATT&CK for Mobile" src="https://img.shields.io/badge/ATT%26CK-Mobile-1E2A3A?style=flat-square">
+  <img alt="Indicators: STIX 2.1, MISP" src="https://img.shields.io/badge/indicators-STIX%202.1%20%C2%B7%20MISP-1E2A3A?style=flat-square">
+  <img alt="Status: experimental" src="https://img.shields.io/badge/status-experimental-A8382C?style=flat-square">
+  <a href="https://farero.org"><img alt="Website: farero.org" src="https://img.shields.io/badge/web-farero.org-1E2A3A?style=flat-square"></a>
+</p>
+
 **FARERO — Forensic Android Rule Engine & Remote Observability.**
 *Farero* is Spanish for the lighthouse keeper: the one who watches the light through the night and raises the alarm.
 
-Data models, Sigma detection content, and IOC feeds for **Farero** — a FOSS toolset to
-find Android spyware and detect it on managed phones. Built by CabaneLab (`0x0SegFault`).
+farero-detect holds the event model, the Sigma rules, the pySigma pipelines and the
+indicator pack of **Farero**, free and open-source threat detection for Android phones.
+The same rules run on the phone (a subset, exported to the app) and in your SIEM (the full
+set, converted with pySigma). Built by CabaneLab (`0x0SegFault`).
 
-This is one of three repos. The others: **farero-collector** (the on-device agent) and
-**farero-intel** (APK → IOC analysis). They are coupled only by the data models defined here.
+## The Farero project
+
+| Repository | What it is |
+|---|---|
+| [farero-collector](https://github.com/0x0SegFault/farero-collector) | The Android app: logs, rules and indicators on the phone, forwarding to a SIEM, reports |
+| **farero-detect** (this one) | The event model, the Sigma rules, the pySigma pipelines, the indicator pack and the feed importers |
+| [farero-intel](https://github.com/0x0SegFault/farero-intel) | Static analysis of malicious APKs into indicators (design stage) |
+| [farero.org](https://farero.org) | The website |
+
+The repositories share data models, not code. This repository defines them.
+
+```mermaid
+flowchart LR
+  echap["Echap indicators<br/>(CC-BY 4.0)"] --> detect
+  intel["farero-intel<br/>APKs → indicators"] --> detect
+  feeds["Your feeds<br/>MISP · OpenCTI · STIX"] --> collector
+  detect["farero-detect<br/>event model · Sigma rules · IOC pack"] -- "device rules + IOC pack" --> collector
+  detect -- "pySigma: SPL · Lucene" --> siem
+  collector["farero-collector<br/>on the phone"] -- "raw log + FARERO_ALERT" --> siem["Your SIEM<br/>Splunk · Elastic"]
+  collector -. "no SIEM" .-> report["Report on the phone"]
+```
 
 ## What's here
 
@@ -120,7 +152,21 @@ your lookups (see [`docs/sigma-backend.md`](docs/sigma-backend.md)).
 Early. Rules are `experimental` until each has a validating atomic trace. The data
 model is the stable contract the other two repos build against.
 
-## License
+## Contributing
+
+New rules, fixes to false positives, pipeline work and feed importers are welcome. Read
+[CONTRIBUTING.md](CONTRIBUTING.md) first. In short:
+
+- One rule per file in `sigma/rules/`, with a new UUID, `status: experimental`, a
+  description that says what, why it matters and what to check, and an ATT&CK Mobile tag.
+- `sigma check` and `pytest` stay green. If the rule runs on the phone, add it to
+  `DEVICE_RULES` in `scripts/export_device_rules.py` and to `docs/detections.md`.
+- Use `example.com` and `192.0.2.0/24` in tests. No real victim data, and no indicators
+  from a private case without the owner's consent.
+
+Security problems: see [SECURITY.md](SECURITY.md).
+
+## Licence
 
 Code: EUPL-1.2 (see `LICENSE`). Rules: SigmaHQ norms (Detection Rule License / CC-BY).
 

@@ -38,6 +38,9 @@ jobs:
       - name: Tests
         run: python3 -m pytest -q tests
 
+      - name: Detection results on the corpus are up to date
+        run: python3 scripts/validate.py --check
+
       # The phone runs a subset of these rules. They must stay convertible to the compact
       # on-device format; this fails if a device rule uses something the phone cannot run.
       # The export also checks the IOC pack and that feeds/ holds the same values.

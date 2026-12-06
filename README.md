@@ -58,6 +58,7 @@ scripts/
   import_stix.py            STIX 2.1 / MVT .stix2 -> IOC pack (your own feeds)
   import_misp.py            MISP events / restSearch / feed dir -> IOC pack
   hunt.py                   hunt in a bug report or AndroidQF archive (parsers, rules, IOCs)
+  validate.py               runs the rules on the test corpus, writes docs/validation.md
 parsers/                    YAML parsers: bug report / AndroidQF -> event-model events
 sigma/
   taxonomy.md               the Android Sigma logsource (for upstream SigmaHQ)
@@ -70,6 +71,8 @@ sigma/
 docs/
   contract-v0.2.md         the contract shared with farero-collector
   detections.md            plain-language guidance per rule, two-tier model
+  validation.md            detection results on the test corpus, per rule
+tests/corpus/               attack scenarios and normal phones, written by hand
 ```
 
 ## The idea
@@ -155,6 +158,22 @@ python3 scripts/export_device_rules.py --check ../farero-collector/app/src/main/
 python3 -m pytest tests                                                   # needs pytest and PyYAML
 ```
 
+## Detection results
+
+[docs/validation.md](docs/validation.md) shows, for each phone rule, which attacks it finds,
+where it has a known gap and where it fires on a normal phone. The input is the corpus in
+[tests/corpus/](tests/corpus/): 11 attack patterns from public reports and 3 normal phones
+(personal, developer, work). Each scenario is a short YAML file of events. It holds no data
+from a real person.
+
+```sh
+python3 scripts/validate.py           # check the corpus and write docs/validation.md
+python3 scripts/validate.py --check   # CI: fail if a result changed and the doc is old
+```
+
+A new rule needs at least one attack scenario that makes it fire. A change that adds a false
+positive on a normal phone, or that stops a rule from finding an attack, fails the tests.
+
 ## IOC data
 
 The bundled IOC lists come from Echap's
@@ -185,7 +204,9 @@ your lookups (see [`docs/sigma-backend.md`](docs/sigma-backend.md)).
 
 ## Status
 
-Early. Rules are `experimental` until each has a validating atomic trace. The data
+Early. Every phone rule fires on at least one attack scenario of the corpus (see
+[docs/validation.md](docs/validation.md)). Rules stay `experimental` until each one also
+has a trace from a real test phone. The data
 model is the stable contract the other two repos build against.
 
 ## Contributing
@@ -196,7 +217,8 @@ New rules, fixes to false positives, pipeline work and feed importers are welcom
 - One rule per file in `sigma/rules/`, with a new UUID, `status: experimental`, a
   description that says what, why it matters and what to check, and an ATT&CK Mobile tag.
 - `sigma check` and `pytest` stay green. If the rule runs on the phone, add it to
-  `DEVICE_RULES` in `scripts/export_device_rules.py` and to `docs/detections.md`.
+  `DEVICE_RULES` in `scripts/export_device_rules.py`, to `docs/detections.md` and add a
+  scenario to `tests/corpus/` (then run `python3 scripts/validate.py`).
 - Use `example.com` and `192.0.2.0/24` in tests. No real victim data, and no indicators
   from a private case without the owner's consent.
 

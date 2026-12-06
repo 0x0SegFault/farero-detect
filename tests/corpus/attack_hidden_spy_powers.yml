@@ -1,0 +1,9 @@
+id: attack_hidden_spy_powers
+title: Unknown spy app with a hidden icon, accessibility and device admin
+kind: attack
+pattern: An app on no list hides its icon, reads the screen with an accessibility service and takes device admin to block removal.
+references: [https://stopstalkerware.org/]
+events:
+  - {tag: APP_INVENTORY, change: baseline, package_name: com.example.syncservice, installer_package: null, system_app: false,
+     launcher_visible: false, accessibility_service: true, device_admin: true, notification_listener: true}
+expect: [farero_app_hidden_accessibility, farero_app_sideloaded_admin]

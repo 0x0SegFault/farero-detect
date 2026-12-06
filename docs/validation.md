@@ -1,0 +1,155 @@
+# Detection results on the test corpus
+
+This file is made by `scripts/validate.py`. Do not edit it by hand.
+
+The corpus in [tests/corpus/](../tests/corpus/) has 11 attack scenarios and 3 normal phones. Each scenario is a list of events written by hand from public reports. It holds no data from a real person. The script runs the 30 device rules on each scenario with the same matcher as the phone and as `hunt.py`.
+
+How to read the table:
+
+- **Attacks found**: attack scenarios where the rule fires.
+- **Gaps**: attack scenarios where the rule should fire but does not. Each gap has a reason below.
+- **False positives**: normal phones where the rule fires. Each one has a reason below.
+
+| Rule | Level | Attacks found | Gaps | False positives |
+|---|---|---|---|---|
+| `farero_cert_authority_installed`<br>CA certificate installed on managed device | high | attack_border_access | - | benign_work_phone |
+| `farero_verified_boot_not_green`<br>Device booted without verified boot | high | attack_border_access | - | - |
+| `farero_unknown_sources_restriction_removed`<br>Install-unknown-sources restriction removed | medium | attack_border_access | - | - |
+| `farero_keyguard_bruteforce`<br>Lockscreen brute force | medium | attack_border_access | - | - |
+| `farero_pkg_install_stalkerware`<br>Known stalkerware package installed | high | attack_known_stalkerware | - | - |
+| `farero_process_known_bad_apk`<br>Known-bad APK process started | high | attack_known_bad_apk | - | - |
+| `farero_dns_stalkerware_domain`<br>DNS lookup of a known stalkerware domain | high | attack_known_stalkerware | - | - |
+| `farero_connect_stalkerware_ip`<br>Connection to a known stalkerware IP address | high | attack_known_stalkerware | - | - |
+| `farero_app_stalkerware_package`<br>Known stalkerware package installed (app inventory) | high | attack_known_stalkerware | - | - |
+| `farero_app_stalkerware_cert`<br>App signed with a known stalkerware certificate | high | attack_renamed_stalkerware | - | - |
+| `farero_app_hidden_accessibility`<br>Hidden app with an enabled accessibility service | medium | attack_hidden_spy_powers | - | - |
+| `farero_app_sideloaded_admin`<br>Sideloaded app is an active device admin | medium | attack_hidden_spy_powers | attack_sideload_by_file | benign_work_phone |
+| `farero_posture_adb_enabled`<br>USB debugging is enabled | low | attack_adb_left_on | - | benign_developer_phone |
+| `farero_dns_feed_domain`<br>DNS lookup of a domain from a threat-intel feed | high | attack_feed_indicators | - | - |
+| `farero_connect_feed_ip`<br>Connection to an IP address from a threat-intel feed | high | attack_feed_indicators | - | - |
+| `farero_dns_feed_resolved_ip`<br>DNS answer points to an IP address from a threat-intel feed | high | attack_feed_indicators | - | - |
+| `farero_app_feed_package`<br>App package from a threat-intel feed is installed | high | attack_feed_indicators | - | - |
+| `farero_app_feed_cert_sha1`<br>App signed with a certificate from a threat-intel feed (SHA-1) | high | attack_feed_indicators | - | - |
+| `farero_app_feed_cert_sha256`<br>App signed with a certificate from a threat-intel feed (SHA-256) | high | attack_feed_indicators | - | - |
+| `farero_process_feed_apk`<br>Process started from an APK in a threat-intel feed | high | attack_feed_indicators | - | - |
+| `farero_app_installed_by_browser`<br>App installed from a web browser | high | attack_browser_install | - | - |
+| `farero_restart_burst`<br>Many restarts in a short time | medium | attack_border_access | - | - |
+| `farero_key_integrity_violation`<br>Keystore key failed its integrity check | high | attack_exploit_traces | - | - |
+| `farero_crypto_self_test_failed`<br>Crypto self-test failed | high | attack_exploit_traces | - | - |
+| `farero_logging_stopped`<br>Security log stopped | medium | attack_exploit_traces | - | - |
+| `farero_appop_sideloaded_mic_camera`<br>App not from a store used the microphone or camera | medium | attack_bugreport_recording | attack_sideload_by_file | benign_developer_phone |
+| `farero_appop_background_mic_camera`<br>App used the microphone or camera from the background | low | attack_bugreport_recording | - | benign_personal_phone |
+| `farero_crash_system_server`<br>Core Android service crashed | low | attack_exploit_traces | - | - |
+| `farero_app_known_bad_apk`<br>Installed app is a known-bad APK | high | attack_known_bad_apk | - | - |
+| `farero_app_feed_apk`<br>Installed app matches an APK hash from your threat feed | high | attack_feed_indicators | - | - |
+
+## Scenarios
+
+### attack_adb_left_on (attack)
+
+USB debugging left on. With USB debugging on, a computer can install apps and copy data when the phone is unlocked.
+
+- Events: 1. Rules that fire: `farero_posture_adb_enabled`.
+- Source: <https://developer.android.com/tools/adb>
+
+### attack_border_access (attack)
+
+Phone taken at a border and examined. The phone is taken away, restarted several times, unlock is tried, a root certificate is added and installs from unknown sources are allowed. One boot is from a modified system.
+
+- Events: 10. Rules that fire: `farero_cert_authority_installed`, `farero_keyguard_bruteforce`, `farero_restart_burst`, `farero_unknown_sources_restriction_removed`, `farero_verified_boot_not_green`.
+- Source: <https://www.amnesty.org/en/latest/research/2024/12/serbia-a-digital-prison-spyware-and-cellebrite-used-on-journalists-and-activists/>
+
+### attack_browser_install (attack)
+
+App installed by a browser after a malicious link. A link in a message opens the browser, which downloads and installs an APK. Public cases of Android spyware used this.
+
+- Events: 1. Rules that fire: `farero_app_installed_by_browser`.
+- Source: <https://citizenlab.ca/>
+
+### attack_bugreport_recording (attack)
+
+Bug report shows a sideloaded app that recorded in the background. Stalkerware records sound while the phone is in a pocket. Android app-ops keep the last use and the app state.
+
+- Events: 2. Rules that fire: `farero_appop_background_mic_camera`, `farero_appop_sideloaded_mic_camera`.
+- Source: <https://developer.android.com/reference/android/app/AppOpsManager>
+
+### attack_exploit_traces (attack)
+
+Traces around a system exploit. An exploit against a system service crashes it, a key fails its integrity check, logging stops.
+
+- Events: 4. Rules that fire: `farero_crash_system_server`, `farero_crypto_self_test_failed`, `farero_key_integrity_violation`, `farero_logging_stopped`.
+- Source: <https://securitylab.amnesty.org/>
+- Source: <https://citizenlab.ca/>
+
+### attack_feed_indicators (attack)
+
+Hits on your own indicators (for example an MVT STIX file). A helpline imports a STIX file for a mercenary spyware campaign. The phone contacts a listed domain and runs a listed app.
+
+- Events: 5. Rules that fire: `farero_app_feed_apk`, `farero_app_feed_cert_sha1`, `farero_app_feed_cert_sha256`, `farero_app_feed_package`, `farero_connect_feed_ip`, `farero_dns_feed_domain`, `farero_dns_feed_resolved_ip`, `farero_process_feed_apk`.
+- Source: <https://github.com/mvt-project/mvt-indicators>
+
+### attack_hidden_spy_powers (attack)
+
+Unknown spy app with a hidden icon, accessibility and device admin. An app on no list hides its icon, reads the screen with an accessibility service and takes device admin to block removal.
+
+- Events: 1. Rules that fire: `farero_app_hidden_accessibility`, `farero_app_sideloaded_admin`.
+- Source: <https://stopstalkerware.org/>
+
+### attack_known_bad_apk (attack)
+
+A known malicious APK runs, and an AndroidQF archive has its hash. The APK file hash is on a list of known samples. The security log gives the hash at process start; AndroidQF gives it in packages.json.
+
+- Events: 2. Rules that fire: `farero_app_known_bad_apk`, `farero_process_known_bad_apk`.
+- Source: <https://github.com/mvt-project/androidqf>
+
+### attack_known_stalkerware (attack)
+
+Known stalkerware on the phone, calling home. A partner installs a commercial stalkerware app that is on a public indicator list. It calls its server.
+
+- Events: 4. Rules that fire: `farero_app_stalkerware_package`, `farero_connect_stalkerware_ip`, `farero_dns_stalkerware_domain`, `farero_pkg_install_stalkerware`.
+- Source: <https://github.com/AssoEchap/stalkerware-indicators>
+
+### attack_renamed_stalkerware (attack)
+
+Stalkerware with a new package name, same signing certificate. The vendor renames the package to avoid package-name lists. The signing certificate stays the same.
+
+- Events: 1. Rules that fire: `farero_app_stalkerware_cert`.
+- Source: <https://github.com/AssoEchap/stalkerware-indicators>
+
+### attack_sideload_by_file (attack)
+
+Spy app installed from an APK file with the package installer. The APK is opened from Downloads. Android records the package installer as installer, not "none".
+
+- Events: 2. Rules that fire: none.
+- Gap, `farero_app_sideloaded_admin`: The rule asks for no installer. An install from a file has the package installer as installer. The app's Hunt list catches it (not a store), the rule does not.
+- Gap, `farero_appop_sideloaded_mic_camera`: Same cause.
+- Source: <https://developer.android.com/reference/android/content/pm/InstallSourceInfo>
+
+### benign_developer_phone (benign)
+
+A developer's phone. USB debugging is on. The owner installs a camera app they build with adb.
+
+- Events: 3. Rules that fire: `farero_appop_sideloaded_mic_camera`, `farero_posture_adb_enabled`.
+- False positive, `farero_posture_adb_enabled`: The owner uses adb on purpose.
+- False positive, `farero_appop_sideloaded_mic_camera`: The owner installed the app by adb on purpose.
+
+### benign_personal_phone (benign)
+
+A normal personal phone. Apps from Google Play and F-Droid, a password manager with accessibility, a call app that uses the microphone in the background, one restart, two wrong PINs.
+
+- Events: 10. Rules that fire: `farero_appop_background_mic_camera`.
+- False positive, `farero_appop_background_mic_camera`: A call app records in the background during calls. The rule is low level for this reason.
+
+### benign_work_phone (benign)
+
+A work phone set up by IT. The MDM agent was installed by adb as device admin, and IT added the company root certificate.
+
+- Events: 3. Rules that fire: `farero_app_sideloaded_admin`, `farero_cert_authority_installed`.
+- False positive, `farero_app_sideloaded_admin`: An MDM agent installed by adb. The rule lists this false positive.
+- False positive, `farero_cert_authority_installed`: A company certificate. Check that IT added it.
+
+## Limits
+
+- The events are written by hand. They show the pattern of an attack, not a full real phone.
+- A rule that fires here can still miss a real attack that looks different.
+- A normal phone in the corpus is three typical set-ups, not all phones. Other false positives exist.

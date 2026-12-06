@@ -1,0 +1,14 @@
+id: attack_sideload_by_file
+title: Spy app installed from an APK file with the package installer
+kind: attack
+pattern: The APK is opened from Downloads. Android records the package installer as installer, not "none".
+references: [https://developer.android.com/reference/android/content/pm/InstallSourceInfo]
+events:
+  - {tag: APP_INVENTORY, change: new, package_name: com.example.helperapp, installer_package: com.google.android.packageinstaller,
+     system_app: false, launcher_visible: true, device_admin: true}
+  - {tag: APP_OP_USED, package_name: com.example.helperapp, app_op: RECORD_AUDIO, app_op_mode: allow, background_access: false,
+     last_access_time: "2026-01-02T00:15:00Z", installer_package: com.google.android.packageinstaller, system_app: false}
+expect: []
+gaps:
+  farero_app_sideloaded_admin: The rule asks for no installer. An install from a file has the package installer as installer. The app's Hunt list catches it (not a store), the rule does not.
+  farero_appop_sideloaded_mic_camera: Same cause.

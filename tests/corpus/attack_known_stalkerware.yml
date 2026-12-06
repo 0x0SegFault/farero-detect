@@ -1,0 +1,15 @@
+id: attack_known_stalkerware
+title: Known stalkerware on the phone, calling home
+kind: attack
+pattern: A partner installs a commercial stalkerware app that is on a public indicator list. It calls its server.
+references: [https://github.com/AssoEchap/stalkerware-indicators]
+iocs:
+  farero_stalkerware_pkg: {type: package, entries: {com.example.spyapp: ExampleSpy}}
+  farero_stalkerware_domain: {type: domain, entries: {spy.example.net: ExampleSpy}}
+  farero_stalkerware_ip: {type: ip, entries: {192.0.2.10: ExampleSpy}}
+events:
+  - {tag: APP_INVENTORY, change: baseline, package_name: com.example.spyapp, installer_package: null, system_app: false, launcher_visible: true}
+  - {tag: PACKAGE_INSTALLED, package_name: com.example.spyapp, version_code: 12}
+  - {tag: DNS_QUERY, package_name: com.example.spyapp, dns_query: api.spy.example.net, resolved_ips: [192.0.2.10]}
+  - {tag: NETWORK_CONNECT, package_name: com.example.spyapp, dst_ip: 192.0.2.10, dst_port: 443}
+expect: [farero_app_stalkerware_package, farero_pkg_install_stalkerware, farero_dns_stalkerware_domain, farero_connect_stalkerware_ip]

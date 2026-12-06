@@ -1,0 +1,18 @@
+id: attack_border_access
+title: Phone taken at a border and examined
+kind: attack
+pattern: The phone is taken away, restarted several times, unlock is tried, a root certificate is added and installs from unknown sources are allowed. One boot is from a modified system.
+references: [https://www.amnesty.org/en/latest/research/2024/12/serbia-a-digital-prison-spyware-and-cellebrite-used-on-journalists-and-activists/]
+events:
+  - {tag: OS_STARTUP, timestamp: "2026-01-02T10:00:00Z", verified_boot_state: green}
+  - {tag: OS_STARTUP, timestamp: "2026-01-02T10:07:00Z", verified_boot_state: orange}
+  - {tag: OS_STARTUP, timestamp: "2026-01-02T10:15:00Z", verified_boot_state: green}
+  - {tag: KEYGUARD_DISMISS_AUTH_ATTEMPT, timestamp: "2026-01-02T10:16:00Z", outcome: failure}
+  - {tag: KEYGUARD_DISMISS_AUTH_ATTEMPT, timestamp: "2026-01-02T10:16:20Z", outcome: failure}
+  - {tag: KEYGUARD_DISMISS_AUTH_ATTEMPT, timestamp: "2026-01-02T10:16:40Z", outcome: failure}
+  - {tag: KEYGUARD_DISMISS_AUTH_ATTEMPT, timestamp: "2026-01-02T10:17:00Z", outcome: failure}
+  - {tag: KEYGUARD_DISMISS_AUTH_ATTEMPT, timestamp: "2026-01-02T10:17:30Z", outcome: failure}
+  - {tag: CERT_AUTHORITY_INSTALLED, timestamp: "2026-01-02T10:20:00Z", cert_subject: "CN=Example Inspection CA", user_id: 0, outcome: success}
+  - {tag: USER_RESTRICTION_REMOVED, timestamp: "2026-01-02T10:21:00Z", restriction: no_install_unknown_sources, admin_package: null}
+expect: [farero_restart_burst, farero_verified_boot_not_green, farero_keyguard_bruteforce, farero_cert_authority_installed,
+         farero_unknown_sources_restriction_removed]

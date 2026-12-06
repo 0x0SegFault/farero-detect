@@ -1,0 +1,12 @@
+id: benign_developer_phone
+title: A developer's phone
+kind: benign
+pattern: USB debugging is on. The owner installs a camera app they build with adb.
+events:
+  - {tag: DEVICE_POSTURE, adb_enabled: true, developer_options: true}
+  - {tag: APP_INVENTORY, change: new, package_name: com.example.mycamera, installer_package: null, system_app: false, launcher_visible: true}
+  - {tag: APP_OP_USED, package_name: com.example.mycamera, app_op: CAMERA, app_op_mode: allow, background_access: false,
+     last_access_time: "2026-01-02T12:00:00Z", installer_package: null, system_app: false}
+known_fp:
+  farero_posture_adb_enabled: The owner uses adb on purpose.
+  farero_appop_sideloaded_mic_camera: The owner installed the app by adb on purpose.

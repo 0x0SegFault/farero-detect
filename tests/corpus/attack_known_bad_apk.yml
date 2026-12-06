@@ -1,0 +1,12 @@
+id: attack_known_bad_apk
+title: A known malicious APK runs, and an AndroidQF archive has its hash
+kind: attack
+pattern: The APK file hash is on a list of known samples. The security log gives the hash at process start; AndroidQF gives it in packages.json.
+references: [https://github.com/mvt-project/androidqf]
+iocs:
+  farero_known_bad_apk: {type: apk_sha256, entries: {"1111111111111111111111111111111111111111111111111111111111111111": ExampleSpy}}
+events:
+  - {tag: APP_PROCESS_START, process_name: com.example.syncservice, apk_sha256: "1111111111111111111111111111111111111111111111111111111111111111"}
+  - {tag: APP_INVENTORY, source: androidqf, change: baseline, package_name: com.example.syncservice, system_app: false,
+     apk_sha256: "1111111111111111111111111111111111111111111111111111111111111111"}
+expect: [farero_process_known_bad_apk, farero_app_known_bad_apk]

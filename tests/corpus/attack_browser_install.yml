@@ -1,0 +1,8 @@
+id: attack_browser_install
+title: App installed by a browser after a malicious link
+kind: attack
+pattern: A link in a message opens the browser, which downloads and installs an APK. Public cases of Android spyware used this.
+references: [https://citizenlab.ca/]
+events:
+  - {tag: APP_INVENTORY, change: new, package_name: com.example.securityupdate, installer_package: com.android.chrome, system_app: false}
+expect: [farero_app_installed_by_browser]

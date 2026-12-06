@@ -1,0 +1,12 @@
+id: benign_work_phone
+title: A work phone set up by IT
+kind: benign
+pattern: The MDM agent was installed by adb as device admin, and IT added the company root certificate.
+events:
+  - {tag: APP_INVENTORY, change: baseline, package_name: com.example.mdmagent, installer_package: null, system_app: false,
+     launcher_visible: true, device_admin: true}
+  - {tag: CERT_AUTHORITY_INSTALLED, cert_subject: "CN=Example Corp Root CA", user_id: 0, outcome: success}
+  - {tag: SYSTEM_CRASH, source: bugreport, crash_tag: SYSTEM_TOMBSTONE}
+known_fp:
+  farero_app_sideloaded_admin: An MDM agent installed by adb. The rule lists this false positive.
+  farero_cert_authority_installed: A company certificate. Check that IT added it.

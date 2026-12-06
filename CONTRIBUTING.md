@@ -29,7 +29,10 @@ must say clearly what it can mean and what it cannot prove.
 
 If the rule must run on the phone, add it to `DEVICE_RULES` in
 `scripts/export_device_rules.py`. The phone runs a subset of Sigma: one selection or
-`event_count` correlations. Then export to the app:
+`event_count` correlations. Add a scenario to `tests/corpus/` that makes the rule fire
+(copy one that is close), and if the rule fires on a normal phone, list it under
+`known_fp` in that phone's file. Run `python3 scripts/validate.py` to update
+`docs/validation.md`. Then export to the app:
 
 ```sh
 python3 scripts/export_device_rules.py --collector ../farero-collector

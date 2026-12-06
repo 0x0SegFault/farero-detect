@@ -1,0 +1,11 @@
+id: attack_renamed_stalkerware
+title: Stalkerware with a new package name, same signing certificate
+kind: attack
+pattern: The vendor renames the package to avoid package-name lists. The signing certificate stays the same.
+references: [https://github.com/AssoEchap/stalkerware-indicators]
+iocs:
+  farero_stalkerware_cert_sha1: {type: cert_sha1, entries: {"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA": ExampleSpy}}
+events:
+  - {tag: APP_INVENTORY, change: new, package_name: com.example.systemservice, installer_package: null, system_app: false,
+     launcher_visible: false, signing_cert_sha1: "aa:aa:aa:aa:aa:aa:aa:aa:aa:aa:aa:aa:aa:aa:aa:aa:aa:aa:aa:aa"}
+expect: [farero_app_stalkerware_cert]

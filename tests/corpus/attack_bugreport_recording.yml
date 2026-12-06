@@ -1,0 +1,11 @@
+id: attack_bugreport_recording
+title: Bug report shows a sideloaded app that recorded in the background
+kind: attack
+pattern: Stalkerware records sound while the phone is in a pocket. Android app-ops keep the last use and the app state.
+references: [https://developer.android.com/reference/android/app/AppOpsManager]
+events:
+  - {tag: APP_OP_USED, source: bugreport, package_name: com.example.syncservice, app_op: RECORD_AUDIO, app_op_mode: allow,
+     background_access: true, last_access_time: "2026-01-02T01:15:00Z", installer_package: null, system_app: false}
+  - {tag: APP_OP_USED, source: bugreport, package_name: com.example.syncservice, app_op: CAMERA, app_op_mode: allow,
+     background_access: false, last_access_time: "2026-01-02T01:16:00Z", installer_package: null, system_app: false}
+expect: [farero_appop_sideloaded_mic_camera, farero_appop_background_mic_camera]

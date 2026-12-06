@@ -1,0 +1,8 @@
+id: attack_adb_left_on
+title: USB debugging left on
+kind: attack
+pattern: With USB debugging on, a computer can install apps and copy data when the phone is unlocked.
+references: [https://developer.android.com/tools/adb]
+events:
+  - {tag: DEVICE_POSTURE, adb_enabled: true, developer_options: true, security_patch: "2025-12-05"}
+expect: [farero_posture_adb_enabled]

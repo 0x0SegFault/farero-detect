@@ -2,7 +2,7 @@
 
 This file is made by `scripts/validate.py`. Do not edit it by hand.
 
-The corpus in [tests/corpus/](../tests/corpus/) has 14 attack scenarios and 3 normal phones. Each scenario is a list of events written by hand from public reports. It holds no data from a real person. The script runs the 36 device rules on each scenario with the same matcher as the phone and as `hunt.py`.
+The corpus in [tests/corpus/](../tests/corpus/) has 15 attack scenarios and 3 normal phones. Each scenario is a list of events written by hand from public reports. It holds no data from a real person. The script runs the 40 device rules on each scenario with the same matcher as the phone and as `hunt.py`.
 
 How to read the table:
 
@@ -25,6 +25,10 @@ How to read the table:
 | `farero_app_hidden_accessibility`<br>Hidden app with an enabled accessibility service | medium | attack_hidden_spy_powers | - | - |
 | `farero_app_sideloaded_admin`<br>Sideloaded app is an active device admin | medium | attack_hidden_spy_powers | attack_sideload_by_file | benign_work_phone |
 | `farero_posture_adb_enabled`<br>USB debugging is enabled | low | attack_adb_left_on | - | benign_developer_phone |
+| `farero_removed_stalkerware`<br>Known stalkerware was removed before the check | high | attack_removed_before_check | - | - |
+| `farero_removed_feed_package`<br>An app from an indicator feed was removed before the check | high | attack_feed_indicators | - | - |
+| `farero_posture_boot_not_green`<br>Verified boot is not green (bootloader unlocked or system changed) | medium | attack_removed_before_check | - | - |
+| `farero_app_root_manager`<br>A root manager app is installed | medium | attack_removed_before_check | - | - |
 | `farero_app_sideloaded_install_apps`<br>App from outside a store can install other apps | low | attack_dropper_banker | - | - |
 | `farero_app_sideloaded_call_receiver`<br>App from outside a store watches calls | low | attack_dropper_banker | - | - |
 | `farero_app_sideloaded_sms_receiver`<br>App from outside a store receives incoming SMS | medium | attack_dropper_banker | - | - |
@@ -97,9 +101,9 @@ Traces around a system exploit. An exploit against a system service crashes it, 
 
 ### attack_feed_indicators (attack)
 
-Hits on your own indicators (for example an MVT STIX file). A helpline imports a STIX file for a mercenary spyware campaign. The phone contacts a listed domain and runs a listed app.
+Hits on your own indicators (for example an MVT STIX file). A helpline imports a STIX file for a mercenary spyware campaign. The phone contacts a listed domain and runs a listed app. A listed loader app was removed before the check.
 
-- Events: 5. Rules that fire: `farero_app_feed_apk`, `farero_app_feed_cert_sha1`, `farero_app_feed_cert_sha256`, `farero_app_feed_package`, `farero_connect_feed_ip`, `farero_dns_feed_domain`, `farero_dns_feed_resolved_ip`, `farero_process_feed_apk`.
+- Events: 6. Rules that fire: `farero_app_feed_apk`, `farero_app_feed_cert_sha1`, `farero_app_feed_cert_sha256`, `farero_app_feed_package`, `farero_connect_feed_ip`, `farero_dns_feed_domain`, `farero_dns_feed_resolved_ip`, `farero_process_feed_apk`, `farero_removed_feed_package`.
 - Source: <https://github.com/mvt-project/mvt-indicators>
 
 ### attack_hidden_spy_powers (attack)
@@ -130,6 +134,14 @@ Exploit of a known hole on a phone with an old patch. The phone has not had a se
 - Events: 3. Rules that fire: `farero_crash_tombstone_system`, `farero_posture_patch_outdated`.
 - Source: <https://source.android.com/docs/security/bulletin>
 - Source: <https://docs.mvt.re/en/latest/android/methodology/>
+
+### attack_removed_before_check (attack)
+
+Stalkerware removed just before the check, on a rooted phone. A partner installed known stalkerware on a phone that they had rooted, then removed the app when the owner asked questions. The battery history still holds the removal. The root manager app is still there and the bootloader is unlocked.
+
+- Events: 3. Rules that fire: `farero_app_root_manager`, `farero_posture_boot_not_green`, `farero_removed_stalkerware`.
+- Source: <https://docs.mvt.re/en/latest/android/methodology/>
+- Source: <https://stopstalkerware.org/>
 
 ### attack_renamed_stalkerware (attack)
 

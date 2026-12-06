@@ -1,0 +1,20 @@
+id: bugreport_battery_use
+title: Battery use per app
+description: >
+  One APP_BATTERY_USE event per app in the "Estimated power use" table of batterystats,
+  since the last full charge. power_mah is the estimated use in mAh. The package name comes
+  from the app list (same uid). Spyware that records or sends a lot uses more battery, but
+  so do games and video apps: this is for a person to read, no rule uses it alone.
+section: "DUMP OF SERVICE batterystats:"
+block: {start: '^\s*Estimated power use \(mAh\):', end: '^\s{0,2}\S'}
+kind: lines
+line: '^\s+UID (u\d+a\d+): ([\d.]+)'
+groups:
+  - {name: uid, type: android_uid}
+  - {name: power_mah, type: float}
+distinct: [uid]
+join: {tag: APP_INVENTORY, by: uid, fields: [package_name, installer_package, system_app]}
+files: {bugreport: main, androidqf: dumpsys.txt}
+emit:
+  tag: APP_BATTERY_USE
+  category: package

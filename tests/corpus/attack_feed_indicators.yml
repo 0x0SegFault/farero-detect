@@ -1,12 +1,12 @@
 id: attack_feed_indicators
 title: Hits on your own indicators (for example an MVT STIX file)
 kind: attack
-pattern: A helpline imports a STIX file for a mercenary spyware campaign. The phone contacts a listed domain and runs a listed app.
+pattern: A helpline imports a STIX file for a mercenary spyware campaign. The phone contacts a listed domain and runs a listed app. A listed loader app was removed before the check.
 references: [https://github.com/mvt-project/mvt-indicators]
 iocs:
   farero_feed_domain: {type: domain, entries: {campaign.example.org: ExampleCampaign}}
   farero_feed_ip: {type: ip, entries: {198.51.100.7: ExampleCampaign}}
-  farero_feed_package: {type: package, entries: {com.example.update: ExampleCampaign}}
+  farero_feed_package: {type: package, entries: {com.example.update: ExampleCampaign, com.example.loader: ExampleCampaign}}
   farero_feed_cert_sha1: {type: cert_sha1, entries: {"BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB": ExampleCampaign}}
   farero_feed_cert_sha256: {type: cert_sha256, entries: {"CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC": ExampleCampaign}}
   farero_feed_apk_sha256: {type: apk_sha256, entries: {"2222222222222222222222222222222222222222222222222222222222222222": ExampleCampaign}}
@@ -17,5 +17,6 @@ events:
   - {tag: APP_INVENTORY, change: baseline, package_name: com.example.update, system_app: false, signing_cert_sha1: "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
      signing_cert_sha256: "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC", apk_sha256: "2222222222222222222222222222222222222222222222222222222222222222"}
   - {tag: APP_PROCESS_START, process_name: com.example.update, apk_sha256: "2222222222222222222222222222222222222222222222222222222222222222"}
-expect: [farero_dns_feed_domain, farero_dns_feed_resolved_ip, farero_connect_feed_ip, farero_app_feed_package,
+  - {tag: APP_REMOVED, source: bugreport, package_name: com.example.loader}
+expect: [farero_removed_feed_package, farero_dns_feed_domain, farero_dns_feed_resolved_ip, farero_connect_feed_ip, farero_app_feed_package,
          farero_app_feed_cert_sha1, farero_app_feed_cert_sha256, farero_app_feed_apk, farero_process_feed_apk]

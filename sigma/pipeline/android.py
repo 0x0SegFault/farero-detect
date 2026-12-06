@@ -101,6 +101,7 @@ _TAGGED_LOGSOURCES = (
     # From an Android bug report or an AndroidQF archive (parsers/).
     ("app_ops", "service", "app_ops", "bugreport", "APP_OP_USED"),
     ("crash_log", "service", "crash_log", "bugreport", "SYSTEM_CRASH"),
+    ("app_removed", "service", "app_removed", "bugreport", "APP_REMOVED"),
 )
 
 # IOC pack list name (iocs/farero-iocs.json) -> Splunk lookup.

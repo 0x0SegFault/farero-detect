@@ -30,6 +30,9 @@ Where the events come from:
 | `app_inventory` | The collector's scan of installed apps | None (package visibility) |
 | `net_stats` | Data use per app, per day (`NetworkStatsManager`) | Device Owner |
 | `posture` | Snapshot of device settings | None |
+| `app_ops` | App-op uses from a bug report | None (bug report) |
+| `crash_log` | Crash records and crash files from a bug report | None (bug report) |
+| `app_removed` | Apps the battery history saw removed, from a bug report | None (bug report) |
 
 ### `category`
 Two generic Sigma categories select the DNS and connection events of `DevicePolicyManager`
@@ -61,6 +64,9 @@ v0.2 logsources, the event `tag`. So a rule does not need to repeat the tag.
 | `service: app_inventory` | `app_inventory` | `APP_INVENTORY` |
 | `service: net_stats` | `net_stats` | `APP_DATA_USAGE` |
 | `service: posture` | `posture` | `DEVICE_POSTURE` |
+| `service: app_ops` | `bugreport` | `APP_OP_USED` |
+| `service: crash_log` | `bugreport` | `SYSTEM_CRASH` |
+| `service: app_removed` | `bugreport` | `APP_REMOVED` |
 
 ### Generic Sigma field names
 

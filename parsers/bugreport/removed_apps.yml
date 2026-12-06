@@ -1,0 +1,16 @@
+id: bugreport_removed_apps
+title: Apps removed before the check (battery history)
+description: >
+  One APP_REMOVED event per app that the battery history saw removed ("pkgunin"). The
+  battery history covers the time since the last full charge or reset, often days. An app
+  removed just before a check still shows here, so its name can be checked against the
+  indicators. The same app can show again if it was installed again.
+section: "DUMP OF SERVICE batterystats:"
+kind: lines
+line: 'pkgunin=\d+:"([^"]+)"'
+groups: [package_name]
+distinct: [package_name]
+files: {bugreport: main, androidqf: dumpsys.txt}
+emit:
+  tag: APP_REMOVED
+  category: package

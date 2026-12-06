@@ -168,3 +168,12 @@ transformations:
       - type: logsource
         product: android
         service: crash_log
+  - id: farero_android_source_app_removed
+    type: add_condition
+    conditions:
+      farero.source: bugreport
+      farero.tag: APP_REMOVED
+    rule_conditions:
+      - type: logsource
+        product: android
+        service: app_removed

@@ -1,0 +1,13 @@
+id: attack_removed_before_check
+title: Stalkerware removed just before the check, on a rooted phone
+kind: attack
+pattern: A partner installed known stalkerware on a phone that they had rooted, then removed the app when the owner asked questions. The battery history still holds the removal. The root manager app is still there and the bootloader is unlocked.
+references: [https://docs.mvt.re/en/latest/android/methodology/, https://stopstalkerware.org/]
+iocs:
+  farero_stalkerware_pkg: {type: package, entries: {com.example.stalker: ExampleSpy}}
+events:
+  - {tag: APP_REMOVED, source: bugreport, package_name: com.example.stalker}
+  - {tag: APP_INVENTORY, change: baseline, package_name: com.topjohnwu.magisk, installer_package: null, system_app: false, launcher_visible: true}
+  - {tag: DEVICE_POSTURE, source: bugreport, adb_enabled: false, developer_options: true, security_patch: "2026-10-05",
+     verified_boot_state: orange, build_type: user}
+expect: [farero_removed_stalkerware, farero_app_root_manager, farero_posture_boot_not_green]

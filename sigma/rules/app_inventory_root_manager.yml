@@ -1,0 +1,40 @@
+title: A root manager app is installed
+id: 2f4edd69-55b7-43c4-93c0-fb223d839372
+status: experimental
+description: |
+  An app that manages root access (Magisk, KernelSU, APatch, SuperSU and others) is installed.
+  What: the phone is rooted, or was rooted. Root gives an app full control of the phone.
+  Why it matters: with root, stalkerware can read the data of every app, also of end-to-end encrypted messaging apps, and hide from checks like this one.
+  Check: did you root the phone on purpose? If not, ask a support service for help. Magisk can hide its own name, so a normal result does not prove that there is no root.
+references:
+  - https://attack.mitre.org/techniques/T1626/
+  - https://docs.mvt.re/en/latest/android/methodology/
+author: CabaneLab
+date: 2026-12-06
+logsource:
+  product: android
+  service: app_inventory
+detection:
+  selection:
+    package_name:
+      - com.topjohnwu.magisk
+      - io.github.vvb2060.magisk
+      - me.weishu.kernelsu
+      - me.bmax.apatch
+      - eu.chainfire.supersu
+      - com.koushikdutta.superuser
+      - com.noshufou.android.su
+      - com.kingroot.kinguser
+      - com.kingo.root
+  filter_removed:
+    change: removed
+  condition: selection and not filter_removed
+fields:
+  - package_name
+  - installer_package
+falsepositives:
+  - A phone that the owner rooted on purpose.
+level: medium
+tags:
+  - attack.privilege-escalation
+  - attack.t1626

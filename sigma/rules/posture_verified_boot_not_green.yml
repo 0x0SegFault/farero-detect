@@ -1,0 +1,31 @@
+title: Verified boot is not green (bootloader unlocked or system changed)
+id: 61994da5-848c-4df1-800d-9cb2a72a4420
+status: experimental
+description: |
+  The phone reports a verified boot state other than green.
+  What: orange means the bootloader is unlocked; yellow means a system signed with another key.
+  Why it matters: with an unlocked bootloader a person with the phone can install a changed system or root, which can hide spyware from every app check.
+  Check: did you unlock the bootloader or install a custom system on purpose? If not, ask a support service for help. A factory reset does not lock the bootloader.
+references:
+  - https://source.android.com/docs/security/features/verifiedboot/boot-flow
+author: CabaneLab
+date: 2026-12-06
+logsource:
+  product: android
+  service: posture
+detection:
+  selection:
+    verified_boot_state:
+      - yellow
+      - orange
+      - red
+  condition: selection
+fields:
+  - verified_boot_state
+  - build_type
+falsepositives:
+  - A phone that the owner unlocked on purpose to install a custom system such as GrapheneOS (green when locked again), LineageOS or /e/OS.
+level: medium
+tags:
+  - attack.defense-evasion
+  - attack.t1626

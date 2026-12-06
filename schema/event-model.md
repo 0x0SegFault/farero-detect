@@ -126,6 +126,10 @@ Only the fields specific to each `tag` are listed; every event also carries the 
   crash time, local phone time. One event per crash of a system process or a native crash.
   Crash files (tombstones, `crash_tag: tombstone`) add `process_name`, `uid`, `system_process`,
   `crash_signal`, `crash_code`, `crash_cause`, `crash_abort` and `crash_frame`.
+- **`APP_REMOVED`** (source `bugreport`) — `package_name`. An app that the battery history saw
+  removed. It can be installed again since.
+- **`APP_BATTERY_USE`** (source `bugreport`) — `uid`, `power_mah`, and `package_name`,
+  `installer_package`, `system_app` from the app list.
 - **`WIPE_FAILURE`** — (no payload)
 - **`LOGGING_STARTED`** / **`LOGGING_STOPPED`** — (no payload)
 - **`LOG_BUFFER_SIZE_CRITICAL`** — (no payload)
@@ -195,6 +199,7 @@ and per network type:
 | `security_patch_outdated` | boolean | The patch level is more than 180 days older than the capture. |
 | `build_date` | string | Build date of the installed system (RFC3339, UTC): the last system update. |
 | `last_backup` | string | Start of the last Android backup pass (RFC3339, UTC). |
+| `build_type` | string | `ro.build.type`: `user` on a normal phone; `userdebug` or `eng` is a test or modified system. |
 | `user_ca_count` | integer | Number of user-installed CA certificates. |
 | `auto_time` | boolean | Network time is on. |
 | `lock_secure` | boolean | A PIN, pattern or password is set. |

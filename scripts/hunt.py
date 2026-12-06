@@ -30,7 +30,7 @@ REPO = pathlib.Path(__file__).resolve().parent.parent
 PARSERS = REPO / "parsers"
 FORMATS = ("bugreport", "androidqf")
 KINDS = ("set", "records", "lines", "properties", "json_records")
-TYPES = ("str", "int", "bool01", "contains", "present", "datetime", "epoch_s", "epoch_ms", "older_than")
+TYPES = ("str", "int", "float", "bool01", "contains", "present", "datetime", "epoch_s", "epoch_ms", "older_than", "android_uid")
 MAIN = "main"  # the main text of a bug report
 
 SERVICE_HEADER = re.compile(r"^DUMP OF SERVICE (?:CRITICAL |HIGH |NORMAL )?(\S+):\s*$")
@@ -254,6 +254,17 @@ def convert(spec: dict, raw):
     kind = spec.get("type", "str")
     if kind == "int":
         return int(raw)
+    if kind == "float":
+        try:
+            return float(raw)
+        except ValueError:
+            return None
+    if kind == "android_uid":
+        # "u0a149" (user 0, app 149) -> 10149; "1000" -> 1000; "u10a5" -> 1010005.
+        m = re.fullmatch(r"u(\d+)a(\d+)", str(raw))
+        if m:
+            return int(m.group(1)) * 100000 + 10000 + int(m.group(2))
+        return int(raw) if str(raw).isdigit() else None
     if kind == "bool01":
         return str(raw) in ("1", "true", "True")
     if kind == "contains":
@@ -383,6 +394,14 @@ def run_lines(doc: dict, cap: Capture, file: str) -> list:
             row[g["name"]] = convert(g, m.group(i))
         if wanted(row, doc.get("only")):
             out.append(row)
+    if doc.get("distinct"):
+        seen, unique = set(), []
+        for row in out:
+            key = tuple(row.get(f) for f in doc["distinct"])
+            if key not in seen:
+                seen.add(key)
+                unique.append(row)
+        out = unique
     return out
 
 

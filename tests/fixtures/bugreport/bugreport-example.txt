@@ -49,6 +49,17 @@ Max entries: 1000
 2026-01-02 01:22:00 system_server_native_crash (compressed text, 9000 bytes)
 2026-01-02 01:23:00 SYSTEM_TOMBSTONE (compressed text, 20000 bytes)
 -------------------------------------------------------------------------------
+DUMP OF SERVICE batterystats:
+Battery History (1% used, 10KB used of 4096KB):
+                    0 (24) RESET:TIME: 2026-01-01-08-00-00
+      +1h00m00s000ms (2) 100 c0901422 pkgunin=0:"com.example.oldspy"
+      +1h00m00s001ms (2) 100 c0901422 pkgunin=0:"com.example.oldspy"
+  Estimated power use (mAh):
+    Capacity: 3000, Computed drain: 0, actual drain: 0
+    UID 1000: 35.2 ( cpu=0.434 )
+    UID u0a123: 12.5 fg: 1.00 bg: 11.5 ( cpu=12.5 )
+    UID u0a124: 0.500 ( cpu=0.500 )
+  Per-app mobile ms per packet:
 DUMP OF SERVICE backup:
 Backup Manager is enabled / provisioned / not pending init
 Auto-restore is enabled

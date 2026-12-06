@@ -101,6 +101,8 @@
     "last_access_time": { "type": "string", "description": "APP_OP_USED: the last use, local phone time (YYYY-MM-DDTHH:MM:SS)." },
     "background_access": { "type": "boolean", "description": "APP_OP_USED: a use happened while the app was not on the screen (background or cached)." },
     "crash_tag": { "type": "string", "description": "SYSTEM_CRASH: the DropBox tag, for example system_server_crash, SYSTEM_TOMBSTONE, or tombstone for a crash file." },
+    "power_mah": { "type": "number", "minimum": 0, "description": "APP_BATTERY_USE: estimated battery use since the last full charge, in mAh." },
+    "build_type": { "type": "string", "description": "DEVICE_POSTURE: ro.build.type (user, userdebug, eng). Not user means a test or modified system." },
     "system_process": { "type": "boolean", "description": "SYSTEM_CRASH from a crash file: the process user id is below 10000 (a system process, not an app)." },
     "crash_signal": { "type": "string", "description": "SYSTEM_CRASH from a crash file: the signal, for example SIGSEGV, SIGABRT." },
     "crash_code": { "type": "string", "description": "SYSTEM_CRASH from a crash file: the signal code text, for example SEGV_MAPERR or 'SI_USER from pid 123, uid 0'." },

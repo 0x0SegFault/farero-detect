@@ -1,0 +1,28 @@
+title: An app from an indicator feed was removed before the check
+id: 72217919-30e3-4a34-9f25-f032ae0a58ea
+status: experimental
+description: |
+  The battery history shows that an app whose package name is in an indicator feed was removed.
+  What: the app is gone now, but Android kept a record of the removal.
+  Why it matters: spyware can remove itself, or a person can remove it, before a check. MVT checks these names too.
+  Check: look at the feed entry for the app family. Change your passwords from another device. Ask a support service for help.
+references:
+  - https://attack.mitre.org/techniques/T1630/001/
+  - https://docs.mvt.re/en/latest/android/methodology/
+author: CabaneLab
+date: 2026-12-06
+logsource:
+  product: android
+  service: app_removed
+detection:
+  selection:
+    package_name|expand: '%farero_feed_package%'
+  condition: selection
+fields:
+  - package_name
+falsepositives:
+  - A feed entry for a package name that a normal app also uses.
+level: high
+tags:
+  - attack.defense-evasion
+  - attack.t1630.001

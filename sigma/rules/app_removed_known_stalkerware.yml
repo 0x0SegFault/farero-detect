@@ -1,0 +1,28 @@
+title: Known stalkerware was removed before the check
+id: e93255ff-b616-4f0f-b5cc-ab228658b765
+status: experimental
+description: |
+  The battery history shows that an app with the package name of known stalkerware was removed.
+  What: the app is gone now, but Android kept a record of the removal for some days.
+  Why it matters: a person can remove stalkerware just before a check, or after the phone owner started to ask questions. The phone was watched until then.
+  Check: think about who had the phone and when. Change the passwords of your accounts from another device. Ask a support service for help.
+references:
+  - https://attack.mitre.org/techniques/T1630/001/
+  - https://docs.mvt.re/en/latest/android/methodology/
+author: CabaneLab
+date: 2026-12-06
+logsource:
+  product: android
+  service: app_removed
+detection:
+  selection:
+    package_name|expand: '%farero_stalkerware_pkg%'
+  condition: selection
+fields:
+  - package_name
+falsepositives:
+  - Very rare: another app with the same package name.
+level: high
+tags:
+  - attack.defense-evasion
+  - attack.t1630.001

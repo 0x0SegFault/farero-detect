@@ -42,6 +42,10 @@ DEVICE_RULES = {
     "5a1ada3e-f0d2-47aa-8c0b-a8cd9b9ab616": "farero_app_hidden_accessibility",
     "c8852c81-87d3-4316-868c-625f050e59e0": "farero_app_sideloaded_admin",
     "d9b9a3f7-40e6-4c50-bb3e-9fcb654b9563": "farero_posture_adb_enabled",
+    "e93255ff-b616-4f0f-b5cc-ab228658b765": "farero_removed_stalkerware",
+    "72217919-30e3-4a34-9f25-f032ae0a58ea": "farero_removed_feed_package",
+    "61994da5-848c-4df1-800d-9cb2a72a4420": "farero_posture_boot_not_green",
+    "2f4edd69-55b7-43c4-93c0-fb223d839372": "farero_app_root_manager",
     "727d4d0a-23ac-4c21-a448-d130135485f5": "farero_app_sideloaded_install_apps",
     "0fb02e0b-200e-4988-9656-f8e5e7f4059a": "farero_app_sideloaded_call_receiver",
     "76f1c902-d596-4330-984d-212d9f16f84c": "farero_app_sideloaded_sms_receiver",
@@ -83,6 +87,7 @@ LOGSOURCE_TAGS = {
     ("service", "posture"): "DEVICE_POSTURE",
     ("service", "app_ops"): "APP_OP_USED",
     ("service", "crash_log"): "SYSTEM_CRASH",
+    ("service", "app_removed"): "APP_REMOVED",
 }
 # An IOC match on these fields also matches subdomains of a list entry.
 DOMAIN_FIELDS = {"dns_query"}

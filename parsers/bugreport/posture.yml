@@ -14,6 +14,7 @@ fields:
   security_patch_outdated: {section: "SYSTEM PROPERTIES", regex: '^\[ro\.build\.version\.security_patch\]: \[([^\]]*)\]', type: older_than, days: 180}
   build_date: {section: "SYSTEM PROPERTIES", regex: '^\[ro\.build\.date\.utc\]: \[(\d+)\]', type: epoch_s}
   last_backup: {section: "DUMP OF SERVICE backup:", regex: '^\s*Last backup pass started: (\d+)', type: epoch_ms}
+  build_type: {section: "SYSTEM PROPERTIES", regex: '^\[ro\.build\.type\]: \[([^\]]*)\]'}
   auto_time: {section: "DUMP OF SERVICE settings:", regex: '^_id:\d+ name:auto_time \S* ?value:(\d)', type: bool01}
 emit:
   tag: DEVICE_POSTURE

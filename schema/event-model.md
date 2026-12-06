@@ -92,7 +92,11 @@ Only the fields specific to each `tag` are listed; every event also carries the 
 
 ### network
 - **`WIFI_CONNECTION`** / **`WIFI_DISCONNECTION`** — `bssid`, `reason`
-- **`BLUETOOTH_CONNECTION`** / **`BLUETOOTH_DISCONNECTION`** — `address`, `reason`
+- **`BLUETOOTH_CONNECTION`** / **`BLUETOOTH_DISCONNECTION`** — `address`, `reason`; the connection also has `outcome` (Android 15+)
+- **`NFC_ENABLED`** / **`NFC_DISABLED`** — (no payload, Android 15+)
+
+### input devices (bug report)
+- **`INPUT_DEVICE`** — `input_name`, `input_bus` (`0x0003` USB, `0x0005` Bluetooth), `input_vendor`, `input_product`, `keyboard`
 
 - **`DNS_QUERY`** (source `network_log`) — `package_name`, `dns_query`, `resolved_ips`, `resolved_count`
 - **`NETWORK_CONNECT`** (source `network_log`) — `package_name`, `dst_ip`, `dst_port`
@@ -127,6 +131,8 @@ Only the fields specific to each `tag` are listed; every event also carries the 
   Crash files (tombstones, `crash_tag: tombstone`) add `process_name`, `uid`, `system_process`,
   `crash_signal`, `crash_code`, `crash_cause`, `crash_abort` and `crash_frame`, and the
   triage fields `crash_memory_error`, `crash_mte`, `crash_killed` and `crash_null_deref`.
+  A kernel crash before the last restart (bug report LAST KMSG, or DropBox SYSTEM_LAST_KMSG) has
+  `process_name: kernel`, `crash_tag` `last_kmsg` or `SYSTEM_LAST_KMSG`.
   Source `dropbox`: the same fields, read live from the DropBox crash store of the phone.
 - **`APP_REMOVED`** (source `bugreport`) — `package_name`. An app that the battery history saw
   removed. It can be installed again since.

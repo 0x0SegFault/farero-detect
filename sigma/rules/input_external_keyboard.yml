@@ -1,0 +1,31 @@
+title: A USB keyboard is connected
+id: d8162d3d-41e1-47c5-848e-7033ada3d8d3
+status: experimental
+description: |
+  When the bug report was made, a keyboard was connected over USB.
+  What: a real keyboard, or a tool that pretends to be one (BadUSB, a "rubber duck" cable, a forensic tool). Such a tool types commands as fast as a script.
+  Why it matters: on an unlocked phone, a fake keyboard can open settings, turn on USB debugging or install an app in seconds. Forensic tools also connect fake USB devices to attack the kernel drivers of a locked phone.
+  Check: did you connect a keyboard, a hub or a dock? If not, look at what is plugged in, and do not plug the phone into unknown chargers, cables or computers.
+references:
+  - https://attack.mitre.org/techniques/T1461/
+  - https://www.amnesty.org/fr/wp-content/uploads/2025/03/EUR7091182025ENGLISH.pdf
+author: CabaneLab
+date: 2026-12-06
+logsource:
+  product: android
+  service: input_devices
+detection:
+  selection:
+    input_bus: '0x0003'
+    keyboard: true
+  condition: selection
+fields:
+  - input_name
+  - input_vendor
+  - input_product
+falsepositives:
+  - A USB keyboard, a dock or a USB-C hub with keys that you use.
+level: low
+tags:
+  - attack.initial-access
+  - attack.t1461

@@ -71,6 +71,7 @@ the capture, or the event time when the parser sets it (for example a crash).
 | `section` | no | The section to read. Without it, the whole file. |
 | `block` | no | `{start, end}`: only the lines after the first `start` match, up to the next `end` match |
 | `emit` | not for `set` | `tag`, `category`, and `set` (fixed fields) |
+| `require` | no | `properties` only: emit the event only when this field was found. Example: a kernel crash event only when the last kernel log shows a panic. |
 | `join` | no | `{tag, by, fields}`: copy `fields` from the event with tag `tag` that has the same `by` field. Example: copy `system_app` from the app list to an app-op event. |
 
 ### `set`: a list of package names

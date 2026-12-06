@@ -2,7 +2,7 @@
 
 This file is made by `scripts/validate.py`. Do not edit it by hand.
 
-The corpus in [tests/corpus/](../tests/corpus/) has 17 attack scenarios and 3 normal phones. Each scenario is a list of events written by hand from public reports. It holds no data from a real person. The script runs the 46 device rules on each scenario with the same matcher as the phone and as `hunt.py`.
+The corpus in [tests/corpus/](../tests/corpus/) has 18 attack scenarios and 3 normal phones. Each scenario is a list of events written by hand from public reports. It holds no data from a real person. The script runs the 51 device rules on each scenario with the same matcher as the phone and as `hunt.py`.
 
 How to read the table:
 
@@ -25,9 +25,14 @@ How to read the table:
 | `farero_app_hidden_accessibility`<br>Hidden app with an enabled accessibility service | medium | attack_forensic_unlock_install, attack_hidden_spy_powers | - | - |
 | `farero_app_sideloaded_admin`<br>Sideloaded app is an active device admin | medium | attack_hidden_spy_powers | attack_sideload_by_file | benign_work_phone |
 | `farero_posture_adb_enabled`<br>USB debugging is enabled | low | attack_adb_left_on | - | benign_developer_phone |
-| `farero_crash_memory_attack_surface`<br>Memory-safety crash in a process that reads data from outside | high | attack_zero_click_messaging | - | - |
+| `farero_input_usb_keyboard`<br>A USB keyboard is connected | low | attack_usb_bluetooth_injection | - | - |
+| `farero_input_bluetooth_keyboard`<br>A Bluetooth keyboard is connected | low | attack_usb_bluetooth_injection | - | - |
+| `farero_bluetooth_connect_burst`<br>Many failed Bluetooth connections in a short time | medium | attack_usb_bluetooth_injection | - | - |
+| `farero_posture_exploited_fix_missing`<br>The phone lacks the fix of an Android bug that is exploited in the wild | medium | attack_old_patch_media_exploit | - | - |
+| `farero_crash_memory_missing_fix`<br>Memory-safety crash in a part of Android with an exploited bug that the phone lacks the fix of | high | attack_old_patch_media_exploit | - | - |
+| `farero_crash_memory_attack_surface`<br>Memory-safety crash in a process that reads data from outside | high | attack_old_patch_media_exploit, attack_zero_click_messaging | - | - |
 | `farero_crash_mte_fault`<br>Memory tagging stopped a memory-safety error | high | attack_zero_click_messaging | - | - |
-| `farero_crash_memory_system`<br>Memory-safety crash in a system process | medium | attack_zero_click_messaging | - | - |
+| `farero_crash_memory_system`<br>Memory-safety crash in a system process | medium | attack_old_patch_media_exploit, attack_zero_click_messaging | - | - |
 | `farero_crash_burst`<br>Many crashes of one system process in a short time | medium | attack_zero_click_messaging | - | - |
 | `farero_app_adb_installed_accessibility`<br>App installed over USB (adb) that reads the screen (accessibility) | high | attack_forensic_unlock_install | - | - |
 | `farero_app_adb_installed_notification`<br>App installed over USB (adb) that reads notifications | high | attack_forensic_unlock_install | - | - |
@@ -145,7 +150,7 @@ Known stalkerware on the phone, calling home. A partner installs a commercial st
 
 Exploit of a known hole on a phone with an old patch. The phone has not had a security update for a year. A crafted media file in a message exploits a known hole in a media service. The first tries crash the service and leave crash files.
 
-- Events: 3. Rules that fire: `farero_crash_tombstone_system`, `farero_posture_patch_outdated`.
+- Events: 3. Rules that fire: `farero_crash_memory_attack_surface`, `farero_crash_memory_missing_fix`, `farero_crash_memory_system`, `farero_crash_tombstone_system`, `farero_posture_exploited_fix_missing`, `farero_posture_patch_outdated`.
 - Source: <https://source.android.com/docs/security/bulletin>
 - Source: <https://docs.mvt.re/en/latest/android/methodology/>
 
@@ -180,6 +185,14 @@ Banking malware installed from a phishing SMS. A text says a parcel is waiting a
 - Events: 3. Rules that fire: `farero_appop_sideloaded_sms`.
 - Source: <https://www.ncsc.gov.uk/guidance/flubot-guidance-for-text-message-scam>
 
+### attack_usb_bluetooth_injection (attack)
+
+Typing into the phone with a fake keyboard (USB and Bluetooth). A person plugs a cable that pretends to be a USB keyboard into the unlocked phone. Another device nearby tries many times to connect over Bluetooth as a keyboard, as with CVE-2023-45866 on an old patch.
+
+- Events: 7. Rules that fire: `farero_bluetooth_connect_burst`, `farero_input_bluetooth_keyboard`, `farero_input_usb_keyboard`.
+- Source: <https://nvd.nist.gov/vuln/detail/CVE-2023-45866>
+- Source: <https://attack.mitre.org/techniques/T1461/>
+
 ### attack_zero_click_messaging (attack)
 
 Zero-click exploit tries through a message and a media file. A crafted message reaches the messaging app, and a crafted media file reaches the media services. The exploit fails a few times before it works. Each failed try crashes the target with a memory-safety error. On a phone with memory tagging (MTE), the hardware stops one try.
@@ -208,7 +221,7 @@ A normal personal phone. Apps from Google Play and F-Droid, an SMS app and an ap
 
 A work phone set up by IT. The MDM agent was installed by adb as device admin, and IT added the company root certificate.
 
-- Events: 3. Rules that fire: `farero_app_sideloaded_admin`, `farero_cert_authority_installed`.
+- Events: 7. Rules that fire: `farero_app_sideloaded_admin`, `farero_cert_authority_installed`.
 - False positive, `farero_app_sideloaded_admin`: An MDM agent installed by adb. The rule lists this false positive.
 - False positive, `farero_cert_authority_installed`: A company certificate. Check that IT added it.
 

@@ -1,0 +1,21 @@
+id: bugreport_input_devices
+title: Input devices connected at the time of the bug report
+description: >
+  One INPUT_DEVICE event per input device that Android knows at the time of the bug report
+  (dumpsys input, Event Hub). input_bus is the Linux bus number: 0x0003 is USB, 0x0005 is
+  Bluetooth. keyboard is true for a device that can type text (ALPHAKEY). A tool that
+  pretends to be a keyboard over USB (BadUSB) or Bluetooth (for example CVE-2023-45866)
+  shows here as a keyboard while it is connected. The Bluetooth address is not kept.
+section: "DUMP OF SERVICE input:"
+block: {start: '^Event Hub State:', end: '^\S'}
+kind: records
+record: '^    \d+: (.+?)\s*$'
+key: input_name
+fields:
+  input_bus: '^\s+Identifier: bus=(0x[0-9a-fA-F]+)'
+  input_vendor: '^\s+Identifier: bus=\S+ vendor=(0x[0-9a-fA-F]+)'
+  input_product: '^\s+Identifier: bus=\S+ vendor=\S+ product=(0x[0-9a-fA-F]+)'
+  keyboard: {regex: '^\s+Classes: (.*)$', type: contains, value: ALPHAKEY}
+emit:
+  tag: INPUT_DEVICE
+  category: system

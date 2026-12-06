@@ -6,6 +6,8 @@
 [ro.boot.verifiedbootstate]: [green]
 [ro.build.date.utc]: [1764547200]
 [ro.build.version.security_patch]: [2025-12-05]
+[ro.build.version.release]: [15]
+[ro.soc.manufacturer]: [Example]
 [persist.sys.timezone]: [Europe/Paris]
 ------ 0.010s was the duration of 'SYSTEM PROPERTIES' ------
 ------ DUMPSYS (/system/bin/dumpsys) ------
@@ -73,6 +75,21 @@ Current Device Policy Manager state:
       testOnlyAdmin=false
   Device Owner:
 -------------------------------------------------------------------------------
+DUMP OF SERVICE input:
+INPUT MANAGER (dumpsys input)
+
+Event Hub State:
+  BuiltInKeyboardId: -2
+  Devices:
+    3: example_touchscreen
+      Classes: TOUCH | TOUCH_MT
+      Identifier: bus=0x0018, vendor=0x0000, product=0x0000, version=0x0000, bluetoothAddress=<not set>
+    7: Example USB Keyboard
+      Classes: KEYBOARD | ALPHAKEY | EXTERNAL
+      Identifier: bus=0x0003, vendor=0x1234, product=0x5678, version=0x0111, bluetoothAddress=<not set>
+Input Reader State:
+  Device 7: Example USB Keyboard
+-------------------------------------------------------------------------------
 DUMP OF SERVICE notification:
     All notification listeners (1) enabled for current profiles:
       ComponentInfo{com.example.notes/com.example.notes.Listener}
@@ -123,3 +140,11 @@ _id:12 name:adb_enabled pkg:android value:1 default:0 defaultSystemSet:true
 _id:30 name:auto_time pkg:android value:1 default:1 defaultSystemSet:true
 _id:41 name:development_settings_enabled pkg:com.android.settings value:1
 ------ 0.500s was the duration of 'DUMPSYS' ------
+------ LAST KMSG (/sys/fs/pstore/console-ramoops-0) ------
+[  812.104311] usb 1-1: new high-speed USB device number 4 using xhci-hcd
+[  812.991020] BUG: KASAN: slab-out-of-bounds in example_parse_format+0x1a4/0x3c0
+[  812.991100] Unable to handle kernel paging request at virtual address ffffff80deadbeef
+[  812.991200] Internal error: Oops: 96000006 [#1] PREEMPT SMP
+[  812.991300] pc : example_parse_format+0x1a4/0x3c0
+[  812.991400] Kernel panic - not syncing: Oops: Fatal exception
+------ 0.001s was the duration of 'LAST KMSG' ------

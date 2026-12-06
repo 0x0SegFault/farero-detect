@@ -149,3 +149,12 @@ transformations:
       - type: logsource
         product: android
         service: app_removed
+  - id: farero_android_source_input_devices
+    type: add_condition
+    conditions:
+      farero_source: bugreport
+      farero_tag: INPUT_DEVICE
+    rule_conditions:
+      - type: logsource
+        product: android
+        service: input_devices

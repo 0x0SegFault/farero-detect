@@ -1,0 +1,44 @@
+title: A failed Bluetooth connection
+id: d603cec6-a7a3-4422-a407-ded7d94f6f4d
+name: farero_bluetooth_connect_failure
+status: experimental
+description: |
+  Base rule: a Bluetooth connection that did not work (security log, Android 15 and later).
+author: CabaneLab
+date: 2026-12-06
+logsource:
+  product: android
+  service: security_log
+detection:
+  selection:
+    tag: BLUETOOTH_CONNECTION
+    outcome: failure
+  condition: selection
+level: informational
+tags:
+  - attack.initial-access
+  - attack.t1461
+---
+title: Many failed Bluetooth connections in a short time
+id: 08ca073e-2b6a-4660-bdc5-b703cc78098b
+status: experimental
+description: |
+  Five or more failed Bluetooth connections within five minutes (security log, Android 15 and later).
+  What: a device tries again and again to connect to the phone.
+  Why it matters: Bluetooth attacks (fake keyboards, pairing tricks, bugs in the Bluetooth stack) often need many tries. A device with a weak battery or a bad pairing does this too.
+  Check: was a known device (headphones, car, watch) having trouble then? If not, turn Bluetooth off when you do not use it, and update the phone.
+references:
+  - https://source.android.com/docs/security/bulletin
+correlation:
+  type: event_count
+  rules:
+    - farero_bluetooth_connect_failure
+  group-by:
+    - device_id
+  timespan: 5m
+  condition:
+    gte: 5
+level: medium
+tags:
+  - attack.initial-access
+  - attack.t1461

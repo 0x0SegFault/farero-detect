@@ -5,6 +5,10 @@ kind: properties
 files: {androidqf: getprop.txt}
 fields:
   security_patch: '^\[ro\.build\.version\.security_patch\]: \[([^\]]*)\]'
+  android_release: '^\[ro\.build\.version\.release\]: \[([^\]]*)\]'
+  soc_manufacturer: '^\[ro\.soc\.manufacturer\]: \[([^\]]*)\]'
+  gpu_driver: '^\[ro\.hardware\.egl\]: \[([^\]]*)\]'
+  manufacturer: '^\[ro\.product\.manufacturer\]: \[([^\]]*)\]'
   verified_boot_state: '^\[ro\.boot\.verifiedbootstate\]: \[([^\]]*)\]'
   adb_enabled: {file: {androidqf: settings_global.txt}, regex: '^adb_enabled=(\d)', type: bool01}
   developer_options: {file: {androidqf: settings_global.txt}, regex: '^development_settings_enabled=(\d)', type: bool01}

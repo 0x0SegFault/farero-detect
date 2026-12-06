@@ -3,6 +3,10 @@ title: A work phone set up by IT
 kind: benign
 pattern: The MDM agent was installed by adb as device admin, and IT added the company root certificate.
 events:
+  - {tag: INPUT_DEVICE, source: bugreport, input_name: "touchscreen", input_bus: "0x0018", keyboard: false}
+  - {tag: INPUT_DEVICE, source: bugreport, input_name: "Headset", input_bus: "0x0005", keyboard: false}
+  - {tag: BLUETOOTH_CONNECTION, timestamp: "2026-01-02T08:30:00Z", address: "00:00:5E:00:53:02", outcome: success}
+  - {tag: BLUETOOTH_CONNECTION, timestamp: "2026-01-02T08:30:30Z", address: "00:00:5E:00:53:02", outcome: failure}
   - {tag: APP_INVENTORY, change: baseline, package_name: com.example.mdmagent, installer_package: null, system_app: false,
      launcher_visible: true, device_admin: true}
   - {tag: CERT_AUTHORITY_INSTALLED, cert_subject: "CN=Example Corp Root CA", user_id: 0, outcome: success}

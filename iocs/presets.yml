@@ -1,0 +1,25 @@
+# Indicator files that Farero does not ship, because their authors give no licence that
+# allows it. Farero and hunt.py download them on your computer or phone, from the author,
+# when you ask: the same way `mvt download-iocs` does. Farero never copies them into a
+# release. Index: the MVT indicators list (mvt-project/mvt-indicators, indicators.yaml).
+presets:
+  - id: amnesty_pegasus
+    name: "Amnesty: NSO Group Pegasus (2021)"
+    kind: stix
+    url: https://raw.githubusercontent.com/AmnestyTech/investigations/master/2021-07-18_nso/pegasus.stix2
+    source: https://github.com/AmnestyTech/investigations/tree/master/2021-07-18_nso
+  - id: amnesty_android_campaign
+    name: "Amnesty: Android campaign linked to a mercenary spyware company (2023)"
+    kind: stix
+    url: https://raw.githubusercontent.com/AmnestyTech/investigations/master/2023-03-29_android_campaign/malware.stix2
+    source: https://github.com/AmnestyTech/investigations/tree/master/2023-03-29_android_campaign
+  - id: amnesty_wintego_helios
+    name: "Amnesty: Wintego Helios (2024)"
+    kind: stix
+    url: https://raw.githubusercontent.com/AmnestyTech/investigations/master/2024-05-02_wintego_helios/wintego_helios.stix2
+    source: https://github.com/AmnestyTech/investigations/tree/master/2024-05-02_wintego_helios
+  - id: amnesty_novispy
+    name: "Amnesty: NoviSpy, Serbia (2024)"
+    kind: stix
+    url: https://raw.githubusercontent.com/AmnestyTech/investigations/master/2024-12-16_serbia_novispy/novispy.stix2
+    source: https://github.com/AmnestyTech/investigations/tree/master/2024-12-16_serbia_novispy

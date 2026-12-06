@@ -8,6 +8,10 @@ description: >
 kind: properties
 fields:
   security_patch: {section: "SYSTEM PROPERTIES", regex: '^\[ro\.build\.version\.security_patch\]: \[([^\]]*)\]'}
+  android_release: {section: "SYSTEM PROPERTIES", regex: '^\[ro\.build\.version\.release\]: \[([^\]]*)\]'}
+  soc_manufacturer: {section: "SYSTEM PROPERTIES", regex: '^\[ro\.soc\.manufacturer\]: \[([^\]]*)\]'}
+  gpu_driver: {section: "SYSTEM PROPERTIES", regex: '^\[ro\.hardware\.egl\]: \[([^\]]*)\]'}
+  manufacturer: {section: "SYSTEM PROPERTIES", regex: '^\[ro\.product\.manufacturer\]: \[([^\]]*)\]'}
   verified_boot_state: {section: "SYSTEM PROPERTIES", regex: '^\[ro\.boot\.verifiedbootstate\]: \[([^\]]*)\]'}
   adb_enabled: {section: "DUMP OF SERVICE settings:", regex: '^_id:\d+ name:adb_enabled \S* ?value:(\d)', type: bool01}
   developer_options: {section: "DUMP OF SERVICE settings:", regex: '^_id:\d+ name:development_settings_enabled \S* ?value:(\d)', type: bool01}

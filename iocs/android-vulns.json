@@ -1,0 +1,1014 @@
+{
+ "version": 1,
+ "generated": "2026-12-06",
+ "attribution": [
+  {
+   "name": "Android Security Bulletins (OSV)",
+   "url": "https://osv.dev/list?ecosystem=Android",
+   "license": "CC-BY-4.0"
+  },
+  {
+   "name": "CISA Known Exploited Vulnerabilities",
+   "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+   "license": "CC0-1.0"
+  }
+ ],
+ "process_areas": [
+  [
+   "media.",
+   [
+    "media",
+    "image"
+   ]
+  ],
+  [
+   "mediaserver",
+   [
+    "media",
+    "image"
+   ]
+  ],
+  [
+   "surfaceflinger",
+   [
+    "framework",
+    "image"
+   ]
+  ],
+  [
+   "system_server",
+   [
+    "framework"
+   ]
+  ],
+  [
+   "com.android.bluetooth",
+   [
+    "bluetooth"
+   ]
+  ],
+  [
+   "bluetooth",
+   [
+    "bluetooth"
+   ]
+  ],
+  [
+   "com.android.nfc",
+   [
+    "nfc"
+   ]
+  ],
+  [
+   "rild",
+   [
+    "radio"
+   ]
+  ],
+  [
+   "com.android.phone",
+   [
+    "radio",
+    "framework"
+   ]
+  ],
+  [
+   "sandboxed_process",
+   [
+    "image"
+   ]
+  ],
+  [
+   "com.google.android.apps.messaging",
+   [
+    "image",
+    "media"
+   ]
+  ],
+  [
+   "com.android.messaging",
+   [
+    "image",
+    "media"
+   ]
+  ],
+  [
+   "com.android.mms",
+   [
+    "image",
+    "media"
+   ]
+  ],
+  [
+   "com.whatsapp",
+   [
+    "image",
+    "media"
+   ]
+  ],
+  [
+   "org.thoughtcrime.securesms",
+   [
+    "image",
+    "media"
+   ]
+  ],
+  [
+   "org.telegram.messenger",
+   [
+    "image",
+    "media"
+   ]
+  ],
+  [
+   "kernel",
+   [
+    "kernel"
+   ]
+  ]
+ ],
+ "vulns": [
+  {
+   "cve": "CVE-2020-15999",
+   "asb": "ASB-A-171232105",
+   "fixed": {
+    "8.0": "2021-01-01",
+    "8.1": "2021-01-01",
+    "9": "2021-01-01",
+    "10": "2021-01-01",
+    "11": "2021-01-01"
+   },
+   "areas": [
+    "image"
+   ],
+   "types": [
+    "RCE"
+   ],
+   "bug": "out-of-bounds write",
+   "vendor": null,
+   "kev_added": "2021-11-03",
+   "name": "Google Chrome FreeType Heap Buffer Overflow Vulnerability"
+  },
+  {
+   "cve": "CVE-2020-11261",
+   "asb": "ASB-A-161373974",
+   "fixed": {
+    "": "2021-01-05"
+   },
+   "areas": [
+    "kernel"
+   ],
+   "types": [],
+   "bug": null,
+   "vendor": "qualcomm",
+   "kev_added": "2021-12-01",
+   "name": "Qualcomm Multiple Chipsets Improper Input Validation Vulnerability"
+  },
+  {
+   "cve": "CVE-2021-1905",
+   "asb": "ASB-A-178809945",
+   "fixed": {
+    "": "2021-05-05"
+   },
+   "areas": [
+    "kernel"
+   ],
+   "types": [],
+   "bug": null,
+   "vendor": "qualcomm",
+   "kev_added": "2021-11-03",
+   "name": "Qualcomm Multiple Chipsets Use-After-Free Vulnerability"
+  },
+  {
+   "cve": "CVE-2021-1906",
+   "asb": "ASB-A-178810049",
+   "fixed": {
+    "": "2021-05-05"
+   },
+   "areas": [
+    "kernel"
+   ],
+   "types": [],
+   "bug": null,
+   "vendor": "qualcomm",
+   "kev_added": "2021-11-03",
+   "name": "Qualcomm Multiple Chipsets Detection of Error Condition Without Action Vulnerability"
+  },
+  {
+   "cve": "CVE-2021-28663",
+   "asb": "ASB-A-174259860",
+   "fixed": {
+    "": "2021-05-05"
+   },
+   "areas": [],
+   "types": [],
+   "bug": "logic error",
+   "vendor": "arm-mali",
+   "kev_added": "2021-11-03",
+   "name": "Arm Mali Graphics Processing Unit (GPU) Use-After-Free Vulnerability"
+  },
+  {
+   "cve": "CVE-2021-28664",
+   "asb": "ASB-A-174588870",
+   "fixed": {
+    "": "2021-05-05"
+   },
+   "areas": [],
+   "types": [],
+   "bug": "use-after-free",
+   "vendor": "arm-mali",
+   "kev_added": "2021-11-03",
+   "name": "Arm Mali Graphics Processing Unit (GPU) Unspecified Vulnerability"
+  },
+  {
+   "cve": "CVE-2021-22555",
+   "asb": "PUB-A-184847809",
+   "fixed": {
+    "": "2021-10-05"
+   },
+   "areas": [
+    "kernel"
+   ],
+   "types": [
+    "EoP"
+   ],
+   "bug": "out-of-bounds write",
+   "vendor": null,
+   "kev_added": "2025-10-06",
+   "name": "Linux Kernel Heap Out-of-Bounds Write Vulnerability"
+  },
+  {
+   "cve": "CVE-2021-0920",
+   "asb": "ASB-A-196926917",
+   "fixed": {
+    "": "2021-11-05"
+   },
+   "areas": [
+    "kernel"
+   ],
+   "types": [
+    "EoP"
+   ],
+   "bug": "use-after-free",
+   "vendor": null,
+   "kev_added": "2022-05-23",
+   "name": "Android Kernel Race Condition Vulnerability"
+  },
+  {
+   "cve": "CVE-2021-1048",
+   "asb": "ASB-A-204573007",
+   "fixed": {
+    "": "2021-11-06"
+   },
+   "areas": [
+    "kernel"
+   ],
+   "types": [
+    "EoP"
+   ],
+   "bug": "use-after-free",
+   "vendor": null,
+   "kev_added": "2022-05-23",
+   "name": "Android Kernel Use-After-Free Vulnerability"
+  },
+  {
+   "cve": "CVE-2021-22600",
+   "asb": "PUB-A-213464034",
+   "fixed": {
+    "": "2022-03-05"
+   },
+   "areas": [
+    "kernel"
+   ],
+   "types": [
+    "EoP"
+   ],
+   "bug": "use-after-free",
+   "vendor": null,
+   "kev_added": "2022-04-11",
+   "name": "Linux Kernel Privilege Escalation Vulnerability"
+  },
+  {
+   "cve": "CVE-2021-39793",
+   "asb": "PUB-A-210470189",
+   "fixed": {
+    "Pixel-family specific": "2022-03-05"
+   },
+   "areas": [],
+   "types": [
+    "EoP"
+   ],
+   "bug": "out-of-bounds write",
+   "vendor": "google-pixel",
+   "kev_added": "2022-04-11",
+   "name": "Google Pixel Out-of-Bounds Write Vulnerability"
+  },
+  {
+   "cve": "CVE-2021-22600",
+   "asb": "ASB-A-213464034",
+   "fixed": {
+    "": "2022-05-05"
+   },
+   "areas": [
+    "kernel"
+   ],
+   "types": [
+    "EoP"
+   ],
+   "bug": "use-after-free",
+   "vendor": null,
+   "kev_added": "2022-04-11",
+   "name": "Linux Kernel Privilege Escalation Vulnerability"
+  },
+  {
+   "cve": "CVE-2022-0847",
+   "asb": "ASB-A-220741611",
+   "fixed": {
+    "": "2022-05-05"
+   },
+   "areas": [
+    "kernel"
+   ],
+   "types": [
+    "EoP"
+   ],
+   "bug": "out-of-bounds write",
+   "vendor": null,
+   "kev_added": "2022-04-25",
+   "name": "Linux Kernel Privilege Escalation Vulnerability"
+  },
+  {
+   "cve": "CVE-2022-0185",
+   "asb": "PUB-A-213172369",
+   "fixed": {
+    "": "2022-06-05"
+   },
+   "areas": [
+    "kernel"
+   ],
+   "types": [
+    "EoP"
+   ],
+   "bug": "out-of-bounds write",
+   "vendor": null,
+   "kev_added": "2024-08-21",
+   "name": "Linux Kernel Heap-Based Buffer Overflow Vulnerability"
+  },
+  {
+   "cve": "CVE-2022-0492",
+   "asb": "PUB-A-224859358",
+   "fixed": {
+    "": "2022-06-05"
+   },
+   "areas": [
+    "kernel"
+   ],
+   "types": [
+    "EoP"
+   ],
+   "bug": null,
+   "vendor": null,
+   "kev_added": "2026-06-02",
+   "name": "Linux Kernel Improper Authentication Vulnerability"
+  },
+  {
+   "cve": "CVE-2022-0995",
+   "asb": "PUB-A-227638011",
+   "fixed": {
+    "": "2022-08-05"
+   },
+   "areas": [
+    "kernel"
+   ],
+   "types": [
+    "EoP"
+   ],
+   "bug": null,
+   "vendor": null,
+   "kev_added": "2026-08-26",
+   "name": "Linux Kernel Out-of-Bounds Write Vulnerability"
+  },
+  {
+   "cve": "CVE-2023-20963",
+   "asb": "ASB-A-220302519",
+   "fixed": {
+    "13-next": "2023-03-01",
+    "11": "2023-03-01",
+    "12": "2023-03-01",
+    "12L": "2023-03-01",
+    "13": "2023-03-01"
+   },
+   "areas": [
+    "framework"
+   ],
+   "types": [
+    "EoP"
+   ],
+   "bug": null,
+   "vendor": null,
+   "kev_added": "2023-04-13",
+   "name": "Android Framework Privilege Escalation Vulnerability"
+  },
+  {
+   "cve": "CVE-2022-38181",
+   "asb": "ASB-A-259695958",
+   "fixed": {
+    "": "2023-04-05"
+   },
+   "areas": [],
+   "types": [],
+   "bug": "use-after-free",
+   "vendor": "arm-mali",
+   "kev_added": "2023-03-30",
+   "name": "Arm Mali GPU Kernel Driver Use-After-Free Vulnerability"
+  },
+  {
+   "cve": "CVE-2023-0266",
+   "asb": "PUB-A-265303544",
+   "fixed": {
+    "": "2023-04-05"
+   },
+   "areas": [
+    "kernel"
+   ],
+   "types": [
+    "EoP"
+   ],
+   "bug": "use-after-free",
+   "vendor": null,
+   "kev_added": "2023-03-30",
+   "name": "Linux Kernel Use-After-Free Vulnerability"
+  },
+  {
+   "cve": "CVE-2023-21237",
+   "asb": "PUB-A-251586912",
+   "fixed": {
+    "13-next": "2023-06-01",
+    "13": "2023-06-01"
+   },
+   "areas": [
+    "framework"
+   ],
+   "types": [
+    "ID"
+   ],
+   "bug": null,
+   "vendor": "google-pixel",
+   "kev_added": "2024-03-05",
+   "name": "Android Pixel Information Disclosure Vulnerability"
+  },
+  {
+   "cve": "CVE-2022-22706",
+   "asb": "ASB-A-225040268",
+   "fixed": {
+    "": "2023-06-05"
+   },
+   "areas": [],
+   "types": [],
+   "bug": null,
+   "vendor": "arm-mali",
+   "kev_added": "2023-03-30",
+   "name": "Arm Mali GPU Kernel Driver Unspecified Vulnerability"
+  },
+  {
+   "cve": "CVE-2023-2136",
+   "asb": "ASB-A-278113033",
+   "fixed": {
+    "13-next": "2023-07-01",
+    "13": "2023-07-01"
+   },
+   "areas": [
+    "image"
+   ],
+   "types": [
+    "RCE"
+   ],
+   "bug": "out-of-bounds write",
+   "vendor": null,
+   "kev_added": "2023-04-21",
+   "name": "Google Chrome Skia Integer Overflow Vulnerability"
+  },
+  {
+   "cve": "CVE-2021-29256",
+   "asb": "ASB-A-283489460",
+   "fixed": {
+    "": "2023-07-05"
+   },
+   "areas": [],
+   "types": [],
+   "bug": null,
+   "vendor": "arm-mali",
+   "kev_added": "2023-07-07",
+   "name": "Arm Mali GPU Kernel Driver Use-After-Free Vulnerability"
+  },
+  {
+   "cve": "CVE-2023-26083",
+   "asb": "ASB-A-272073598",
+   "fixed": {
+    "": "2023-07-05"
+   },
+   "areas": [],
+   "types": [],
+   "bug": null,
+   "vendor": "arm-mali",
+   "kev_added": "2023-04-07",
+   "name": "Arm Mali GPU Kernel Driver Information Disclosure Vulnerability"
+  },
+  {
+   "cve": "CVE-2023-35674",
+   "asb": "ASB-A-264029851",
+   "fixed": {
+    "13-next": "2023-09-01",
+    "11": "2023-09-01",
+    "12": "2023-09-01",
+    "12L": "2023-09-01",
+    "13": "2023-09-01"
+   },
+   "areas": [
+    "framework"
+   ],
+   "types": [
+    "EoP"
+   ],
+   "bug": "logic error",
+   "vendor": null,
+   "kev_added": "2023-09-13",
+   "name": "Android Framework Privilege Escalation Vulnerability"
+  },
+  {
+   "cve": "CVE-2023-4211",
+   "asb": "PUB-A-294605494",
+   "fixed": {
+    "": "2023-09-05"
+   },
+   "areas": [],
+   "types": [],
+   "bug": null,
+   "vendor": "arm-mali",
+   "kev_added": "2023-10-03",
+   "name": "Arm Mali GPU Kernel Driver Use-After-Free Vulnerability"
+  },
+  {
+   "cve": "CVE-2023-4211",
+   "asb": "ASB-A-294605494",
+   "fixed": {
+    "": "2023-10-05"
+   },
+   "areas": [],
+   "types": [],
+   "bug": null,
+   "vendor": "arm-mali",
+   "kev_added": "2023-10-03",
+   "name": "Arm Mali GPU Kernel Driver Use-After-Free Vulnerability"
+  },
+  {
+   "cve": "CVE-2023-4863",
+   "asb": "ASB-A-299477569",
+   "fixed": {
+    "14-next": "2023-10-06",
+    "11": "2023-10-06",
+    "12": "2023-10-06",
+    "12L": "2023-10-06",
+    "13": "2023-10-06"
+   },
+   "areas": [
+    "image"
+   ],
+   "types": [
+    "RCE"
+   ],
+   "bug": "out-of-bounds write",
+   "vendor": null,
+   "kev_added": "2023-09-13",
+   "name": "Google Chromium WebP Heap-Based Buffer Overflow Vulnerability"
+  },
+  {
+   "cve": "CVE-2023-33063",
+   "asb": "ASB-A-266568298",
+   "fixed": {
+    "": "2023-12-05"
+   },
+   "areas": [
+    "kernel"
+   ],
+   "types": [],
+   "bug": null,
+   "vendor": "qualcomm",
+   "kev_added": "2023-12-05",
+   "name": "Qualcomm Multiple Chipsets Use-After-Free Vulnerability"
+  },
+  {
+   "cve": "CVE-2023-33106",
+   "asb": "ASB-A-300941008",
+   "fixed": {
+    "": "2023-12-05"
+   },
+   "areas": [
+    "kernel"
+   ],
+   "types": [],
+   "bug": null,
+   "vendor": "qualcomm",
+   "kev_added": "2023-12-05",
+   "name": "Qualcomm Multiple Chipsets Use of Out-of-Range Pointer Offset Vulnerability"
+  },
+  {
+   "cve": "CVE-2023-33107",
+   "asb": "ASB-A-299649795",
+   "fixed": {
+    "": "2023-12-05"
+   },
+   "areas": [
+    "kernel"
+   ],
+   "types": [],
+   "bug": null,
+   "vendor": "qualcomm",
+   "kev_added": "2023-12-05",
+   "name": "Qualcomm Multiple Chipsets Integer Overflow Vulnerability"
+  },
+  {
+   "cve": "CVE-2024-29745",
+   "asb": "PUB-A-318507136",
+   "fixed": {
+    "Pixel-family specific": "2024-04-05"
+   },
+   "areas": [],
+   "types": [
+    "ID"
+   ],
+   "bug": null,
+   "vendor": "google-pixel",
+   "kev_added": "2024-04-04",
+   "name": "Android Pixel Information Disclosure Vulnerability"
+  },
+  {
+   "cve": "CVE-2024-29748",
+   "asb": "PUB-A-318507188",
+   "fixed": {
+    "Pixel-family specific": "2024-04-05"
+   },
+   "areas": [],
+   "types": [
+    "EoP"
+   ],
+   "bug": "logic error",
+   "vendor": "google-pixel",
+   "kev_added": "2024-04-04",
+   "name": "Android Pixel Privilege Escalation Vulnerability"
+  },
+  {
+   "cve": "CVE-2024-32896",
+   "asb": "PUB-A-324321147",
+   "fixed": {
+    "14-next": "2024-06-05",
+    "14": "2024-06-05"
+   },
+   "areas": [
+    "framework"
+   ],
+   "types": [
+    "EoP"
+   ],
+   "bug": "logic error",
+   "vendor": "google-pixel",
+   "kev_added": "2024-06-13",
+   "name": "Android Pixel Privilege Escalation Vulnerability"
+  },
+  {
+   "cve": "CVE-2024-4610",
+   "asb": "ASB-A-260126994",
+   "fixed": {
+    "": "2024-07-05"
+   },
+   "areas": [],
+   "types": [],
+   "bug": null,
+   "vendor": "arm-mali",
+   "kev_added": "2024-06-12",
+   "name": "Arm Mali GPU Kernel Driver Use-After-Free Vulnerability"
+  },
+  {
+   "cve": "CVE-2024-36971",
+   "asb": "ASB-A-343727534",
+   "fixed": {
+    "": "2024-08-05"
+   },
+   "areas": [
+    "kernel"
+   ],
+   "types": [
+    "RCE"
+   ],
+   "bug": "use-after-free",
+   "vendor": null,
+   "kev_added": "2024-08-07",
+   "name": "Android Kernel Remote Code Execution Vulnerability"
+  },
+  {
+   "cve": "CVE-2024-32896",
+   "asb": "ASB-A-324321147",
+   "fixed": {
+    "15-next": "2024-09-01",
+    "12": "2024-09-01",
+    "12L": "2024-09-01",
+    "13": "2024-09-01",
+    "14": "2024-09-01"
+   },
+   "areas": [
+    "framework"
+   ],
+   "types": [
+    "EoP"
+   ],
+   "bug": "logic error",
+   "vendor": "google-pixel",
+   "kev_added": "2024-06-13",
+   "name": "Android Pixel Privilege Escalation Vulnerability"
+  },
+  {
+   "cve": "CVE-2024-43047",
+   "asb": "ASB-A-364017103",
+   "fixed": {
+    "": "2024-11-05"
+   },
+   "areas": [
+    "kernel"
+   ],
+   "types": [],
+   "bug": null,
+   "vendor": "qualcomm",
+   "kev_added": "2024-10-08",
+   "name": "Qualcomm Multiple Chipsets Use-After-Free Vulnerability"
+  },
+  {
+   "cve": "CVE-2024-53104",
+   "asb": "ASB-A-378455392",
+   "fixed": {
+    "": "2025-02-05"
+   },
+   "areas": [
+    "kernel"
+   ],
+   "types": [
+    "EoP"
+   ],
+   "bug": "out-of-bounds write",
+   "vendor": null,
+   "kev_added": "2025-02-05",
+   "name": "Linux Kernel Out-of-Bounds Write Vulnerability"
+  },
+  {
+   "cve": "CVE-2024-43093",
+   "asb": "ASB-A-341680936",
+   "fixed": {
+    "15-next": "2025-03-01",
+    "12": "2025-03-01",
+    "12L": "2025-03-01",
+    "15": "2025-03-01",
+    "13": "2025-03-01",
+    "14": "2025-03-01"
+   },
+   "areas": [
+    "framework"
+   ],
+   "types": [
+    "EoP"
+   ],
+   "bug": null,
+   "vendor": null,
+   "kev_added": "2024-11-07",
+   "name": "Android Framework Privilege Escalation Vulnerability"
+  },
+  {
+   "cve": "CVE-2024-50302",
+   "asb": "ASB-A-380395346",
+   "fixed": {
+    "": "2025-03-05"
+   },
+   "areas": [
+    "kernel"
+   ],
+   "types": [
+    "ID"
+   ],
+   "bug": null,
+   "vendor": null,
+   "kev_added": "2025-03-04",
+   "name": "Linux Kernel Use of Uninitialized Resource Vulnerability"
+  },
+  {
+   "cve": "CVE-2024-53150",
+   "asb": "ASB-A-382239029",
+   "fixed": {
+    "": "2025-04-05"
+   },
+   "areas": [
+    "kernel"
+   ],
+   "types": [
+    "ID"
+   ],
+   "bug": "out-of-bounds read",
+   "vendor": null,
+   "kev_added": "2025-04-09",
+   "name": "Linux Kernel Out-of-Bounds Read Vulnerability"
+  },
+  {
+   "cve": "CVE-2024-53197",
+   "asb": "ASB-A-382243530",
+   "fixed": {
+    "": "2025-04-05"
+   },
+   "areas": [
+    "kernel"
+   ],
+   "types": [
+    "EoP"
+   ],
+   "bug": null,
+   "vendor": null,
+   "kev_added": "2025-04-09",
+   "name": "Linux Kernel Out-of-Bounds Access Vulnerability"
+  },
+  {
+   "cve": "CVE-2025-27363",
+   "asb": "ASB-A-399065987",
+   "fixed": {
+    "13": "2025-05-01",
+    "14": "2025-05-01"
+   },
+   "areas": [
+    "image"
+   ],
+   "types": [
+    "RCE"
+   ],
+   "bug": "out-of-bounds write",
+   "vendor": null,
+   "kev_added": "2025-05-06",
+   "name": "FreeType Out-of-Bounds Write Vulnerability"
+  },
+  {
+   "cve": "CVE-2025-27038",
+   "asb": "ASB-A-418032173",
+   "fixed": {
+    "": "2025-08-05"
+   },
+   "areas": [],
+   "types": [],
+   "bug": null,
+   "vendor": "qualcomm",
+   "kev_added": "2025-06-03",
+   "name": "Qualcomm Multiple Chipsets Use-After-Free Vulnerability"
+  },
+  {
+   "cve": "CVE-2025-48543",
+   "asb": "ASB-A-421834866",
+   "fixed": {
+    "16-next": "2025-09-01",
+    "15": "2025-09-01",
+    "16": "2025-09-01",
+    "13": "2025-09-01",
+    "14": "2025-09-01"
+   },
+   "areas": [
+    "framework"
+   ],
+   "types": [
+    "EoP"
+   ],
+   "bug": "use-after-free",
+   "vendor": null,
+   "kev_added": "2025-09-04",
+   "name": "Android Runtime Use-After-Free Vulnerability"
+  },
+  {
+   "cve": "CVE-2025-38352",
+   "asb": "ASB-A-425282960",
+   "fixed": {
+    "": "2025-09-05"
+   },
+   "areas": [
+    "kernel"
+   ],
+   "types": [
+    "EoP"
+   ],
+   "bug": "use-after-free",
+   "vendor": null,
+   "kev_added": "2025-09-04",
+   "name": "Linux Kernel Time-of-Check Time-of-Use (TOCTOU) Race Condition Vulnerability"
+  },
+  {
+   "cve": "CVE-2025-48572",
+   "asb": "ASB-A-385736540",
+   "fixed": {
+    "16-qpr2-next": "2025-12-01",
+    "15": "2025-12-01",
+    "16": "2025-12-01",
+    "13": "2025-12-01",
+    "14": "2025-12-01"
+   },
+   "areas": [
+    "framework"
+   ],
+   "types": [
+    "EoP"
+   ],
+   "bug": "logic error",
+   "vendor": null,
+   "kev_added": "2025-12-02",
+   "name": "Android Framework Privilege Escalation Vulnerability"
+  },
+  {
+   "cve": "CVE-2025-48633",
+   "asb": "ASB-A-417988098",
+   "fixed": {
+    "16-qpr2-next": "2025-12-01",
+    "15": "2025-12-01",
+    "16": "2025-12-01",
+    "13": "2025-12-01",
+    "14": "2025-12-01"
+   },
+   "areas": [
+    "framework"
+   ],
+   "types": [
+    "ID"
+   ],
+   "bug": "logic error",
+   "vendor": null,
+   "kev_added": "2025-12-02",
+   "name": "Android Framework Information Disclosure Vulnerability"
+  },
+  {
+   "cve": "CVE-2025-39682",
+   "asb": "ASB-A-440544511",
+   "fixed": {
+    "": "2026-03-05"
+   },
+   "areas": [
+    "kernel"
+   ],
+   "types": [
+    "EoP"
+   ],
+   "bug": "use-after-free",
+   "vendor": null,
+   "kev_added": "2026-09-18",
+   "name": "Linux Kernel Improper Check for Unusual or Exceptional Conditions Vulnerability"
+  },
+  {
+   "cve": "CVE-2026-21385",
+   "asb": "ASB-A-478214401",
+   "fixed": {
+    "": "2026-03-05"
+   },
+   "areas": [
+    "kernel"
+   ],
+   "types": [],
+   "bug": null,
+   "vendor": "qualcomm",
+   "kev_added": "2026-03-03",
+   "name": "Qualcomm Multiple Chipsets Memory Corruption Vulnerability"
+  },
+  {
+   "cve": "CVE-2025-48595",
+   "asb": "ASB-A-430889718",
+   "fixed": {
+    "17-next": "2026-06-01",
+    "15": "2026-06-01",
+    "16": "2026-06-01",
+    "16-qpr2": "2026-06-01",
+    "14": "2026-06-01"
+   },
+   "areas": [
+    "framework"
+   ],
+   "types": [
+    "EoP"
+   ],
+   "bug": "integer overflow",
+   "vendor": null,
+   "kev_added": "2026-06-02",
+   "name": "Android Framework Integer Overflow Vulnerability"
+  },
+  {
+   "cve": "CVE-2026-58704",
+   "asb": "PUB-A-484011314",
+   "fixed": {
+    "Pixel-family specific": "2026-09-05"
+   },
+   "areas": [],
+   "types": [
+    "EoP"
+   ],
+   "bug": "logic error",
+   "vendor": "google-pixel",
+   "kev_added": "2026-09-16",
+   "name": "Google Pixel Improper Authorization Vulnerability"
+  }
+ ]
+}

@@ -103,6 +103,7 @@ _TAGGED_LOGSOURCES = (
     # Crash files from a bug report, or crash records read live from DropBox.
     ("crash_log", "service", "crash_log", ["bugreport", "dropbox"], "SYSTEM_CRASH"),
     ("app_removed", "service", "app_removed", "bugreport", "APP_REMOVED"),
+    ("input_devices", "service", "input_devices", "bugreport", "INPUT_DEVICE"),
 )
 
 # IOC pack list name (iocs/farero-iocs.json) -> Splunk lookup.

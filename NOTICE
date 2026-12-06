@@ -58,3 +58,13 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+--------------------------------------------------------------------------------
+iocs/android-vulns.json is built from:
+
+- Android Security Bulletins, in OSV format (https://osv.dev, ecosystem "Android").
+  Android Open Source Project, licensed under the Creative Commons Attribution 4.0
+  International licence (CC BY 4.0). Changes: only the bugs in the CISA list are kept,
+  with the patch level, the part of Android and the kind of bug.
+- CISA Known Exploited Vulnerabilities catalogue
+  (https://www.cisa.gov/known-exploited-vulnerabilities-catalog). CC0 1.0.

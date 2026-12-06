@@ -1,0 +1,18 @@
+id: bugreport_last_kmsg
+title: Kernel crash before the last restart (last kernel log)
+description: >
+  One SYSTEM_CRASH event when the kernel log kept from before the last restart (LAST KMSG,
+  pstore) shows a kernel crash: a panic, an Oops, a bad memory access, or a KASAN or KFENCE
+  memory error. Exploits against kernel and GPU drivers that fail crash the kernel, and the
+  phone restarts; they leave no tombstone. No event when the log shows no crash.
+kind: properties
+require: crash_cause
+fields:
+  crash_cause: {section: LAST KMSG, regex: '(Kernel panic - not syncing: .*|Internal error: Oops.*|Unable to handle kernel .*|BUG: (?:KASAN|KFENCE): .*|kernel BUG at .*)$'}
+  crash_memory_error: {section: LAST KMSG, regex: '(BUG: KASAN|BUG: KFENCE|use-after-free|slab-out-of-bounds|out-of-bounds|double-free)', type: present}
+  crash_null_deref: {section: LAST KMSG, regex: 'Unable to handle kernel NULL pointer dereference', type: present}
+  crash_frame: {section: LAST KMSG, regex: '^(?:\[\s*[\d.]+\]\s*)?pc : (\S+)'}
+emit:
+  tag: SYSTEM_CRASH
+  category: system
+  set: {crash_tag: last_kmsg, process_name: kernel, system_process: true, crash_killed: false}

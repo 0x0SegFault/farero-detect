@@ -12,6 +12,8 @@ build/
 
 # Resolved IOC feeds pulled from farero-intel (regenerated, not committed)
 feeds/*.json
+# Preset indicator files downloaded for own use (scripts/fetch_presets.py): never committed
+iocs/downloaded/
 
 # Editor / OS
 .DS_Store

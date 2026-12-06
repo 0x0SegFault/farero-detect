@@ -130,7 +130,16 @@ def test_app_ops_keep_used_private_data_ops_with_the_app_facts(events):
 def test_crashes_keep_system_crashes_only(events):
     crashes = [(e["crash_tag"], e["timestamp"]) for e in events if e["tag"] == "SYSTEM_CRASH"]
     assert crashes == [("system_server_native_crash", "2026-01-02T00:22:00Z"),
-                       ("SYSTEM_TOMBSTONE", "2026-01-02T00:23:00Z")]
+                       ("SYSTEM_TOMBSTONE", "2026-01-02T00:23:00Z"),
+                       ("last_kmsg", "2026-01-02T02:04:05Z")]
+
+
+def test_kernel_crash_and_input_devices(events):
+    k = next(e for e in events if e.get("crash_tag") == "last_kmsg")
+    assert k["process_name"] == "kernel" and k["crash_memory_error"] is True
+    assert k["crash_cause"].startswith("BUG: KASAN: slab-out-of-bounds")
+    usb = [e for e in events if e["tag"] == "INPUT_DEVICE" and e["input_bus"] == "0x0003"]
+    assert [(e["input_name"], e["keyboard"]) for e in usb] == [("Example USB Keyboard", True)]
 
 
 def test_new_rules_fire_on_the_fixture(br, events):

@@ -24,6 +24,8 @@ import sys
 import zipfile
 import zoneinfo
 
+import vulnctx
+
 import yaml
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
@@ -416,6 +418,9 @@ def run_properties(doc: dict, cap: Capture, file: str) -> list:
         found, value = field_value(lines, spec)
         if found:
             fields[name] = value
+    # require: emit only when this field was found (for example a kernel panic line).
+    if doc.get("require") and doc["require"] not in fields:
+        return []
     return [fields] if fields else []
 
 
@@ -656,6 +661,10 @@ def main() -> int:
                     help="extra IOC pack, for example from import_stix.py (repeat for more)")
     ap.add_argument("--no-mvt", action="store_true",
                     help="do not use the built-in MVT indicators (iocs/mvt-indicators.json)")
+    ap.add_argument("--no-vulns", action="store_true",
+                    help="do not add the exploited-bug context (iocs/android-vulns.json)")
+    ap.add_argument("--no-downloaded", action="store_true",
+                    help="do not use the presets downloaded with fetch_presets.py (iocs/downloaded/)")
     ap.add_argument("--parsers", type=pathlib.Path, default=PARSERS)
     ap.add_argument("--events", type=pathlib.Path, help="write the events as NDJSON here")
     ap.add_argument("--json", action="store_true", help="print the alerts as JSON")
@@ -667,8 +676,13 @@ def main() -> int:
         print(err, file=sys.stderr)
         return 2
     events = parse_capture(cap, load_parsers(a.parsers))
+    if not a.no_vulns:
+        vulnctx.enrich(events, json.loads((REPO / "iocs" / "android-vulns.json").read_text(encoding="utf-8")))
     rules = json.loads(a.rules.read_text()) if a.rules else default_rules()
     builtin = [REPO / "iocs" / "farero-iocs.json"] + ([] if a.no_mvt else [REPO / "iocs" / "mvt-indicators.json"])
+    # Presets you downloaded with scripts/fetch_presets.py (for example the Amnesty files).
+    if not a.no_downloaded:
+        builtin += sorted((REPO / "iocs" / "downloaded").glob("*.json"))
     alerts = hunt(events, rules, merge_packs([*builtin, *a.iocs]))
     if a.events:
         with a.events.open("w", encoding="utf-8") as out:

@@ -43,6 +43,11 @@ flowchart LR
   collector -. "no SIEM" .-> report["Report on the phone"]
 ```
 
+## A common shape for Android detection
+
+The aim: write a source, a rule or an indicator feed once, and run it on the phone, on a
+bug report or AndroidQF archive, and in a SIEM. See [docs/CONTRACT.md](docs/CONTRACT.md).
+
 ## What's here
 
 ```
@@ -52,12 +57,16 @@ schema/
   farero-iocs.schema.json    the IOC pack format
 iocs/farero-iocs.json       IOC pack for the phone (Echap data, CC-BY-4.0)
 iocs/mvt-indicators.json    MVT indicators for mercenary spyware, as feed lists (MIT)
+iocs/android-vulns.json     Android bugs exploited in the wild, with the patch level that fixes them
+iocs/presets.yml            feeds we may not ship; downloaded by you (not committed)
 feeds/                      the same IOC lists, one value per line, for the SIEM
 scripts/
   export_device_rules.py    makes farero-rules.json and farero-iocs.json for the phone
   import_echap.py           refreshes iocs/ and feeds/ from Echap (by hand, not in CI)
   import_mvt.py             refreshes iocs/mvt-indicators.json from mvt-indicators (by hand)
   import_stix.py            STIX 2.1 / MVT .stix2 -> IOC pack (your own feeds)
+  fetch_presets.py          downloads the presets (iocs/presets.yml, e.g. Amnesty) for your own use
+  import_vulns.py           refreshes iocs/android-vulns.json (Android bulletins + CISA KEV)
   import_misp.py            MISP events / restSearch / feed dir -> IOC pack
   hunt.py                   hunt in a bug report or AndroidQF archive (parsers, rules, IOCs)
   validate.py               runs the rules on the test corpus, writes docs/validation.md

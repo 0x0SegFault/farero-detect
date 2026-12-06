@@ -42,6 +42,11 @@ DEVICE_RULES = {
     "5a1ada3e-f0d2-47aa-8c0b-a8cd9b9ab616": "farero_app_hidden_accessibility",
     "c8852c81-87d3-4316-868c-625f050e59e0": "farero_app_sideloaded_admin",
     "d9b9a3f7-40e6-4c50-bb3e-9fcb654b9563": "farero_posture_adb_enabled",
+    "d8162d3d-41e1-47c5-848e-7033ada3d8d3": "farero_input_usb_keyboard",
+    "e7fd41ab-dec3-479f-9972-d2717740b9af": "farero_input_bluetooth_keyboard",
+    "08ca073e-2b6a-4660-bdc5-b703cc78098b": "farero_bluetooth_connect_burst",
+    "67ed2198-7b4b-407b-94ee-e8dd8f87a42e": "farero_posture_exploited_fix_missing",
+    "86964cc4-abc2-47e8-a2c7-073fc0a767c6": "farero_crash_memory_missing_fix",
     "9cbabd49-b21a-4de4-b93b-18b0e1de72d6": "farero_crash_memory_attack_surface",
     "978c22fc-bfdc-412b-b138-4b0d18aed42c": "farero_crash_mte_fault",
     "e907dbf0-0d9a-4e9c-afa1-167491d0edb9": "farero_crash_memory_system",
@@ -94,6 +99,7 @@ LOGSOURCE_TAGS = {
     ("service", "app_ops"): "APP_OP_USED",
     ("service", "crash_log"): "SYSTEM_CRASH",
     ("service", "app_removed"): "APP_REMOVED",
+    ("service", "input_devices"): "INPUT_DEVICE",
 }
 # An IOC match on these fields also matches subdomains of a list entry.
 DOMAIN_FIELDS = {"dns_query"}
@@ -332,7 +338,7 @@ def main() -> int:
     ap.add_argument("--iocs-out", metavar="FILE", help="write farero-iocs.json here")
     ap.add_argument("--parsers-out", metavar="FILE", help="write farero-parsers.json here")
     ap.add_argument("--collector", metavar="DIR",
-                    help="farero-collector checkout: write the files to its app/src/main/assets/ (rules, IOCs, parsers, MVT indicators)")
+                    help="farero-collector checkout: write the files to its app/src/main/assets/ (rules, IOCs, parsers, MVT indicators, feed presets)")
     ap.add_argument("--check", metavar="FILE",
                     help="compare with an existing farero-rules.json (source_ref is ignored); exit 1 on drift")
     ap.add_argument("--check-iocs", metavar="FILE",
@@ -377,6 +383,12 @@ def main() -> int:
         # The MVT indicators ship as a second built-in pack (MIT, see NOTICE).
         mvt = json.loads((pathlib.Path(__file__).resolve().parent.parent / "iocs" / "mvt-indicators.json").read_text(encoding="utf-8"))
         _write(assets / "farero-mvt.json", mvt, compact=True)
+        # Feed presets: files Farero does not ship; the phone downloads them when the user adds one.
+        import yaml as _yaml
+        presets = _yaml.safe_load((pathlib.Path(__file__).resolve().parent.parent / "iocs" / "presets.yml").read_text(encoding="utf-8"))
+        _write(assets / "farero-feed-presets.json", presets, compact=False)
+        vulns = json.loads((pathlib.Path(__file__).resolve().parent.parent / "iocs" / "android-vulns.json").read_text(encoding="utf-8"))
+        _write(assets / "farero-vulns.json", vulns, compact=True)
     if parsers_out:
         _write(pathlib.Path(parsers_out), parsers)
     if rules_out:

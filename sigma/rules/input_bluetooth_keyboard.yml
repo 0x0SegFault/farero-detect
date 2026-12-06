@@ -1,0 +1,31 @@
+title: A Bluetooth keyboard is connected
+id: e7fd41ab-dec3-479f-9972-d2717740b9af
+status: experimental
+description: |
+  When the bug report was made, a keyboard was connected over Bluetooth.
+  What: a real keyboard, or a device nearby that pretends to be one.
+  Why it matters: a Bluetooth bug let a fake keyboard connect and type on Android phones with no pairing and no tap from the owner (CVE-2023-45866, fixed in the December 2023 patch). On an old patch, a person nearby can type commands.
+  Check: did you pair a keyboard? If not, turn Bluetooth off, remove unknown paired devices in Settings, and update the phone.
+references:
+  - https://nvd.nist.gov/vuln/detail/CVE-2023-45866
+  - https://source.android.com/docs/security/bulletin/2023-12-01
+author: CabaneLab
+date: 2026-12-06
+logsource:
+  product: android
+  service: input_devices
+detection:
+  selection:
+    input_bus: '0x0005'
+    keyboard: true
+  condition: selection
+fields:
+  - input_name
+  - input_vendor
+  - input_product
+falsepositives:
+  - A Bluetooth keyboard that you use.
+level: low
+tags:
+  - attack.initial-access
+  - attack.t1461

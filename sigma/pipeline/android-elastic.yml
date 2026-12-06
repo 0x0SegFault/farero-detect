@@ -74,6 +74,20 @@ transformations:
       crash_abort: farero.crash.abort
       crash_frame: farero.crash.frame
       crash_memory_error: farero.crash.memory_error
+      crash_missing_fix: farero.crash.missing_fix
+      crash_missing_cves: vulnerability.id
+      android_release: os.version
+      soc_manufacturer: farero.posture.soc_manufacturer
+      gpu_driver: farero.posture.gpu_driver
+      manufacturer: device.manufacturer
+      input_name: farero.input.name
+      input_bus: farero.input.bus
+      input_vendor: farero.input.vendor
+      input_product: farero.input.product
+      keyboard: farero.input.keyboard
+      exploited_fixes_missing: farero.posture.exploited_fixes_missing
+      exploited_fixes_missing_count: farero.posture.exploited_fixes_missing_count
+      exploited_fixes_missing_cves: farero.posture.exploited_fixes_missing_cves
       crash_mte: farero.crash.mte
       crash_killed: farero.crash.killed
       crash_null_deref: farero.crash.null_deref
@@ -182,3 +196,12 @@ transformations:
       - type: logsource
         product: android
         service: app_removed
+  - id: farero_android_source_input_devices
+    type: add_condition
+    conditions:
+      farero.source: bugreport
+      farero.tag: INPUT_DEVICE
+    rule_conditions:
+      - type: logsource
+        product: android
+        service: input_devices

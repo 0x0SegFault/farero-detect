@@ -102,6 +102,20 @@ tool and installed spyware over adb
 The initiating package is in the bug report (`initiatingPackageName`) and in the live app
 scan (Android 11 and later).
 
+### Exploited bugs, USB and Bluetooth
+
+| Rule id | Fires when | Level |
+|---|---|---|
+| `farero_posture_exploited_fix_missing` | The patch level lacks the fix of an Android bug exploited in the wild (CISA KEV and Android bulletins) | medium |
+| `farero_crash_memory_missing_fix` | A memory-error crash in a part of Android with such an unfixed bug | high |
+| `farero_input_usb_keyboard` | A USB keyboard is connected at the time of the bug report (BadUSB, forensic tools) | low |
+| `farero_input_bluetooth_keyboard` | A Bluetooth keyboard is connected at the time of the bug report (CVE-2023-45866) | low |
+| `farero_bluetooth_connect_burst` | 5+ failed Bluetooth connections in 5 min (security log, Android 15+) | medium |
+
+Kernel crashes before the last restart (bug report LAST KMSG, DropBox `SYSTEM_LAST_KMSG`)
+are `SYSTEM_CRASH` events with `process_name: kernel`, so the crash rules apply to them.
+How the context is built: [CONTRACT.md](CONTRACT.md#5-vulnerability-context).
+
 The rules above that need one event or a count run as Sigma, on the phone and in the SIEM.
 These need a sequence or a missing event, so the collector runs them in code
 (`shared/.../detect/ExploitTraces.kt`). They reach the SIEM as `FARERO_ALERT` events:

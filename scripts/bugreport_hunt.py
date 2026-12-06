@@ -8,6 +8,10 @@ source "bugreport", and runs the device rules (farero-rules.json) and the indica
 
   python3 scripts/bugreport_hunt.py bugreport.zip
   python3 scripts/bugreport_hunt.py bugreport.zip --events events.ndjson --json
+  python3 scripts/bugreport_hunt.py bugreport.zip --iocs my-iocs.json   # plus your feed
+
+Make my-iocs.json with import_stix.py (for example from an MVT .stix2 file) or
+import_misp.py. The bundled pack (iocs/farero-iocs.json) is always used too.
 """
 import argparse
 import datetime
@@ -333,6 +337,18 @@ def hunt(events: list, rules: dict, pack: dict) -> list:
 # ---------------------------------------------------------------- main
 
 
+def merge_packs(paths: list) -> dict:
+    """One pack with the lists of all packs. Entries of the same list are joined."""
+    lists: dict = {}
+    for path in paths:
+        if not path.exists():
+            raise SystemExit(f"{path}: no such file")
+        for name, lst in json.loads(path.read_text(encoding="utf-8")).get("lists", {}).items():
+            have = lists.setdefault(name, {"type": lst["type"], "entries": {}})
+            have["entries"].update(lst["entries"])
+    return {"lists": lists}
+
+
 def default_rules() -> dict:
     sys.path.insert(0, str(REPO / "scripts"))
     import export_device_rules  # noqa: PLC0415
@@ -344,7 +360,8 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("bugreport", type=pathlib.Path, help="bug report .zip or .txt")
     ap.add_argument("--rules", type=pathlib.Path, help="farero-rules.json (default: export from rules/)")
-    ap.add_argument("--iocs", type=pathlib.Path, default=REPO / "iocs" / "farero-iocs.json")
+    ap.add_argument("--iocs", type=pathlib.Path, action="append", default=[],
+                    help="extra IOC pack, for example from import_stix.py (repeat for more)")
     ap.add_argument("--parsers", type=pathlib.Path, default=PARSERS)
     ap.add_argument("--events", type=pathlib.Path, help="write the events as NDJSON here")
     ap.add_argument("--json", action="store_true", help="print the alerts as JSON")
@@ -352,7 +369,7 @@ def main() -> int:
 
     events = parse(read_text(a.bugreport), load_parsers(a.parsers))
     rules = json.loads(a.rules.read_text()) if a.rules else default_rules()
-    pack = json.loads(a.iocs.read_text()) if a.iocs.exists() else {}
+    pack = merge_packs([REPO / "iocs" / "farero-iocs.json", *a.iocs])
     alerts = hunt(events, rules, pack)
     if a.events:
         with a.events.open("w", encoding="utf-8") as out:

@@ -118,11 +118,17 @@ file. `sigma/pipeline/android.py` is the same pipeline as a pySigma plugin modul
 ## Hunt in a bug report
 
 Make a bug report on the phone (**Developer options → Take bug report → Full report**) and
-share the `.zip` to your computer:
+share the `.zip` to your computer. Or take it over USB with adb:
 
 ```sh
-python3 scripts/bugreport_hunt.py bugreport.zip                          # alerts
-python3 scripts/bugreport_hunt.py bugreport.zip --events events.ndjson   # and the events
+adb devices                                   # the phone must show as "device"
+adb bugreport farero-check.zip                # takes 1 to 3 minutes
+python3 scripts/bugreport_hunt.py farero-check.zip                         # alerts
+python3 scripts/bugreport_hunt.py farero-check.zip --events events.ndjson  # and the events
+
+# Add indicators from a STIX 2.1 file, for example an MVT .stix2 file
+python3 scripts/import_stix.py indicators.stix2 -o my-iocs.json
+python3 scripts/bugreport_hunt.py farero-check.zip --iocs my-iocs.json
 ```
 
 It finds known stalkerware (package names from the indicator pack and your feeds), device

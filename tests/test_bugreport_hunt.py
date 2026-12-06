@@ -100,3 +100,15 @@ def test_bad_parser_is_refused(br, tmp_path):
     (tmp_path / "bad.yml").write_text("id: x\nkind: records\nsection: s\n")
     with pytest.raises(br.ParserError):
         br.load_parsers(tmp_path)
+
+
+def test_extra_packs_are_merged_with_the_bundled_one(br, tmp_path):
+    extra = tmp_path / "mine.json"
+    extra.write_text(json.dumps({"lists": {"farero_feed_package": {
+        "type": "package", "entries": {"com.example.helper": "ExampleFamily"}}}}))
+    pack = br.merge_packs([REPO / "iocs" / "farero-iocs.json", extra])
+    assert pack["lists"]["farero_feed_package"]["entries"] == {"com.example.helper": "ExampleFamily"}
+    assert pack["lists"]["farero_stalkerware_pkg"]["entries"]
+    events = br.parse(TEXT, br.load_parsers())
+    hits = [a for a in br.hunt(events, br.default_rules(), pack) if a["rule_id"] == "farero_app_feed_package"]
+    assert [(a["package_name"], a["rule_detail"]) for a in hits] == [("com.example.helper", "ExampleFamily")]

@@ -654,6 +654,8 @@ def main() -> int:
     ap.add_argument("--rules", type=pathlib.Path, help="farero-rules.json (default: export from sigma/rules/)")
     ap.add_argument("--iocs", type=pathlib.Path, action="append", default=[],
                     help="extra IOC pack, for example from import_stix.py (repeat for more)")
+    ap.add_argument("--no-mvt", action="store_true",
+                    help="do not use the built-in MVT indicators (iocs/mvt-indicators.json)")
     ap.add_argument("--parsers", type=pathlib.Path, default=PARSERS)
     ap.add_argument("--events", type=pathlib.Path, help="write the events as NDJSON here")
     ap.add_argument("--json", action="store_true", help="print the alerts as JSON")
@@ -666,7 +668,8 @@ def main() -> int:
         return 2
     events = parse_capture(cap, load_parsers(a.parsers))
     rules = json.loads(a.rules.read_text()) if a.rules else default_rules()
-    alerts = hunt(events, rules, merge_packs([REPO / "iocs" / "farero-iocs.json", *a.iocs]))
+    builtin = [REPO / "iocs" / "farero-iocs.json"] + ([] if a.no_mvt else [REPO / "iocs" / "mvt-indicators.json"])
+    alerts = hunt(events, rules, merge_packs([*builtin, *a.iocs]))
     if a.events:
         with a.events.open("w", encoding="utf-8") as out:
             for e in events:

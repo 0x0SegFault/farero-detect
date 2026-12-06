@@ -326,7 +326,7 @@ def main() -> int:
     ap.add_argument("--iocs-out", metavar="FILE", help="write farero-iocs.json here")
     ap.add_argument("--parsers-out", metavar="FILE", help="write farero-parsers.json here")
     ap.add_argument("--collector", metavar="DIR",
-                    help="farero-collector checkout: write the three files to its app/src/main/assets/")
+                    help="farero-collector checkout: write the files to its app/src/main/assets/ (rules, IOCs, parsers, MVT indicators)")
     ap.add_argument("--check", metavar="FILE",
                     help="compare with an existing farero-rules.json (source_ref is ignored); exit 1 on drift")
     ap.add_argument("--check-iocs", metavar="FILE",
@@ -368,6 +368,9 @@ def main() -> int:
         rules_out = rules_out or str(assets / "farero-rules.json")
         iocs_out = iocs_out or str(assets / "farero-iocs.json")
         parsers_out = parsers_out or str(assets / "farero-parsers.json")
+        # The MVT indicators ship as a second built-in pack (MIT, see NOTICE).
+        mvt = json.loads((pathlib.Path(__file__).resolve().parent.parent / "iocs" / "mvt-indicators.json").read_text(encoding="utf-8"))
+        _write(assets / "farero-mvt.json", mvt, compact=True)
     if parsers_out:
         _write(pathlib.Path(parsers_out), parsers)
     if rules_out:

@@ -55,7 +55,7 @@ jobs:
         run: check-jsonschema --check-metaschema schema/android-event.schema.json schema/farero-iocs.schema.json
 
       - name: IOC pack has the contract format
-        run: check-jsonschema --schemafile schema/farero-iocs.schema.json iocs/farero-iocs.json out/farero-iocs.json
+        run: check-jsonschema --schemafile schema/farero-iocs.schema.json iocs/farero-iocs.json iocs/mvt-indicators.json out/farero-iocs.json
 
       - name: Convert to Splunk SPL
         run: |

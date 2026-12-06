@@ -51,10 +51,12 @@ schema/
   android-event.schema.json  machine-readable envelope
   farero-iocs.schema.json    the IOC pack format
 iocs/farero-iocs.json       IOC pack for the phone (Echap data, CC-BY-4.0)
+iocs/mvt-indicators.json    MVT indicators for mercenary spyware, as feed lists (MIT)
 feeds/                      the same IOC lists, one value per line, for the SIEM
 scripts/
   export_device_rules.py    makes farero-rules.json and farero-iocs.json for the phone
   import_echap.py           refreshes iocs/ and feeds/ from Echap (by hand, not in CI)
+  import_mvt.py             refreshes iocs/mvt-indicators.json from mvt-indicators (by hand)
   import_stix.py            STIX 2.1 / MVT .stix2 -> IOC pack (your own feeds)
   import_misp.py            MISP events / restSearch / feed dir -> IOC pack
   hunt.py                   hunt in a bug report or AndroidQF archive (parsers, rules, IOCs)
@@ -247,6 +249,16 @@ Code: EUPL-1.2 (see `LICENSE`). Rules: SigmaHQ norms (Detection Rule License / C
 `attribution` field of the pack. Echap gives no guarantee that the data is accurate.
 See [`NOTICE`](NOTICE). If this data helps you, Echap asks you to consider a donation to
 an organisation that supports survivors of domestic violence.
+
+### Notice: MVT data
+
+`iocs/mvt-indicators.json` contains data from
+[mvt-indicators](https://github.com/mvt-project/mvt-indicators) by the **MVT project**,
+under the MIT licence (Copyright (c) 2022 MVT; full text in [`NOTICE`](NOTICE)). Only the
+STIX files hosted in that repository are used. Files that the MVT index takes from other
+repositories (for example the Pegasus file of Amnesty International) have no licence that
+lets us ship them: import them yourself with `scripts/import_stix.py` and `hunt.py --iocs`.
+`hunt.py` uses the MVT pack by default (`--no-mvt` turns it off).
 
 ## How this was made
 

@@ -45,8 +45,8 @@ jobs:
       - name: Export the on-device rules and the IOC pack
         run: |
           mkdir -p out
-          python3 scripts/export_device_rules.py --rules-out out/farero-rules.json --iocs-out out/farero-iocs.json
-          python3 scripts/export_device_rules.py --check out/farero-rules.json --check-iocs out/farero-iocs.json
+          python3 scripts/export_device_rules.py --rules-out out/farero-rules.json --iocs-out out/farero-iocs.json --parsers-out out/farero-parsers.json
+          python3 scripts/export_device_rules.py --check out/farero-rules.json --check-iocs out/farero-iocs.json --check-parsers out/farero-parsers.json
 
       - name: Schemas are valid JSON Schema
         run: check-jsonschema --check-metaschema schema/android-event.schema.json schema/farero-iocs.schema.json

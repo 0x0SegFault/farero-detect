@@ -5,6 +5,7 @@
 ------ SYSTEM PROPERTIES (getprop) ------
 [ro.boot.verifiedbootstate]: [green]
 [ro.build.version.security_patch]: [2025-12-05]
+[persist.sys.timezone]: [Europe/Paris]
 ------ 0.010s was the duration of 'SYSTEM PROPERTIES' ------
 ------ DUMPSYS (/system/bin/dumpsys) ------
 -------------------------------------------------------------------------------
@@ -14,6 +15,38 @@ User state[
      attributes:{id=0, touchExplorationEnabled=false}
      Enabled services:{{com.example.helper/com.example.helper.ReadService}, {com.example.notes/.A11y}}
 ]
+-------------------------------------------------------------------------------
+DUMP OF SERVICE appops:
+Current AppOps Service state:
+  Uid u0a123:
+    state=cch
+      COARSE_LOCATION: mode=ignore
+    Package com.example.helper:
+      RECORD_AUDIO (allow):
+        null=[
+          Access: [fg-s] 2026-01-01 22:10:00.100 (-1d5h) duration=+30s
+          Access: [bg-s] 2026-01-02 01:15:00.200 (-1h49m) duration=+5m
+        ]
+      CAMERA (allow):
+      VIBRATE (allow):
+        null=[
+          Access: [bg-s] 2026-01-02 01:16:00.000 (-1h48m)
+        ]
+  Uid u0a124:
+    Package com.example.notes:
+      CAMERA (allow):
+        null=[
+          Access: [top-s] 2026-01-01 12:00:00.000 (-15h)
+        ]
+-------------------------------------------------------------------------------
+DUMP OF SERVICE dropbox:
+Drop box contents: 4 entries
+Max entries: 1000
+
+2026-01-02 01:20:00 system_server_strictmode (text, 1707 bytes)
+2026-01-02 01:21:00 data_app_crash (text, 2000 bytes)
+2026-01-02 01:22:00 system_server_native_crash (compressed text, 9000 bytes)
+2026-01-02 01:23:00 SYSTEM_TOMBSTONE (compressed text, 20000 bytes)
 -------------------------------------------------------------------------------
 DUMP OF SERVICE device_policy:
 Current Device Policy Manager state:

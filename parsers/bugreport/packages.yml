@@ -12,7 +12,7 @@ key: package_name
 fields:
   version_code: {regex: '^\s+versionCode=(\d+)', type: int}
   installer_package: {regex: '^\s+installerPackageName=(\S+)', null_if: ['null']}
-  first_install_time: '^\s+firstInstallTime=(.+?)\s*$'
+  first_install_time: {regex: '^\s+firstInstallTime=(.+?)\s*$', type: datetime}
   system_app: {regex: '^\s+flags=\[([^\]]*)\]', type: contains, value: SYSTEM}
 lookups:
   device_admin: device_admins

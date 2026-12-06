@@ -6,3 +6,4 @@ block: {start: '^\s+Enabled Device Admins \(User 0\b', end: '^\s{0,2}\S'}
 kind: set
 name: device_admins
 item: '^\s{4}([A-Za-z0-9_.]+)/\S+:\s*$'
+files: {bugreport: main, androidqf: dumpsys.txt}

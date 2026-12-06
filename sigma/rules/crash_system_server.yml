@@ -1,0 +1,32 @@
+title: Core Android service crashed
+id: 9c1e5a7b-3f2d-4c8e-a6b4-5d7f9e1a3c5b
+status: experimental
+description: |
+  The system server (the core Android process) crashed, hung or had a native crash.
+  What: Android keeps crash records in its DropBox store. One of them is a crash of system_server.
+  Why it matters: a failed exploit against a system service can crash it. Public cases of spyware on Android show crashes around the exploit time.
+  Check: did the phone restart by itself at that time? Was it out of your hands? One crash alone is common after an update; many crashes, or crashes after a link or a message, need a closer look by a helpline.
+references:
+  - https://source.android.com/docs/core/tests/debug
+  - https://securitylab.amnesty.org/
+author: CabaneLab
+date: 2026-12-06
+logsource:
+  product: android
+  service: crash_log
+detection:
+  selection:
+    crash_tag:
+      - system_server_crash
+      - system_server_native_crash
+      - system_server_watchdog
+  condition: selection
+fields:
+  - crash_tag
+  - timestamp
+falsepositives:
+  - A bug after a system update, or a custom ROM.
+level: low
+tags:
+  - attack.privilege-escalation
+  - attack.t1404

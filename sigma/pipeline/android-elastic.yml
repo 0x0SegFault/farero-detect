@@ -56,6 +56,11 @@ transformations:
       user_ca_count: farero.posture.user_ca_count
       auto_time: farero.posture.auto_time
       lock_secure: farero.posture.lock_secure
+      app_op: farero.app_op.name
+      app_op_mode: farero.app_op.mode
+      last_access_time: farero.app_op.last_access
+      background_access: farero.app_op.background
+      crash_tag: farero.crash.tag
       # Generic Sigma field names (community dns_query / network_connection rules).
       QueryName: dns.question.name
       QueryResults: dns.resolved_ip
@@ -133,3 +138,21 @@ transformations:
       - type: logsource
         product: android
         service: posture
+  - id: farero_android_source_app_ops
+    type: add_condition
+    conditions:
+      farero.source: bugreport
+      farero.tag: APP_OP_USED
+    rule_conditions:
+      - type: logsource
+        product: android
+        service: app_ops
+  - id: farero_android_source_crash_log
+    type: add_condition
+    conditions:
+      farero.source: bugreport
+      farero.tag: SYSTEM_CRASH
+    rule_conditions:
+      - type: logsource
+        product: android
+        service: crash_log

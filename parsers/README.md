@@ -1,36 +1,44 @@
 # Parsers
 
-A parser turns a part of an Android bug report into events of the
-[Farero event model](../schema/event-model.md). The events then go through the same Sigma
-rules and indicators as the live logs. So one rule, for example "a device admin that was
-not installed from a store", works on the phone, in your SIEM and on a bug report.
+A parser turns a part of an Android bug report or of an AndroidQF archive into events of
+the [Farero event model](../schema/event-model.md). The events then go through the same
+Sigma rules and indicators as the live logs. So one rule, for example "a device admin that
+was not installed from a store", works on the phone, in your SIEM, on a bug report and on
+an AndroidQF archive.
 
-Parsers are YAML files with regular expressions. No code is needed to add one.
+Parsers are YAML files with regular expressions (or JSON paths). No code is needed to add
+one.
 
-- The reference engine is [`scripts/bugreport_hunt.py`](../scripts/bugreport_hunt.py).
-- The phone app reads the same files.
+- The reference engine is [`scripts/hunt.py`](../scripts/hunt.py).
+- The phone app reads the same files, exported to `farero-parsers.json`.
 - [`tests/fixtures/bugreport/`](../tests/fixtures/bugreport/) has a small made-up bug
-  report for tests.
+  report. [`tests/test_hunt.py`](../tests/test_hunt.py) builds a made-up AndroidQF
+  archive.
+
+| Folder | Reads |
+|---|---|
+| [`bugreport/`](bugreport/) | The text of a bug report. Most of these also read the `dumpsys.txt` of an AndroidQF archive, which has the same sections. |
+| [`androidqf/`](androidqf/) | The other files of an [AndroidQF](https://github.com/mvt-project/androidqf) archive: `packages.json`, `getprop.txt`, `settings_global.txt` |
 
 ## Try it
 
-Make a bug report: **Settings → System → Developer options → Take bug report → Full
-report**. Share the `.zip` to your computer, then:
-
 ```sh
-python3 scripts/bugreport_hunt.py bugreport.zip
-python3 scripts/bugreport_hunt.py bugreport.zip --events events.ndjson --json
+adb bugreport farero-check.zip            # or: Developer options → Take bug report
+python3 scripts/hunt.py farero-check.zip
+python3 scripts/hunt.py androidqf.zip --events events.ndjson --json
 ```
 
-The script prints the event count and the alerts. `--events` writes the events as NDJSON,
-for a SIEM or for `jq`.
+The script finds the format by itself. It prints the event count and the alerts.
+`--events` writes the events as NDJSON, for a SIEM or for `jq`. An AndroidQF archive
+encrypted with age (`.zip.age`) must be decrypted first.
 
-A bug report holds personal data (app list, accounts, logs). Do not attach one to a public
-issue. Use the made-up fixture to show a parser problem.
+A bug report or an AndroidQF archive holds personal data (app list, accounts, logs). Do
+not attach one to a public issue. Use the made-up fixtures to show a parser problem.
 
-## What a bug report holds
+## What the files hold
 
-The main file is `bugreport-*.txt`. It has sections with these headers:
+The main file of a bug report is `bugreport-*.txt`. It and the AndroidQF `dumpsys.txt`
+have sections with these headers:
 
 - `DUMP OF SERVICE <name>:` — the output of `dumpsys <name>`. The section name is the
   full header, for example `DUMP OF SERVICE package:`.
@@ -39,20 +47,25 @@ The main file is `bugreport-*.txt`. It has sections with these headers:
 
 A section ends at the next header, or at a `------ N.NNNs was the duration of` line.
 
-A bug report has **no** security log and **no** network log. For those, Farero needs the
-device-owner or delegate rights.
+Neither has the security log or the network log. For those, Farero needs the device-owner
+or delegate rights.
+
+**Times.** Dumps give local phone time. The engine reads the time zone from
+`persist.sys.timezone` and writes every time as RFC3339 UTC. `timestamp` is the time of
+the capture, or the event time when the parser sets it (for example a crash).
 
 ## Parser file
 
-Each file has these keys:
-
 | Key | Required | What |
 |---|---|---|
-| `id` | yes | Unique id, `bugreport_<what>` |
+| `id` | yes | Unique id, `<format>_<what>` |
 | `title`, `description` | no | For people. Say what the parser finds and why it matters. |
-| `kind` | yes | `set`, `records` or `properties` (see below) |
-| `section` | `set`, `records` | The section to read |
-| `block` | no | `{start, end}`: read only the lines after the first `start` match, up to the next `end` match |
+| `kind` | yes | `set`, `records`, `lines`, `properties` or `json_records` |
+| `files` | no | Format → file to read. Default `{bugreport: main}`. Example: `{bugreport: main, androidqf: dumpsys.txt}`. A parser with no file for a format does not run on it. |
+| `section` | no | The section to read. Without it, the whole file. |
+| `block` | no | `{start, end}`: only the lines after the first `start` match, up to the next `end` match |
+| `emit` | not for `set` | `tag`, `category`, and `set` (fixed fields) |
+| `join` | no | `{tag, by, fields}`: copy `fields` from the event with tag `tag` that has the same `by` field. Example: copy `system_app` from the app list to an app-op event. |
 
 ### `set`: a list of package names
 
@@ -64,28 +77,55 @@ A set is not an event. Other parsers use it to fill a field (`lookups`).
 | `item` | Regex. Group 1 is a package name. Run on each line. |
 | `line` | Optional regex. When given, `item` is run on group 1 of each matching line and can find more than one name per line. |
 
-```yaml
-id: bugreport_device_admins
-section: "DUMP OF SERVICE device_policy:"
-block: {start: '^\s+Enabled Device Admins \(User 0\b', end: '^\s{0,2}\S'}
-kind: set
-name: device_admins
-item: '^\s{4}([A-Za-z0-9_.]+)/\S+:\s*$'
-```
-
-### `records`: one event per record
+### `records`: one event per record (or per item in a record)
 
 | Key | What |
 |---|---|
 | `record` | Regex for the first line of a record. Group 1 is the key. |
 | `key` | The event field that gets the key, for example `package_name` |
-| `fields` | Field name → regex, or a mapping (see [Fields](#fields)). Searched in the lines of the record. |
+| `groups` | Optional: names for groups 2, 3, … of `record` |
+| `end` | Optional regex: a line that closes the record without starting a new one |
+| `fields` | Field name → regex or mapping (see [Fields](#fields)), searched in the lines of the record |
 | `lookups` | Field name → set name. The field is `true` when the key is in the set. |
-| `emit` | `tag`, `category`, and `set` (fixed fields) |
+| `items` | Optional: one event per item inside each record. `start` (regex), `groups` (names for its groups), `only` (field → allowed values), `require` (fields that must have a value), `fields`. |
 
-### `properties`: one event from many sections
+Example, one event per app and app-op ([`bugreport/appops.yml`](bugreport/appops.yml)):
 
-Each field has its own `section`. The parser makes one event, or none if no field is found.
+```yaml
+record: '^    Package (\S+):\s*$'
+key: package_name
+end: '^  \S'
+items:
+  start: '^      ([A-Z_]+) \(([a-z]+)'
+  groups: [app_op, app_op_mode]
+  only: {app_op: [RECORD_AUDIO, CAMERA]}
+  require: [last_access_time]
+  fields:
+    last_access_time: {regex: 'Access: \[[a-z-]+\]\s*(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)', type: datetime, pick: max}
+    background_access: {regex: 'Access: \[(?:bg|cch)-', type: present}
+```
+
+### `lines`: one event per matching line
+
+| Key | What |
+|---|---|
+| `line` | The regex |
+| `groups` | Names (or `{name, type}`) for its groups, in order |
+| `only` | Optional: field → allowed values |
+
+### `properties`: one event from many places
+
+Each field may have its own `section`, and its own `file` (format → file). The parser makes
+one event, or none if no field is found.
+
+### `json_records`: one event per item of a JSON array
+
+| Key | What |
+|---|---|
+| `path` | Optional: dotted path to the array. Default: the file is the array. |
+| `key` | `{path, field}`: the item value that gives the key field |
+| `fields` | Field name → `{path, type, null_if}`. `path` is dotted (`files.0.sha256`) or a list of paths: the first one with a value wins. |
+| `lookups` | Same as `records` |
 
 ### Fields
 
@@ -94,20 +134,23 @@ A field is a regex (group 1 is the value) or a mapping:
 | Key | What |
 |---|---|
 | `regex` | The regex. The first matching line gives the value. |
-| `section` | `properties` only: the section to search |
-| `type` | `str` (default), `int`, `bool01` (`1` → `true`), `contains` (`true` when the word `value` is in group 1) |
-| `null_if` | Values that mean "no value", for example `['null']`. The field is then `null`, also when no line matches. |
+| `type` | `str` (default), `int`, `bool01` (`1` → `true`), `contains` (`true` when the word `value` is in group 1), `present` (`true` when any line matches), `datetime` (local `YYYY-MM-DD HH:MM:SS` → UTC) |
+| `pick` | `first` (default) or `max` (the largest value of all matches, for example the last use) |
+| `null_if` | Values that mean "no value", for example `['null']`. The field is then `null`, also when nothing matches. |
 
 ## Rules for new parsers
 
-- **Use event-model fields only.** If you need a new field, add it to
+- **Use event-model fields only.** If you need a new field or tag, add it to
   [`schema/event-model.md`](../schema/event-model.md) and
-  [`android-event.schema.json`](../schema/android-event.schema.json) first.
-- **Add a test.** Add the made-up lines to the fixture and assert the events in
-  [`tests/test_bugreport_hunt.py`](../tests/test_bugreport_hunt.py). Use `com.example.*`
-  package names. Never copy lines from a real person's bug report.
+  [`android-event.schema.json`](../schema/android-event.schema.json) first. Then the
+  Sigma rules and the SIEM pipelines can use it.
+- **Add a test.** Add made-up lines to the fixture and assert the events in
+  [`tests/test_hunt.py`](../tests/test_hunt.py). Use `com.example.*` package names.
+  Never copy lines from a real person's bug report.
 - **Check the indentation on a real report.** Android versions and makers indent `dumpsys`
   output differently. Test on your own phone or an emulator, and say which in the pull
   request.
-- **Python `re` syntax.** Use only what also works in Java/Kotlin regex: no `(?P<name>)`,
-  no possessive or atomic groups.
+- **Regex syntax that works in Python and Kotlin.** No `(?P<name>)`, no possessive or
+  atomic groups, no look-behind.
+- **YAML keys:** do not use `on`, `off`, `yes` or `no` as keys. YAML reads them as true
+  and false.

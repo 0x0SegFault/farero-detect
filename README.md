@@ -57,8 +57,8 @@ scripts/
   import_echap.py           refreshes iocs/ and feeds/ from Echap (by hand, not in CI)
   import_stix.py            STIX 2.1 / MVT .stix2 -> IOC pack (your own feeds)
   import_misp.py            MISP events / restSearch / feed dir -> IOC pack
-  bugreport_hunt.py         hunt in an Android bug report with the parsers, rules and IOCs
-parsers/bugreport/          YAML parsers: bug report sections -> event-model events
+  hunt.py                   hunt in a bug report or AndroidQF archive (parsers, rules, IOCs)
+parsers/                    YAML parsers: bug report / AndroidQF -> event-model events
 sigma/
   taxonomy.md               the Android Sigma logsource (for upstream SigmaHQ)
   rules/                    detection rules, ATT&CK Mobile tagged
@@ -89,8 +89,8 @@ docs/
    feeds (MISP, OpenCTI, STIX, MVT) go into the `farero_feed_*` lists.
 4. **Two tiers.** A subset runs on-device for a fast low-signal flag; the SIEM does
    cross-device correlation.
-5. **Parsers as data.** [YAML parsers](parsers/README.md) turn an Android bug report into
-   the same events. A one-shot hunt then runs the same rules and indicators, with no
+5. **Parsers as data.** [YAML parsers](parsers/README.md) turn an Android bug report or an
+   AndroidQF archive into the same events. A one-shot hunt then runs the same rules and indicators, with no
    device owner and no adb.
 
 ## Try it
@@ -115,7 +115,7 @@ sigma convert -t lucene \
 file. `sigma/pipeline/android.py` is the same pipeline as a pySigma plugin module; see
 [`docs/sigma-backend.md`](docs/sigma-backend.md).
 
-## Hunt in a bug report
+## Hunt in a bug report or an AndroidQF archive
 
 Make a bug report on the phone (**Developer options → Take bug report → Full report**) and
 share the `.zip` to your computer. Or take it over USB with adb:
@@ -123,23 +123,33 @@ share the `.zip` to your computer. Or take it over USB with adb:
 ```sh
 adb devices                                   # the phone must show as "device"
 adb bugreport farero-check.zip                # takes 1 to 3 minutes
-python3 scripts/bugreport_hunt.py farero-check.zip                         # alerts
-python3 scripts/bugreport_hunt.py farero-check.zip --events events.ndjson  # and the events
+python3 scripts/hunt.py farero-check.zip                         # alerts
+python3 scripts/hunt.py farero-check.zip --events events.ndjson  # and the events
 
 # Add indicators from a STIX 2.1 file, for example an MVT .stix2 file
 python3 scripts/import_stix.py indicators.stix2 -o my-iocs.json
-python3 scripts/bugreport_hunt.py farero-check.zip --iocs my-iocs.json
+python3 scripts/hunt.py farero-check.zip --iocs my-iocs.json
 ```
 
-It finds known stalkerware (package names from the indicator pack and your feeds), device
-admins not installed from a store, and adb turned on. It lists the apps with an
-accessibility service or notification access. A bug report has no security log and no network log. How to write a parser:
+It finds:
+
+- known stalkerware: package names, and with AndroidQF also APK hashes and signing
+  certificates, from the indicator pack and your feeds;
+- device admins that no store installed;
+- apps not from a store that used the microphone or camera, and apps that used them from
+  the background (Android app-ops);
+- crashes of the core Android service, a possible trace of a failed exploit;
+- adb turned on.
+
+[AndroidQF](https://github.com/mvt-project/androidqf) archives (the collector that
+helplines use with MVT) work the same way: `python3 scripts/hunt.py androidqf.zip`.
+Decrypt a `.zip.age` archive first. A bug report has no security log and no network log. How to write a parser:
 [parsers/README.md](parsers/README.md).
 
 ## Rules for the phone
 
 ```sh
-python3 scripts/export_device_rules.py --collector ../farero-collector   # writes both assets
+python3 scripts/export_device_rules.py --collector ../farero-collector   # writes the 3 assets
 python3 scripts/export_device_rules.py --check ../farero-collector/app/src/main/assets/farero-rules.json \
     --check-iocs ../farero-collector/app/src/main/assets/farero-iocs.json
 python3 -m pytest tests                                                   # needs pytest and PyYAML

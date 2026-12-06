@@ -122,3 +122,21 @@ transformations:
       - type: logsource
         product: android
         service: posture
+  - id: farero_android_source_app_ops
+    type: add_condition
+    conditions:
+      farero_source: bugreport
+      farero_tag: APP_OP_USED
+    rule_conditions:
+      - type: logsource
+        product: android
+        service: app_ops
+  - id: farero_android_source_crash_log
+    type: add_condition
+    conditions:
+      farero_source: bugreport
+      farero_tag: SYSTEM_CRASH
+    rule_conditions:
+      - type: logsource
+        product: android
+        service: crash_log

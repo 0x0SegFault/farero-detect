@@ -1,0 +1,31 @@
+title: Installed app is a known-bad APK
+id: 4b2d6f8a-1c3e-4a5b-9d7f-2e4a6c8b0d1f
+status: experimental
+description: |
+  The SHA-256 of an installed APK is on the farero_known_bad_apk list.
+  What: the APK file of an installed app matches a known malicious sample.
+  Why it matters: this is a direct hit, not a heuristic. The hash comes from an AndroidQF archive, or from a future app scan.
+  Check: identify the package, keep the evidence, and follow a safety plan before you remove it.
+references:
+  - https://github.com/AssoEchap/stalkerware-indicators
+  - https://github.com/mvt-project/androidqf
+author: CabaneLab
+date: 2026-12-06
+logsource:
+  product: android
+  service: app_inventory
+detection:
+  selection:
+    apk_sha256|expand: '%farero_known_bad_apk%'
+  filter_removed:
+    change: removed
+  condition: selection and not filter_removed
+fields:
+  - package_name
+  - apk_sha256
+falsepositives:
+  - A stale or over-broad feed entry; confirm the hash against the current feed.
+level: high
+tags:
+  - attack.collection
+  - attack.t1636

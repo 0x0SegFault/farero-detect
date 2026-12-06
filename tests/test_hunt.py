@@ -11,7 +11,7 @@ TEXT = (FIXTURES / "bugreport" / "bugreport-example.txt").read_text(encoding="ut
 
 @pytest.fixture(scope="module")
 def br():
-    return load_script("bugreport_hunt")
+    return load_script("hunt")
 
 
 @pytest.fixture(scope="module")
@@ -20,7 +20,7 @@ def events(br):
 
 
 def app(events, package):
-    return next(e for e in events if e.get("package_name") == package)
+    return next(e for e in events if e["tag"] == "APP_INVENTORY" and e.get("package_name") == package)
 
 
 def test_every_parser_in_the_repo_is_valid(br):
@@ -33,7 +33,7 @@ def test_sections_split_on_both_header_kinds(br):
     assert "SYSTEM PROPERTIES" in sections
     assert "DUMP OF SERVICE package:" in sections
     # The duration line ends a section: nothing after it is kept.
-    assert not any("duration" in line for lines in sections.values() for line in lines)
+    assert not any("was the duration" in line for lines in sections.values() for line in lines)
 
 
 def test_one_inventory_event_per_app_with_the_lookups(events):
@@ -41,7 +41,8 @@ def test_one_inventory_event_per_app_with_the_lookups(events):
     assert [e["package_name"] for e in inv] == ["com.example.helper", "com.example.notes", "com.example.system"]
     helper = app(events, "com.example.helper")
     assert helper["source"] == "bugreport"
-    assert helper["timestamp"] == "2026-01-02T03:04:05"
+    assert helper["timestamp"] == "2026-01-02T02:04:05Z"  # Europe/Paris, UTC+1 in January
+    assert helper["first_install_time"] == "2026-01-01T09:00:00Z"
     assert helper["device_admin"] is True
     assert helper["accessibility_service"] is True
     assert helper["notification_listener"] is False
@@ -112,3 +113,73 @@ def test_extra_packs_are_merged_with_the_bundled_one(br, tmp_path):
     events = br.parse(TEXT, br.load_parsers())
     hits = [a for a in br.hunt(events, br.default_rules(), pack) if a["rule_id"] == "farero_app_feed_package"]
     assert [(a["package_name"], a["rule_detail"]) for a in hits] == [("com.example.helper", "ExampleFamily")]
+
+
+def test_app_ops_keep_used_private_data_ops_with_the_app_facts(events):
+    ops = {(e["package_name"], e["app_op"]): e for e in events if e["tag"] == "APP_OP_USED"}
+    # CAMERA of helper was never used, VIBRATE is not private data: both left out.
+    assert set(ops) == {("com.example.helper", "RECORD_AUDIO"), ("com.example.notes", "CAMERA")}
+    mic = ops[("com.example.helper", "RECORD_AUDIO")]
+    assert mic["last_access_time"] == "2026-01-02T00:15:00Z"  # the latest use
+    assert mic["background_access"] is True
+    assert mic["installer_package"] is None and mic["system_app"] is False  # joined from the app list
+    cam = ops[("com.example.notes", "CAMERA")]
+    assert cam["background_access"] is False and cam["installer_package"] == "org.fdroid.fdroid"
+
+
+def test_crashes_keep_system_crashes_only(events):
+    crashes = [(e["crash_tag"], e["timestamp"]) for e in events if e["tag"] == "SYSTEM_CRASH"]
+    assert crashes == [("system_server_native_crash", "2026-01-02T00:22:00Z"),
+                       ("SYSTEM_TOMBSTONE", "2026-01-02T00:23:00Z")]
+
+
+def test_new_rules_fire_on_the_fixture(br, events):
+    got = {(a["rule_id"], a["package_name"]) for a in br.hunt(events, br.default_rules(), {})}
+    assert ("farero_appop_sideloaded_mic_camera", "com.example.helper") in got
+    assert ("farero_appop_background_mic_camera", "com.example.helper") in got
+    assert ("farero_crash_system_server", None) in got
+    # From F-Droid, on screen: no alert.
+    assert not any(p == "com.example.notes" and r.startswith("farero_appop") for r, p in got)
+
+
+def androidqf_zip(tmp_path):
+    z = tmp_path / "acq.zip"
+    packages = [
+        {"name": "com.example.helper", "installer": "", "system": False, "third_party": True,
+         "files": [{"path": "/data/app/x/base.apk", "sha256": "ab" * 32,
+                    "certificate": {"Sha1": "cd" * 20, "Sha256": "ef" * 32}}]},
+        {"name": "com.example.system", "installer": "null", "system": True, "files": []},
+    ]
+    dumpsys = TEXT[TEXT.index("DUMP OF SERVICE accessibility:"):]
+    with zipfile.ZipFile(z, "w") as f:
+        f.writestr("packages.json", json.dumps(packages))
+        f.writestr("getprop.txt", "[ro.build.version.security_patch]: [2025-12-05]\n[persist.sys.timezone]: [UTC]\n")
+        f.writestr("settings_global.txt", "adb_enabled=0\nauto_time=1\n")
+        f.writestr("dumpsys.txt", dumpsys)
+        f.writestr("acquisition.json", json.dumps({"started": "2026-01-03T10:00:00.000000Z"}))
+    return z
+
+
+def test_androidqf_archive(br, tmp_path):
+    cap = br.open_capture(androidqf_zip(tmp_path))
+    assert cap.format == "androidqf"
+    events = br.parse_capture(cap, br.load_parsers())
+    helper = next(e for e in events if e["tag"] == "APP_INVENTORY" and e["package_name"] == "com.example.helper")
+    assert helper["source"] == "androidqf" and helper["timestamp"] == "2026-01-03T10:00:00Z"
+    assert helper["apk_sha256"] == "ab" * 32 and helper["signing_cert_sha1"] == "cd" * 20
+    assert helper["installer_package"] is None and helper["device_admin"] is True
+    (posture,) = [e for e in events if e["tag"] == "DEVICE_POSTURE"]
+    assert posture["adb_enabled"] is False and posture["auto_time"] is True
+    assert {e["tag"] for e in events} >= {"APP_OP_USED", "SYSTEM_CRASH"}
+    pack = {"lists": {"farero_known_bad_apk": {"type": "apk_sha256", "entries": {"AB" * 32: "ExampleSpy"}},
+                      "farero_stalkerware_cert_sha1": {"type": "cert_sha1", "entries": {"CD" * 20: "ExampleSpy"}}}}
+    got = {a["rule_id"]: a["rule_detail"] for a in br.hunt(events, br.default_rules(), pack)}
+    assert got["farero_app_known_bad_apk"] == "ExampleSpy"
+    assert got["farero_app_stalkerware_cert"] == "ExampleSpy"
+
+
+def test_age_archive_is_refused_with_a_hint(br, tmp_path):
+    f = tmp_path / "acq.zip.age"
+    f.write_bytes(b"age-encryption.org/v1\n")
+    with pytest.raises(br.ParserError, match="age -d"):
+        br.open_capture(f)

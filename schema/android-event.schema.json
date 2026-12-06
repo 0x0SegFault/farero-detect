@@ -15,7 +15,7 @@
     },
     "category": {
       "type": "string",
-      "enum": ["process", "package", "auth", "admin", "crypto", "network", "media", "system"]
+      "enum": ["process", "package", "auth", "admin", "crypto", "network", "media", "system", "privacy"]
     },
     "source": {
       "type": "string",
@@ -92,7 +92,12 @@
     "security_patch": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "description": "Security patch level, e.g. 2026-11-05." },
     "user_ca_count": { "type": "integer", "minimum": 0 },
     "auto_time": { "type": "boolean" },
-    "lock_secure": { "type": "boolean", "description": "A PIN, pattern or password is set." }
+    "lock_secure": { "type": "boolean", "description": "A PIN, pattern or password is set." },
+    "app_op": { "type": "string", "description": "APP_OP_USED: the Android app-op name, for example RECORD_AUDIO, CAMERA, FINE_LOCATION." },
+    "app_op_mode": { "type": "string", "description": "APP_OP_USED: the app-op mode (allow, ignore, deny, default, foreground)." },
+    "last_access_time": { "type": "string", "description": "APP_OP_USED: the last use, local phone time (YYYY-MM-DDTHH:MM:SS)." },
+    "background_access": { "type": "boolean", "description": "APP_OP_USED: a use happened while the app was not on the screen (background or cached)." },
+    "crash_tag": { "type": "string", "description": "SYSTEM_CRASH: the DropBox tag, for example system_server_crash, SYSTEM_TOMBSTONE." }
   },
   "allOf": [
     {

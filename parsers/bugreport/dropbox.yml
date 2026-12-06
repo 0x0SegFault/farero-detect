@@ -1,0 +1,20 @@
+id: bugreport_dropbox
+title: Crashes of system processes
+description: >
+  One SYSTEM_CRASH event per crash record in "dumpsys dropbox" that is a crash of the
+  system server, a native crash (tombstone), a kernel or watchdog event, or a crash of a
+  system app. The timestamp is the crash time. App crashes of user apps are left out.
+section: "DUMP OF SERVICE dropbox:"
+kind: lines
+line: '^(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d) (\S+) \('
+groups:
+  - {name: timestamp, type: datetime}
+  - crash_tag
+only:
+  crash_tag: [system_server_crash, system_server_native_crash, system_server_watchdog,
+              system_server_anr, system_app_crash, system_app_native_crash, SYSTEM_TOMBSTONE,
+              SYSTEM_LAST_KMSG, SYSTEM_RESTART, SYSTEM_FSCK, data_app_native_crash]
+files: {bugreport: main, androidqf: dumpsys.txt}
+emit:
+  tag: SYSTEM_CRASH
+  category: system

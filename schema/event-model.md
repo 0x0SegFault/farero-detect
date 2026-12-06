@@ -106,6 +106,13 @@ Only the fields specific to each `tag` are listed; every event also carries the 
 > through the system resolver. An app that uses its own resolver (for example DNS over
 > HTTPS) or raw UDP does not show up.
 
+### privacy
+- **`APP_OP_USED`** (source `bugreport`) — `package_name`, `app_op`, `app_op_mode`,
+  `last_access_time`, `background_access`, and from the app list: `system_app`,
+  `installer_package`. One event per app and private-data app-op (microphone, camera,
+  location, SMS, contacts, call log, clipboard, screen capture, draw over apps, usage
+  stats). Android keeps only the last uses, not a full history.
+
 ### media
 - **`MEDIA_MOUNT`** / **`MEDIA_UNMOUNT`** — `mount_point`, `volume_label`
 
@@ -114,6 +121,8 @@ Only the fields specific to each `tag` are listed; every event also carries the 
   `security_patch`, `user_ca_count`, `auto_time`, `lock_secure`
 - **`OS_STARTUP`** — `verified_boot_state` (`green`/`yellow`/`orange`), `verity_mode`
 - **`OS_SHUTDOWN`** — (no payload)
+- **`SYSTEM_CRASH`** (source `bugreport`) — `crash_tag` (the DropBox tag). `timestamp` is the
+  crash time, local phone time. One event per crash of a system process or a native crash.
 - **`WIPE_FAILURE`** — (no payload)
 - **`LOGGING_STARTED`** / **`LOGGING_STOPPED`** — (no payload)
 - **`LOG_BUFFER_SIZE_CRITICAL`** — (no payload)

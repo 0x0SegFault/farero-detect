@@ -1,67 +1,119 @@
 # SPDX-License-Identifier: EUPL-1.2
-"""Hunt in an Android bug report with the Farero parsers, Sigma rules and indicators.
+"""Hunt in a bug report or an AndroidQF archive with the Farero parsers, rules and indicators.
 
-This is the reference engine for the parsers in parsers/bugreport/ (see parsers/README.md).
-It reads a bug report (.zip or .txt), turns it into Farero event-model events with
-source "bugreport", and runs the device rules (farero-rules.json) and the indicator pack
+This is the reference engine for the parsers in parsers/ (see parsers/README.md). It reads
+an Android bug report (.zip or .txt) or an AndroidQF archive (.zip), turns it into Farero
+event-model events, and runs the device rules (farero-rules.json) and the indicator pack
 (farero-iocs.json) on them. The phone app uses the same parsers and rules.
 
-  python3 scripts/bugreport_hunt.py bugreport.zip
-  python3 scripts/bugreport_hunt.py bugreport.zip --events events.ndjson --json
-  python3 scripts/bugreport_hunt.py bugreport.zip --iocs my-iocs.json   # plus your feed
+  python3 scripts/hunt.py bugreport.zip
+  python3 scripts/hunt.py androidqf.zip --events events.ndjson --json
+  python3 scripts/hunt.py bugreport.zip --iocs my-iocs.json   # plus your feed
 
 Make my-iocs.json with import_stix.py (for example from an MVT .stix2 file) or
 import_misp.py. The bundled pack (iocs/farero-iocs.json) is always used too.
+The script reads only the file you give it. It never contacts the network.
 """
 import argparse
 import datetime
+import fnmatch
 import json
 import pathlib
 import re
 import sys
 import zipfile
+import zoneinfo
 
 import yaml
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
-PARSERS = REPO / "parsers" / "bugreport"
-SOURCE = "bugreport"
-KINDS = ("set", "records", "properties")
+PARSERS = REPO / "parsers"
+FORMATS = ("bugreport", "androidqf")
+KINDS = ("set", "records", "lines", "properties", "json_records")
+TYPES = ("str", "int", "bool01", "contains", "present", "datetime")
+MAIN = "main"  # the main text of a bug report
 
 SERVICE_HEADER = re.compile(r"^DUMP OF SERVICE (?:CRITICAL |HIGH |NORMAL )?(\S+):\s*$")
 TITLE_HEADER = re.compile(r"^------ (.+?) \(.*\) ------\s*$")
 DURATION = re.compile(r"^------ [\d.]+s was the duration of ")
 DUMPSTATE_TIME = re.compile(r"^== dumpstate: (\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)")
+TIME_FIELDS = ("timestamp", "last_access_time", "first_install_time")
+TZ_PROP = re.compile(r"^\[persist\.sys\.timezone\]: \[([^\]]+)\]")
+LOCAL_TIME = re.compile(r"^(\d{4}-\d\d-\d\d)[ T](\d\d:\d\d:\d\d)")
 
 
 class ParserError(ValueError):
     pass
 
 
-# ---------------------------------------------------------------- reading
+# ---------------------------------------------------------------- input
+
+
+class Capture:
+    """The files of one bug report or AndroidQF archive, read when a parser asks."""
+
+    def __init__(self, fmt: str, files: dict, read):
+        self.format, self._names, self._read = fmt, files, read
+        self._text: dict = {}
+        self._sections: dict = {}
+
+    def names(self) -> list:
+        return list(self._names)
+
+    def text(self, name: str) -> str | None:
+        real = self._names.get(name)
+        if real is None:
+            hits = [n for n in self._names if fnmatch.fnmatch(n, name)]
+            real = self._names[hits[0]] if hits else None
+        if real is None:
+            return None
+        if real not in self._text:
+            self._text[real] = self._read(real)
+        return self._text[real]
+
+    def sections(self, name: str) -> dict:
+        if name not in self._sections:
+            self._sections[name] = split_sections(self.text(name) or "")
+        return self._sections[name]
+
+    def lines(self, name: str, section: str | None) -> list:
+        if section is None:
+            return (self.text(name) or "").splitlines()
+        return self.sections(name).get(section, [])
+
+
+def open_capture(path: pathlib.Path) -> Capture:
+    if path.name.endswith(".age"):
+        raise ParserError(f"{path}: encrypted with age. Decrypt it first: age -d -i key.txt -o out.zip {path.name}")
+    if not zipfile.is_zipfile(path):
+        text = path.read_text(encoding="utf-8", errors="replace")
+        return Capture("bugreport", {MAIN: MAIN}, lambda _: text)
+    z = zipfile.ZipFile(path)
+    names = z.namelist()
+    read = lambda n: z.read(n).decode("utf-8", "replace")  # noqa: E731
+    base = {pathlib.PurePosixPath(n).name: n for n in names if not n.endswith("/")}
+    if "packages.json" in base and "getprop.txt" in base:
+        return Capture("androidqf", base, read)
+    main = None
+    if "main_entry.txt" in names:
+        main = read("main_entry.txt").strip()
+    if main not in names:
+        main = next((n for n in names if re.fullmatch(r"bugreport-[^/]*\.txt", n)), None)
+    if main is None:
+        raise ParserError(f"{path}: not a bug report (no bugreport-*.txt) and not an AndroidQF archive")
+    return Capture("bugreport", {MAIN: main}, read)
 
 
 def read_text(path: pathlib.Path) -> str:
-    """The main text of a bug report: a .txt, or the bugreport-*.txt in a .zip."""
-    if zipfile.is_zipfile(path):
-        with zipfile.ZipFile(path) as z:
-            names = z.namelist()
-            main = None
-            if "main_entry.txt" in names:
-                main = z.read("main_entry.txt").decode("utf-8", "replace").strip()
-            if main not in names:
-                main = next((n for n in names if re.fullmatch(r"bugreport-[^/]*\.txt", n)), None)
-            if main is None:
-                raise ParserError(f"{path}: no bugreport-*.txt in the zip")
-            return z.read(main).decode("utf-8", "replace")
-    return path.read_text(encoding="utf-8", errors="replace")
+    """The main text of a bug report (.txt, or the bugreport-*.txt in a .zip)."""
+    return open_capture(path).text(MAIN) or ""
 
 
 def split_sections(text: str) -> dict:
     """Section header -> lines. Headers: "DUMP OF SERVICE x:" and "------ TITLE (cmd) ------".
 
-    A "DUMP OF SERVICE CRITICAL x:" section is stored as "DUMP OF SERVICE x:" too, after the
-    normal one if both exist. A title section is stored under its title ("SYSTEM PROPERTIES").
+    "DUMP OF SERVICE CRITICAL x:" is stored as "DUMP OF SERVICE x:" too. A title section is
+    stored under its title ("SYSTEM PROPERTIES").
     """
     sections: dict = {}
     current = None
@@ -79,11 +131,20 @@ def split_sections(text: str) -> dict:
     return sections
 
 
-def report_time(text: str) -> str:
-    for line in text.splitlines()[:10]:
-        m = DUMPSTATE_TIME.match(line)
-        if m:
-            return m.group(1).replace(" ", "T")
+def capture_time(cap: Capture) -> str:
+    if cap.format == "bugreport":
+        for line in (cap.text(MAIN) or "").splitlines()[:10]:
+            m = DUMPSTATE_TIME.match(line)
+            if m:
+                return m.group(1).replace(" ", "T")
+    if cap.format == "androidqf" and cap.text("acquisition.json"):
+        try:
+            started = json.loads(cap.text("acquisition.json")).get("started", "")
+            m = LOCAL_TIME.match(started)
+            if m:
+                return f"{m.group(1)}T{m.group(2)}"
+        except ValueError:
+            pass
     return datetime.datetime.now().strftime("%Y-%m-%dT%H:%M:%S")
 
 
@@ -92,12 +153,15 @@ def report_time(text: str) -> str:
 
 def load_parsers(directory: pathlib.Path = PARSERS) -> list:
     parsers = []
-    for p in sorted(directory.glob("*.yml")):
+    for p in sorted(directory.rglob("*.yml")):
         doc = yaml.safe_load(p.read_text(encoding="utf-8"))
-        check_parser(doc, p.name)
+        check_parser(doc, str(p.relative_to(directory)))
         parsers.append(doc)
-    # Sets first: records use them as lookups.
-    return sorted(parsers, key=lambda d: KINDS.index(d["kind"]))
+    ids = [d["id"] for d in parsers]
+    if len(ids) != len(set(ids)):
+        raise ParserError("two parsers have the same id")
+    # Sets first: other parsers use them as lookups. Joins run after all parsers.
+    return sorted(parsers, key=lambda d: d["kind"] != "set")
 
 
 def check_parser(doc, where: str) -> None:
@@ -109,64 +173,110 @@ def check_parser(doc, where: str) -> None:
     kind = doc["kind"]
     if kind not in KINDS:
         raise ParserError(f"{where}: kind must be one of {KINDS}")
-    need = {"set": ("section", "name", "item"), "records": ("section", "record", "key", "fields", "emit"),
-            "properties": ("fields", "emit")}[kind]
+    need = {"set": ("name", "item"), "records": ("record", "key", "emit"), "lines": ("line", "groups", "emit"),
+            "properties": ("fields", "emit"), "json_records": ("key", "fields", "emit")}[kind]
     for key in need:
         if key not in doc:
             raise ParserError(f"{where}: kind {kind} needs '{key}'")
-    for name, spec in doc.get("fields", {}).items():
+    for fmt in files_of(doc):
+        if fmt not in FORMATS:
+            raise ParserError(f"{where}: unknown format '{fmt}' in files")
+    for regex in (doc.get("record"), doc.get("line"), doc.get("item"), doc.get("end")):
+        if regex:
+            re.compile(regex)
+    specs = dict(doc.get("fields", {}))
+    if "items" in doc:
+        re.compile(doc["items"]["start"])
+        specs.update(doc["items"].get("fields", {}))
+    for name, spec in specs.items():
         spec = field_spec(spec)
-        re.compile(spec["regex"])
-        if spec.get("type", "str") not in ("str", "int", "bool01", "contains"):
+        if kind != "json_records":
+            if "regex" not in spec:
+                raise ParserError(f"{where}: field {name}: needs 'regex'")
+            re.compile(spec["regex"])
+        elif "path" not in spec:
+            raise ParserError(f"{where}: field {name}: needs 'path'")
+        if spec.get("type", "str") not in TYPES:
             raise ParserError(f"{where}: field {name}: unknown type {spec['type']}")
-        if kind == "properties" and "section" not in spec:
-            raise ParserError(f"{where}: field {name}: needs 'section'")
+        if spec.get("pick", "first") not in ("first", "max"):
+            raise ParserError(f"{where}: field {name}: pick must be first or max")
+
+
+def files_of(doc: dict) -> dict:
+    return doc.get("files", {"bugreport": MAIN})
 
 
 def field_spec(spec) -> dict:
     return {"regex": spec} if isinstance(spec, str) else spec
 
 
+def group_spec(g) -> dict:
+    return {"name": g} if isinstance(g, str) else g
+
+
 def block_lines(lines: list, block: dict | None) -> list:
     """The lines after the first `start` match, up to (not with) the next `end` match."""
     if not block:
         return lines
-    start, end = re.compile(block["start"]), re.compile(block["end"])
+    start, end = re.compile(block["start"]), re.compile(block["end"]) if block.get("end") else None
     out, inside = [], False
     for line in lines:
         if not inside:
             inside = bool(start.search(line))
             continue
-        if end.search(line):
+        if end and end.search(line):
             break
         out.append(line)
     return out
 
 
-def convert(spec: dict, raw: str):
-    if raw in spec.get("null_if", []):
+def convert(spec: dict, raw):
+    if raw is None or raw in spec.get("null_if", []):
         return None
     kind = spec.get("type", "str")
     if kind == "int":
         return int(raw)
     if kind == "bool01":
-        return raw == "1"
+        return str(raw) in ("1", "true", "True")
     if kind == "contains":
-        return spec["value"] in raw.split()
+        return spec["value"] in str(raw).split()
+    if kind == "datetime":
+        m = LOCAL_TIME.match(str(raw))
+        return f"{m.group(1)}T{m.group(2)}" if m else None
     return raw
 
 
-def first_value(lines: list, spec: dict):
+def field_value(lines: list, spec: dict):
+    """(found, value) for a regex field over some lines."""
     rx = re.compile(spec["regex"])
+    if spec.get("type") == "present":
+        return True, any(rx.search(line) for line in lines)
+    hits = []
     for line in lines:
         m = rx.search(line)
         if m:
-            return True, convert(spec, m.group(1))
-    return False, None
+            hits.append(convert(spec, m.group(1)))
+            if spec.get("pick", "first") == "first":
+                break
+    hits = [h for h in hits if h is not None] or hits
+    if not hits:
+        return ("null_if" in spec), None
+    return True, max(hits) if spec.get("pick") == "max" else hits[0]
 
 
-def run_set(doc: dict, sections: dict) -> set:
-    lines = block_lines(sections.get(doc["section"], []), doc.get("block"))
+def fill(fields: dict, specs: dict, lines: list) -> None:
+    for name, spec in specs.items():
+        found, value = field_value(lines, field_spec(spec))
+        if found:
+            fields[name] = value
+
+
+def wanted(row: dict, only: dict | None) -> bool:
+    return not only or all(row.get(k) in vs for k, vs in only.items())
+
+
+def run_set(doc: dict, cap: Capture, file: str) -> set:
+    lines = block_lines(cap.lines(file, doc.get("section")), doc.get("block"))
     item = re.compile(doc["item"])
     found = set()
     if "line" in doc:
@@ -183,63 +293,175 @@ def run_set(doc: dict, sections: dict) -> set:
     return found
 
 
-def run_records(doc: dict, sections: dict, sets: dict) -> list:
-    lines = block_lines(sections.get(doc["section"], []), doc.get("block"))
-    start = re.compile(doc["record"])
+def split_records(lines: list, start: re.Pattern, end: re.Pattern | None) -> list:
+    """[(match, body lines)] for each record. `end` closes a record without starting one."""
     records, current = [], None
     for line in lines:
         m = start.search(line)
         if m:
-            current = (m.group(1), [])
+            current = (m, [])
             records.append(current)
+        elif end and end.search(line):
+            current = None
         elif current is not None:
             current[1].append(line)
+    return records
+
+
+def run_records(doc: dict, cap: Capture, file: str, sets: dict) -> list:
+    lines = block_lines(cap.lines(file, doc.get("section")), doc.get("block"))
+    end = re.compile(doc["end"]) if doc.get("end") else None
     out = []
-    for key, body in records:
-        fields = {doc["key"]: key}
-        for name, spec in doc["fields"].items():
-            seen, value = first_value(body, field_spec(spec))
-            if seen or "null_if" in field_spec(spec):
-                fields[name] = value
+    for m, body in split_records(lines, re.compile(doc["record"]), end):
+        base = {doc["key"]: m.group(1)}
+        for i, g in enumerate(doc.get("groups", []), start=2):
+            g = group_spec(g)
+            base[g["name"]] = convert(g, m.group(i))
         for name, set_name in doc.get("lookups", {}).items():
-            fields[name] = key in sets.get(set_name, set())
-        out.append(fields)
+            base[name] = m.group(1) in sets.get(set_name, set())
+        if "items" not in doc:
+            fill(base, doc.get("fields", {}), body)
+            out.append(base)
+            continue
+        items = doc["items"]
+        for im, ibody in split_records(body, re.compile(items["start"]), None):
+            row = dict(base)
+            for i, g in enumerate(items.get("groups", []), start=1):
+                g = group_spec(g)
+                row[g["name"]] = convert(g, im.group(i))
+            if not wanted(row, items.get("only")):
+                continue
+            fill(row, items.get("fields", {}), ibody)
+            if all(row.get(k) is not None for k in items.get("require", [])):
+                out.append(row)
     return out
 
 
-def run_properties(doc: dict, sections: dict) -> list:
+def run_lines(doc: dict, cap: Capture, file: str) -> list:
+    rx = re.compile(doc["line"])
+    out = []
+    for line in block_lines(cap.lines(file, doc.get("section")), doc.get("block")):
+        m = rx.search(line)
+        if not m:
+            continue
+        row = {}
+        for i, g in enumerate(doc["groups"], start=1):
+            g = group_spec(g)
+            row[g["name"]] = convert(g, m.group(i))
+        if wanted(row, doc.get("only")):
+            out.append(row)
+    return out
+
+
+def run_properties(doc: dict, cap: Capture, file: str) -> list:
     fields = {}
     for name, spec in doc["fields"].items():
         spec = field_spec(spec)
-        seen, value = first_value(sections.get(spec["section"], []), spec)
-        if seen:
+        f = spec.get("file", {}).get(cap.format, file) if isinstance(spec.get("file"), dict) else file
+        found, value = field_value(cap.lines(f, spec.get("section")), spec)
+        if found:
             fields[name] = value
     return [fields] if fields else []
 
 
-def parse(text: str, parsers: list) -> list:
-    """Events (dicts in the Farero event model) from the bug report text."""
-    sections = split_sections(text)
-    when = report_time(text)
-    sets, events = {}, []
-    for doc in parsers:
-        if doc["kind"] == "set":
-            sets[doc["name"]] = run_set(doc, sections)
+def json_get(obj, path: str):
+    for part in path.split("."):
+        if isinstance(obj, list):
+            obj = obj[int(part)] if part.isdigit() and int(part) < len(obj) else None
+        elif isinstance(obj, dict):
+            obj = obj.get(part)
+        else:
+            return None
+    return obj
+
+
+def run_json_records(doc: dict, cap: Capture, file: str, sets: dict) -> list:
+    text = cap.text(file)
+    if not text:
+        return []
+    data = json.loads(text)
+    rows = json_get(data, doc["path"]) if doc.get("path") else data
+    out = []
+    for item in rows or []:
+        key = json_get(item, doc["key"]["path"])
+        if key is None:
             continue
-        rows = run_records(doc, sections, sets) if doc["kind"] == "records" else run_properties(doc, sections)
+        row = {doc["key"]["field"]: key}
+        for name, spec in doc["fields"].items():
+            paths = spec["path"] if isinstance(spec["path"], list) else [spec["path"]]
+            raw = next((v for v in (json_get(item, p) for p in paths) if v not in (None, "")), None)
+            value = convert(spec, raw if spec.get("type") not in ("bool01",) else raw)
+            if value is not None or "null_if" in spec:
+                row[name] = value
+        for name, set_name in doc.get("lookups", {}).items():
+            row[name] = key in sets.get(set_name, set())
+        out.append(row)
+    return out
+
+
+def parse_capture(cap: Capture, parsers: list) -> list:
+    """Events (dicts in the Farero event model) from a bug report or AndroidQF archive."""
+    when = capture_time(cap)
+    sets, events, joins = {}, [], []
+    for doc in parsers:
+        file = files_of(doc).get(cap.format)
+        if file is None:
+            continue
+        kind = doc["kind"]
+        if kind == "set":
+            sets[doc["name"]] = sets.get(doc["name"], set()) | run_set(doc, cap, file)
+            continue
+        rows = {"records": lambda: run_records(doc, cap, file, sets),
+                "lines": lambda: run_lines(doc, cap, file),
+                "properties": lambda: run_properties(doc, cap, file),
+                "json_records": lambda: run_json_records(doc, cap, file, sets)}[kind]()
         emit = doc["emit"]
         for row in rows:
-            events.append({
-                "timestamp": when,
-                "event_id": len(events) + 1,
-                "tag": emit["tag"],
-                "category": emit["category"],
-                "source": SOURCE,
-                "device_id": "bugreport",
-                **emit.get("set", {}),
-                **row,
-            })
+            e = {"timestamp": when, "event_id": 0, "tag": emit["tag"], "category": emit["category"],
+                 "source": cap.format, "device_id": cap.format, **emit.get("set", {}), **row}
+            events.append(e)
+            if "join" in doc:
+                joins.append((e, doc["join"]))
+    for e, j in joins:
+        index = {x.get(j["by"]): x for x in events if x["tag"] == j["tag"]}
+        other = index.get(e.get(j["by"]))
+        for f in j["fields"]:
+            if other is not None and f in other:
+                e[f] = other[f]
+    tz = phone_zone(cap)
+    for i, e in enumerate(events, start=1):
+        e["event_id"] = i
+        for f in TIME_FIELDS:
+            if isinstance(e.get(f), str):
+                e[f] = to_utc(e[f], tz)
     return events
+
+
+def phone_zone(cap: Capture):
+    """The phone's time zone (persist.sys.timezone), or None. Times in dumps are local."""
+    lines = cap.lines("getprop.txt", None) if cap.format == "androidqf" else cap.lines(MAIN, "SYSTEM PROPERTIES")
+    for line in lines:
+        m = TZ_PROP.match(line)
+        if m:
+            try:
+                return zoneinfo.ZoneInfo(m.group(1))
+            except (zoneinfo.ZoneInfoNotFoundError, ValueError):
+                return None
+    return None
+
+
+def to_utc(value: str, tz) -> str:
+    """'YYYY-MM-DDTHH:MM:SS' local -> RFC3339 UTC. Without a known zone, the value stays local."""
+    m = LOCAL_TIME.match(value)
+    if not m or tz is None or len(value) != 19:
+        return value
+    local = datetime.datetime.fromisoformat(f"{m.group(1)}T{m.group(2)}").replace(tzinfo=tz)
+    return local.astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def parse(text: str, parsers: list) -> list:
+    """Events from the text of a bug report."""
+    return parse_capture(Capture("bugreport", {MAIN: MAIN}, lambda _: text), parsers)
 
 
 # ---------------------------------------------------------------- matching
@@ -295,6 +517,13 @@ class IocIndex:
         return None
 
 
+STRING_TESTS = {
+    "endswith": lambda v, s: v.lower().endswith(s.lower()),
+    "startswith": lambda v, s: v.lower().startswith(s.lower()),
+    "contains": lambda v, s: s.lower() in v.lower(),
+}
+
+
 def rule_matches(rule: dict, e: dict, iocs: IocIndex):
     """None when the rule does not match, else the matched indicator family (or "")."""
     if "correlation" in rule or e.get("tag") != rule.get("tag"):
@@ -312,12 +541,16 @@ def rule_matches(rule: dict, e: dict, iocs: IocIndex):
         return None
     if any(f(k) is not None for k in rule.get("null", [])):
         return None
+    for mod, test in STRING_TESTS.items():
+        for k, subs in rule.get(mod, {}).items():
+            if not any(test(v, s) for v in values(e, k) for s in subs):
+                return None
     family = ""
     for k, ref in rule.get("ioc", {}).items():
         hit = next((h for h in (iocs.match(ref["list"], v, ref["match"]) for v in values(e, k)) if h), None)
         if hit is None:
             return None
-        family = hit
+        family = family or hit
     return family
 
 
@@ -330,7 +563,7 @@ def hunt(events: list, rules: dict, pack: dict) -> list:
             if family is not None:
                 alerts.append({"rule_id": rule["id"], "rule_level": rule["level"], "rule_detail": family or None,
                                "matched_event_id": e["event_id"], "matched_tag": e["tag"],
-                               "package_name": e.get("package_name")})
+                               "package_name": e.get("package_name"), "timestamp": e["timestamp"]})
     return alerts
 
 
@@ -358,8 +591,8 @@ def default_rules() -> dict:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("bugreport", type=pathlib.Path, help="bug report .zip or .txt")
-    ap.add_argument("--rules", type=pathlib.Path, help="farero-rules.json (default: export from rules/)")
+    ap.add_argument("capture", type=pathlib.Path, help="bug report (.zip or .txt) or AndroidQF archive (.zip)")
+    ap.add_argument("--rules", type=pathlib.Path, help="farero-rules.json (default: export from sigma/rules/)")
     ap.add_argument("--iocs", type=pathlib.Path, action="append", default=[],
                     help="extra IOC pack, for example from import_stix.py (repeat for more)")
     ap.add_argument("--parsers", type=pathlib.Path, default=PARSERS)
@@ -367,26 +600,31 @@ def main() -> int:
     ap.add_argument("--json", action="store_true", help="print the alerts as JSON")
     a = ap.parse_args()
 
-    events = parse(read_text(a.bugreport), load_parsers(a.parsers))
+    try:
+        cap = open_capture(a.capture)
+    except ParserError as err:
+        print(err, file=sys.stderr)
+        return 2
+    events = parse_capture(cap, load_parsers(a.parsers))
     rules = json.loads(a.rules.read_text()) if a.rules else default_rules()
-    pack = merge_packs([REPO / "iocs" / "farero-iocs.json", *a.iocs])
-    alerts = hunt(events, rules, pack)
+    alerts = hunt(events, rules, merge_packs([REPO / "iocs" / "farero-iocs.json", *a.iocs]))
     if a.events:
         with a.events.open("w", encoding="utf-8") as out:
             for e in events:
                 out.write(json.dumps(e, sort_keys=True) + "\n")
     if a.json:
         print(json.dumps(alerts, indent=2))
-    else:
-        tags = {}
-        for e in events:
-            tags[e["tag"]] = tags.get(e["tag"], 0) + 1
-        print("Events: " + ", ".join(f"{n} {t}" for t, n in sorted(tags.items())))
-        print(f"Alerts: {len(alerts)}")
-        for x in alerts:
-            what = x["package_name"] or x["matched_tag"]
-            extra = f" ({x['rule_detail']})" if x["rule_detail"] else ""
-            print(f"  [{x['rule_level']}] {x['rule_id']}: {what}{extra}")
+        return 0
+    tags: dict = {}
+    for e in events:
+        tags[e["tag"]] = tags.get(e["tag"], 0) + 1
+    print(f"Format: {cap.format}")
+    print("Events: " + ", ".join(f"{n} {t}" for t, n in sorted(tags.items())))
+    print(f"Alerts: {len(alerts)}")
+    for x in alerts:
+        what = x["package_name"] or x["matched_tag"]
+        extra = f" ({x['rule_detail']})" if x["rule_detail"] else ""
+        print(f"  [{x['rule_level']}] {x['rule_id']}: {what}{extra}  {x['timestamp']}")
     return 0
 
 

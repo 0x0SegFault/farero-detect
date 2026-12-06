@@ -1,0 +1,24 @@
+id: androidqf_packages
+title: Installed apps (AndroidQF)
+description: >
+  One APP_INVENTORY event per app, from the packages.json file of an AndroidQF archive.
+  It has the SHA-256 of the APK and the signing certificate, so APK-hash and certificate
+  indicators work. AndroidQF writes the certificate with the field names of the Go
+  apkverifier library; both spellings are read.
+kind: json_records
+files: {androidqf: packages.json}
+key: {path: name, field: package_name}
+fields:
+  installer_package: {path: installer, null_if: ['', 'null']}
+  system_app: {path: system, type: bool01}
+  apk_sha256: {path: files.0.sha256}
+  signing_cert_sha1: {path: [files.0.certificate.Sha1, files.0.certificate.sha1]}
+  signing_cert_sha256: {path: [files.0.certificate.Sha256, files.0.certificate.sha256]}
+lookups:
+  device_admin: device_admins
+  accessibility_service: accessibility_services
+  notification_listener: notification_listeners
+emit:
+  tag: APP_INVENTORY
+  category: package
+  set: {change: baseline}

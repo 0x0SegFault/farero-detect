@@ -1,0 +1,37 @@
+title: App not from a store used the microphone or camera
+id: 4f6c2a1e-8b3d-4e7a-9c5f-1d2e3f4a5b6c
+status: experimental
+description: |
+  An app with no known installer (installed by adb or from a file) used the microphone or the camera.
+  What: Android keeps the last time each app used the microphone and the camera (app-ops). This app did not come from a store and used one of them.
+  Why it matters: stalkerware is installed from a file and records sound or takes pictures in secret.
+  Check: Settings > Apps > the app > Permissions. Did the owner install this app and use it to record? Make a safety plan before you remove it.
+references:
+  - https://developer.android.com/reference/android/app/AppOpsManager
+  - https://attack.mitre.org/techniques/T1429/
+  - https://attack.mitre.org/techniques/T1512/
+author: CabaneLab
+date: 2026-12-06
+logsource:
+  product: android
+  service: app_ops
+detection:
+  selection:
+    app_op:
+      - RECORD_AUDIO
+      - CAMERA
+    installer_package: null
+    system_app: false
+  condition: selection
+fields:
+  - package_name
+  - app_op
+  - last_access_time
+falsepositives:
+  - A camera or voice app that the owner installed on purpose from an APK file or from F-Droid by file.
+  - An app installed by adb by a developer.
+level: medium
+tags:
+  - attack.collection
+  - attack.t1429
+  - attack.t1512

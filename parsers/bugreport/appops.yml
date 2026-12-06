@@ -1,0 +1,31 @@
+id: bugreport_appops
+title: Apps that used private data
+description: >
+  One APP_OP_USED event per app and private-data app-op, from "dumpsys appops": the
+  microphone, camera, location, SMS, contacts, call log, clipboard, screen capture, draw
+  over apps and usage stats. Android keeps the last uses and the app state at each use.
+  The app list adds system_app and installer_package, so a rule can ask "an app not from
+  a store used the microphone".
+section: "DUMP OF SERVICE appops:"
+kind: records
+record: '^    Package (\S+):\s*$'
+key: package_name
+end: '^  \S'
+items:
+  start: '^      ([A-Z_]+) \(([a-z]+)'
+  groups: [app_op, app_op_mode]
+  only:
+    app_op: [RECORD_AUDIO, CAMERA, FINE_LOCATION, COARSE_LOCATION, READ_SMS, RECEIVE_SMS,
+             SEND_SMS, READ_CONTACTS, READ_CALL_LOG, READ_CLIPBOARD, PROJECT_MEDIA,
+             SYSTEM_ALERT_WINDOW, GET_USAGE_STATS, ACCESS_NOTIFICATIONS, MANAGE_EXTERNAL_STORAGE,
+             READ_EXTERNAL_STORAGE, READ_MEDIA_IMAGES, READ_MEDIA_VIDEO, PHONE_CALL_MICROPHONE,
+             PHONE_CALL_CAMERA]
+  require: [last_access_time]   # only app-ops that were used
+  fields:
+    last_access_time: {regex: 'Access: \[[a-z-]+\]\s*(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)', type: datetime, pick: max}
+    background_access: {regex: 'Access: \[(?:bg|cch)-', type: present}
+join: {tag: APP_INVENTORY, by: package_name, fields: [system_app, installer_package]}
+files: {bugreport: main, androidqf: dumpsys.txt}
+emit:
+  tag: APP_OP_USED
+  category: privacy

@@ -56,6 +56,12 @@ DEVICE_RULES = {
     "2d75ea4d-9147-4e60-8dea-c07c58ea80af": "farero_key_integrity_violation",
     "56185a4a-d132-43b8-aff8-1e7ce85423fe": "farero_crypto_self_test_failed",
     "85341a07-db0e-4917-8d13-032fdbe11776": "farero_logging_stopped",
+    # From a bug report or an AndroidQF archive (parsers/).
+    "4f6c2a1e-8b3d-4e7a-9c5f-1d2e3f4a5b6c": "farero_appop_sideloaded_mic_camera",
+    "7a9e3c5b-2d4f-4b6a-8e1c-3f5a7b9d1e2f": "farero_appop_background_mic_camera",
+    "9c1e5a7b-3f2d-4c8e-a6b4-5d7f9e1a3c5b": "farero_crash_system_server",
+    "4b2d6f8a-1c3e-4a5b-9d7f-2e4a6c8b0d1f": "farero_app_known_bad_apk",
+    "8e0a2c4f-6b1d-4f3e-a5c7-9b1d3f5e7a9c": "farero_app_feed_apk",
 }
 FORMAT_VERSION = "0.2.0"
 UNITS = {"s": 1, "m": 60, "h": 3600, "d": 86400}
@@ -69,6 +75,8 @@ LOGSOURCE_TAGS = {
     ("service", "app_inventory"): "APP_INVENTORY",
     ("service", "net_stats"): "APP_DATA_USAGE",
     ("service", "posture"): "DEVICE_POSTURE",
+    ("service", "app_ops"): "APP_OP_USED",
+    ("service", "crash_log"): "SYSTEM_CRASH",
 }
 # An IOC match on these fields also matches subdomains of a list entry.
 DOMAIN_FIELDS = {"dns_query"}
@@ -278,6 +286,15 @@ def export_iocs(repo: pathlib.Path) -> dict:
     return pack
 
 
+def export_parsers(repo: pathlib.Path) -> dict:
+    """The parsers in parsers/ as one JSON document for the phone (farero-parsers.json)."""
+    sys.path.insert(0, str(repo / "scripts"))
+    import hunt  # noqa: PLC0415
+
+    return {"version": FORMAT_VERSION, "source_ref": source_ref(repo),
+            "parsers": hunt.load_parsers(repo / "parsers")}
+
+
 def _same(have_path: str, want: dict) -> bool:
     have = json.loads(pathlib.Path(have_path).read_text(encoding="utf-8"))
     a, b = dict(have), dict(want)
@@ -296,39 +313,52 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--rules-out", metavar="FILE", help="write farero-rules.json here (default: stdout)")
     ap.add_argument("--iocs-out", metavar="FILE", help="write farero-iocs.json here")
+    ap.add_argument("--parsers-out", metavar="FILE", help="write farero-parsers.json here")
     ap.add_argument("--collector", metavar="DIR",
-                    help="farero-collector checkout: write both files to its app/src/main/assets/")
+                    help="farero-collector checkout: write the three files to its app/src/main/assets/")
     ap.add_argument("--check", metavar="FILE",
                     help="compare with an existing farero-rules.json (source_ref is ignored); exit 1 on drift")
     ap.add_argument("--check-iocs", metavar="FILE",
                     help="compare with an existing farero-iocs.json (source_ref is ignored); exit 1 on drift")
+    ap.add_argument("--check-parsers", metavar="FILE",
+                    help="compare with an existing farero-parsers.json (source_ref is ignored); exit 1 on drift")
     args = ap.parse_args()
     repo = pathlib.Path(__file__).resolve().parent.parent
     try:
         iocs = export_iocs(repo)
         out = export(repo, set(iocs["lists"]))
+        parsers = export_parsers(repo)
     except Unsupported as e:
         print(f"error: {e}", file=sys.stderr)
         return 2
 
-    if args.check or args.check_iocs:
+    if args.check or args.check_iocs or args.check_parsers:
         drift = False
-        for path, data, what in ((args.check, out, "Sigma rules"), (args.check_iocs, iocs, "IOC pack")):
+        for path, data, what in ((args.check, out, "Sigma rules"), (args.check_iocs, iocs, "IOC pack"),
+                                 (args.check_parsers, parsers, "parsers")):
             if not path:
                 continue
             if _same(path, data):
-                n = len(data["rules"]) if "rules" in data else sum(len(x["entries"]) for x in data["lists"].values())
-                print(f"ok: {path} matches the {what} ({n} {'device rules' if 'rules' in data else 'IOCs'})")
+                if "rules" in data:
+                    n = f"{len(data['rules'])} device rules"
+                elif "parsers" in data:
+                    n = f"{len(data['parsers'])} parsers"
+                else:
+                    n = f"{sum(len(x['entries']) for x in data['lists'].values())} IOCs"
+                print(f"ok: {path} matches the {what} ({n})")
             else:
                 print(f"DRIFT: {path} does not match the {what}. Re-export it.", file=sys.stderr)
                 drift = True
         return 1 if drift else 0
 
-    rules_out, iocs_out = args.rules_out, args.iocs_out
+    rules_out, iocs_out, parsers_out = args.rules_out, args.iocs_out, args.parsers_out
     if args.collector:
         assets = pathlib.Path(args.collector) / "app" / "src" / "main" / "assets"
         rules_out = rules_out or str(assets / "farero-rules.json")
         iocs_out = iocs_out or str(assets / "farero-iocs.json")
+        parsers_out = parsers_out or str(assets / "farero-parsers.json")
+    if parsers_out:
+        _write(pathlib.Path(parsers_out), parsers)
     if rules_out:
         _write(pathlib.Path(rules_out), out)
     else:

@@ -6,3 +6,4 @@ block: {start: '^\s+All notification listeners \(\d+\) enabled', end: '^\s{0,4}\
 kind: set
 name: notification_listeners
 item: 'ComponentInfo\{([A-Za-z0-9_.]+)/'
+files: {bugreport: main, androidqf: dumpsys.txt}

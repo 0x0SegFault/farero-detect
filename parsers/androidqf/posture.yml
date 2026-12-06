@@ -1,0 +1,14 @@
+id: androidqf_posture
+title: Device settings (AndroidQF)
+description: One DEVICE_POSTURE event from getprop.txt and settings_global.txt of an AndroidQF archive.
+kind: properties
+files: {androidqf: getprop.txt}
+fields:
+  security_patch: '^\[ro\.build\.version\.security_patch\]: \[([^\]]*)\]'
+  verified_boot_state: '^\[ro\.boot\.verifiedbootstate\]: \[([^\]]*)\]'
+  adb_enabled: {file: {androidqf: settings_global.txt}, regex: '^adb_enabled=(\d)', type: bool01}
+  developer_options: {file: {androidqf: settings_global.txt}, regex: '^development_settings_enabled=(\d)', type: bool01}
+  auto_time: {file: {androidqf: settings_global.txt}, regex: '^auto_time=(\d)', type: bool01}
+emit:
+  tag: DEVICE_POSTURE
+  category: system

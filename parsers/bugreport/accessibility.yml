@@ -6,3 +6,4 @@ kind: set
 name: accessibility_services
 line: '^\s*Enabled services:\{(.*)\}\s*$'
 item: '([A-Za-z0-9_.]+)/'
+files: {bugreport: main, androidqf: dumpsys.txt}

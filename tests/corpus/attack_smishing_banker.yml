@@ -1,0 +1,13 @@
+id: attack_smishing_banker
+title: Banking malware installed from a phishing SMS
+kind: attack
+pattern: A text says a parcel is waiting and links to an APK. The app is installed from the file, reads SMS to steal one-time codes and sends SMS to spread, as FluBot did.
+references: [https://www.ncsc.gov.uk/guidance/flubot-guidance-for-text-message-scam]
+events:
+  - {tag: APP_INVENTORY, change: baseline, package_name: com.example.parceltrack, installer_package: null, system_app: false,
+     launcher_visible: true}
+  - {tag: APP_OP_USED, package_name: com.example.parceltrack, app_op: RECEIVE_SMS, app_op_mode: allow, background_access: true,
+     last_access_time: "2026-01-02T03:10:00Z", installer_package: null, system_app: false}
+  - {tag: APP_OP_USED, package_name: com.example.parceltrack, app_op: SEND_SMS, app_op_mode: allow, background_access: true,
+     last_access_time: "2026-01-02T03:11:00Z", installer_package: null, system_app: false}
+expect: [farero_appop_sideloaded_sms]

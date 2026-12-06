@@ -2,7 +2,7 @@
 
 This file is made by `scripts/validate.py`. Do not edit it by hand.
 
-The corpus in [tests/corpus/](../tests/corpus/) has 11 attack scenarios and 3 normal phones. Each scenario is a list of events written by hand from public reports. It holds no data from a real person. The script runs the 30 device rules on each scenario with the same matcher as the phone and as `hunt.py`.
+The corpus in [tests/corpus/](../tests/corpus/) has 12 attack scenarios and 3 normal phones. Each scenario is a list of events written by hand from public reports. It holds no data from a real person. The script runs the 31 device rules on each scenario with the same matcher as the phone and as `hunt.py`.
 
 How to read the table:
 
@@ -42,6 +42,7 @@ How to read the table:
 | `farero_crash_system_server`<br>Core Android service crashed | low | attack_exploit_traces | - | - |
 | `farero_app_known_bad_apk`<br>Installed app is a known-bad APK | high | attack_known_bad_apk | - | - |
 | `farero_app_feed_apk`<br>Installed app matches an APK hash from your threat feed | high | attack_feed_indicators | - | - |
+| `farero_appop_sideloaded_sms`<br>App not from a store read or sent SMS | high | attack_smishing_banker | - | - |
 
 ## Scenarios
 
@@ -124,6 +125,13 @@ Spy app installed from an APK file with the package installer. The APK is opened
 - Gap, `farero_app_sideloaded_admin`: The rule asks for no installer. An install from a file has the package installer as installer. The app's Hunt list catches it (not a store), the rule does not.
 - Gap, `farero_appop_sideloaded_mic_camera`: Same cause.
 - Source: <https://developer.android.com/reference/android/content/pm/InstallSourceInfo>
+
+### attack_smishing_banker (attack)
+
+Banking malware installed from a phishing SMS. A text says a parcel is waiting and links to an APK. The app is installed from the file, reads SMS to steal one-time codes and sends SMS to spread, as FluBot did.
+
+- Events: 3. Rules that fire: `farero_appop_sideloaded_sms`.
+- Source: <https://www.ncsc.gov.uk/guidance/flubot-guidance-for-text-message-scam>
 
 ### benign_developer_phone (benign)
 

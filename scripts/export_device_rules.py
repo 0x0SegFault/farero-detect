@@ -62,6 +62,7 @@ DEVICE_RULES = {
     "9c1e5a7b-3f2d-4c8e-a6b4-5d7f9e1a3c5b": "farero_crash_system_server",
     "4b2d6f8a-1c3e-4a5b-9d7f-2e4a6c8b0d1f": "farero_app_known_bad_apk",
     "8e0a2c4f-6b1d-4f3e-a5c7-9b1d3f5e7a9c": "farero_app_feed_apk",
+    "7c086a97-55f1-41eb-a525-79ed09eb1184": "farero_appop_sideloaded_sms",
 }
 FORMAT_VERSION = "0.2.0"
 UNITS = {"s": 1, "m": 60, "h": 3600, "d": 86400}

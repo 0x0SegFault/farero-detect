@@ -1,0 +1,40 @@
+title: App not from a store read or sent SMS
+id: 7c086a97-55f1-41eb-a525-79ed09eb1184
+status: experimental
+description: |
+  An app with no known installer (installed by adb or from a file) read, received or sent SMS.
+  What: Android keeps the last time each app used SMS (app-ops). This app did not come from a store and used SMS.
+  Why it matters: smishing (a phishing SMS) often leads to an APK file. Banking malware and stalkerware installed this way read SMS to steal one-time codes, and some send SMS to spread to your contacts.
+  Check: Settings > Apps > the app > Permissions > SMS. Is this your messaging app? If not, do not open it again, and ask for help before you remove it.
+references:
+  - https://developer.android.com/reference/android/app/AppOpsManager
+  - https://attack.mitre.org/techniques/T1636/004/
+  - https://attack.mitre.org/techniques/T1582/
+  - https://www.ncsc.gov.uk/guidance/flubot-guidance-for-text-message-scam
+author: CabaneLab
+date: 2026-12-06
+logsource:
+  product: android
+  service: app_ops
+detection:
+  selection:
+    app_op:
+      - READ_SMS
+      - RECEIVE_SMS
+      - SEND_SMS
+      - RECEIVE_MMS
+      - READ_ICC_SMS
+    installer_package: null
+    system_app: false
+  condition: selection
+fields:
+  - package_name
+  - app_op
+  - last_access_time
+falsepositives:
+  - An SMS app that the owner installed on purpose from an APK file.
+level: high
+tags:
+  - attack.collection
+  - attack.t1636.004
+  - attack.t1582

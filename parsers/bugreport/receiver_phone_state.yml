@@ -1,0 +1,12 @@
+id: bugreport_receiver_phone_state
+title: Apps that receive call state changes
+description: >
+  Apps with a receiver for android.intent.action.PHONE_STATE in the receiver table of the package manager.
+  Android wakes the app for this event, also when the app is not open. Banking malware and
+  stalkerware use it to see or record calls. Fills call_receiver.
+section: "DUMP OF SERVICE package:"
+kind: set
+name: call_receivers
+block: {start: '^      android\.intent\.action\.PHONE_STATE:\s*$', end: '^ {0,6}\S'}
+item: '^\s+[0-9a-f]+ ([A-Za-z0-9_.]+)/'
+files: {bugreport: main, androidqf: dumpsys.txt}

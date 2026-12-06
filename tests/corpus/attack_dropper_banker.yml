@@ -1,0 +1,11 @@
+id: attack_dropper_banker
+title: Dropper installs a banking trojan that reads SMS and watches calls
+kind: attack
+pattern: A "PDF reader" from a link asks for the right to install apps, then installs a second app. The second app receives incoming SMS to steal login codes and watches calls, as Anatsa and SharkBot droppers did.
+references: [https://www.threatfabric.com/blogs, https://docs.mvt.re/en/latest/android/methodology/]
+events:
+  - {tag: APP_INVENTORY, change: baseline, package_name: com.example.pdfview, installer_package: null, system_app: false,
+     launcher_visible: true, install_apps: true}
+  - {tag: APP_INVENTORY, change: baseline, package_name: com.example.update, installer_package: null, system_app: false,
+     launcher_visible: false, sms_receiver: true, call_receiver: true}
+expect: [farero_app_sideloaded_install_apps, farero_app_sideloaded_sms_receiver, farero_app_sideloaded_call_receiver]

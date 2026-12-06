@@ -18,6 +18,9 @@ lookups:
   device_admin: device_admins
   accessibility_service: accessibility_services
   notification_listener: notification_listeners
+  sms_receiver: sms_receivers
+  call_receiver: call_receivers
+  install_apps: install_apps
 emit:
   tag: APP_INVENTORY
   category: package

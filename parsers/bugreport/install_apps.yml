@@ -1,0 +1,12 @@
+id: bugreport_install_apps
+title: Apps that ask to install other apps
+description: >
+  Apps that ask for the "install unknown apps" right (REQUEST_INSTALL_PACKAGES), from the
+  app-op permission list of the package manager. A dropper uses it to install the real
+  malware after the first app looks harmless. Fills install_apps.
+section: "DUMP OF SERVICE package:"
+kind: set
+name: install_apps
+block: {start: '^  AppOp Permission android\.permission\.REQUEST_INSTALL_PACKAGES:\s*$', end: '^ {0,3}\S'}
+item: '^\s+([A-Za-z0-9_.]+)\s*$'
+files: {bugreport: main, androidqf: dumpsys.txt}

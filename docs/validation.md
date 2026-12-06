@@ -2,7 +2,7 @@
 
 This file is made by `scripts/validate.py`. Do not edit it by hand.
 
-The corpus in [tests/corpus/](../tests/corpus/) has 13 attack scenarios and 3 normal phones. Each scenario is a list of events written by hand from public reports. It holds no data from a real person. The script runs the 33 device rules on each scenario with the same matcher as the phone and as `hunt.py`.
+The corpus in [tests/corpus/](../tests/corpus/) has 14 attack scenarios and 3 normal phones. Each scenario is a list of events written by hand from public reports. It holds no data from a real person. The script runs the 36 device rules on each scenario with the same matcher as the phone and as `hunt.py`.
 
 How to read the table:
 
@@ -25,6 +25,9 @@ How to read the table:
 | `farero_app_hidden_accessibility`<br>Hidden app with an enabled accessibility service | medium | attack_hidden_spy_powers | - | - |
 | `farero_app_sideloaded_admin`<br>Sideloaded app is an active device admin | medium | attack_hidden_spy_powers | attack_sideload_by_file | benign_work_phone |
 | `farero_posture_adb_enabled`<br>USB debugging is enabled | low | attack_adb_left_on | - | benign_developer_phone |
+| `farero_app_sideloaded_install_apps`<br>App from outside a store can install other apps | low | attack_dropper_banker | - | - |
+| `farero_app_sideloaded_call_receiver`<br>App from outside a store watches calls | low | attack_dropper_banker | - | - |
+| `farero_app_sideloaded_sms_receiver`<br>App from outside a store receives incoming SMS | medium | attack_dropper_banker | - | - |
 | `farero_posture_patch_outdated`<br>Security patch is more than 6 months old | medium | attack_old_patch_media_exploit | - | - |
 | `farero_crash_tombstone_system`<br>A system process crashed (crash file) | low | attack_old_patch_media_exploit | - | - |
 | `farero_dns_feed_domain`<br>DNS lookup of a domain from a threat-intel feed | high | attack_feed_indicators | - | - |
@@ -75,6 +78,14 @@ Bug report shows a sideloaded app that recorded in the background. Stalkerware r
 
 - Events: 2. Rules that fire: `farero_appop_background_mic_camera`, `farero_appop_sideloaded_mic_camera`.
 - Source: <https://developer.android.com/reference/android/app/AppOpsManager>
+
+### attack_dropper_banker (attack)
+
+Dropper installs a banking trojan that reads SMS and watches calls. A "PDF reader" from a link asks for the right to install apps, then installs a second app. The second app receives incoming SMS to steal login codes and watches calls, as Anatsa and SharkBot droppers did.
+
+- Events: 2. Rules that fire: `farero_app_sideloaded_call_receiver`, `farero_app_sideloaded_install_apps`, `farero_app_sideloaded_sms_receiver`.
+- Source: <https://www.threatfabric.com/blogs>
+- Source: <https://docs.mvt.re/en/latest/android/methodology/>
 
 ### attack_exploit_traces (attack)
 
@@ -153,9 +164,9 @@ A developer's phone. USB debugging is on. The owner installs a camera app they b
 
 ### benign_personal_phone (benign)
 
-A normal personal phone. Apps from Google Play and F-Droid, a game that crashed, a password manager with accessibility, a call app that uses the microphone in the background, one restart, two wrong PINs.
+A normal personal phone. Apps from Google Play and F-Droid, an SMS app and an app store from F-Droid, a game that crashed, a password manager with accessibility, a call app that uses the microphone in the background, one restart, two wrong PINs.
 
-- Events: 11. Rules that fire: `farero_appop_background_mic_camera`.
+- Events: 13. Rules that fire: `farero_appop_background_mic_camera`.
 - False positive, `farero_appop_background_mic_camera`: A call app records in the background during calls. The rule is low level for this reason.
 
 ### benign_work_phone (benign)

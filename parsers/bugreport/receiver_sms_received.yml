@@ -1,0 +1,12 @@
+id: bugreport_receiver_sms_received
+title: Apps that receive incoming SMS
+description: >
+  Apps with a receiver for android.provider.Telephony.SMS_RECEIVED in the receiver table of the package manager.
+  Android wakes the app for this event, also when the app is not open. Banking malware and
+  stalkerware use it to read SMS codes. Fills sms_receiver.
+section: "DUMP OF SERVICE package:"
+kind: set
+name: sms_receivers
+block: {start: '^      android\.provider\.Telephony\.SMS_RECEIVED:\s*$', end: '^ {0,6}\S'}
+item: '^\s+[0-9a-f]+ ([A-Za-z0-9_.]+)/'
+files: {bugreport: main, androidqf: dumpsys.txt}

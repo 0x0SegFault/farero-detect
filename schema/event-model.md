@@ -167,6 +167,9 @@ Only the fields specific to each `tag` are listed; every event also carries the 
 | `accessibility_service` | boolean | The app has an **enabled** accessibility service. |
 | `device_admin` | boolean | The app is an active device admin. |
 | `notification_listener` | boolean or null | The app has notification access. Null if unknown. |
+| `sms_receiver` | boolean or null | The app has a receiver for incoming SMS. Null if unknown. |
+| `call_receiver` | boolean or null | The app has a receiver for call events. Null if unknown. |
+| `install_apps` | boolean or null | The app asks for the right to install other apps (REQUEST_INSTALL_PACKAGES). Null if unknown. |
 | `input_method` | boolean | The app is an enabled keyboard. |
 | `permissions` | array of string | Sensitive permissions the app asks for, short names: `READ_SMS`, `RECORD_AUDIO`, `ACCESS_FINE_LOCATION`, `READ_CALL_LOG`, `CAMERA`, `REQUEST_INSTALL_PACKAGES`, `SYSTEM_ALERT_WINDOW`, `BIND_ACCESSIBILITY_SERVICE`, `QUERY_ALL_PACKAGES`, `READ_CONTACTS`, `PACKAGE_USAGE_STATS`, `MANAGE_EXTERNAL_STORAGE`. |
 

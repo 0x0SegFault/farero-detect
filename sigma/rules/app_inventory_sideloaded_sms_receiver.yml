@@ -1,0 +1,34 @@
+title: App from outside a store receives incoming SMS
+id: 76f1c902-d596-4330-984d-212d9f16f84c
+status: experimental
+description: |
+  An app that was not installed from an app store has a receiver for incoming SMS.
+  What: Android wakes the app each time an SMS arrives, also when the app is not open.
+  Why it matters: banking malware spread by phishing SMS (FluBot, SharkBot, Anatsa) reads incoming SMS to steal login codes. Stalkerware uses it to copy messages.
+  Check: is this your SMS app, or an app you installed on purpose from a file? If not, ask for help before you remove it.
+references:
+  - https://attack.mitre.org/techniques/T1636/004/
+  - https://docs.mvt.re/en/latest/android/methodology/
+author: CabaneLab
+date: 2026-12-06
+logsource:
+  product: android
+  service: app_inventory
+detection:
+  selection:
+    installer_package: null
+    sms_receiver: true
+    system_app: false
+  filter_removed:
+    change: removed
+  condition: selection and not filter_removed
+fields:
+  - package_name
+  - app_label
+  - first_install_time
+falsepositives:
+  - An SMS app that the owner installed from a downloaded APK file.
+level: medium
+tags:
+  - attack.collection
+  - attack.t1636.004

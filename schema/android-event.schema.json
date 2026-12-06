@@ -78,6 +78,9 @@
     "accessibility_service": { "type": "boolean", "description": "The app has an enabled accessibility service." },
     "device_admin": { "type": "boolean", "description": "The app is an active device admin." },
     "notification_listener": { "type": ["boolean", "null"], "description": "The app has notification access. Null if unknown." },
+    "sms_receiver": { "type": ["boolean", "null"], "description": "The app has a receiver for incoming SMS (SMS_RECEIVED or SMS_DELIVER). Null if unknown." },
+    "call_receiver": { "type": ["boolean", "null"], "description": "The app has a receiver for call events (PHONE_STATE or NEW_OUTGOING_CALL). Null if unknown." },
+    "install_apps": { "type": ["boolean", "null"], "description": "The app asks for the right to install other apps (REQUEST_INSTALL_PACKAGES). Null if unknown." },
     "input_method": { "type": "boolean", "description": "The app is an enabled keyboard." },
     "permissions": { "type": "array", "items": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" }, "description": "Sensitive permissions the app asks for, short names (READ_SMS, RECORD_AUDIO, ...)." },
 

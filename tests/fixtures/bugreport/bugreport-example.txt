@@ -68,6 +68,19 @@ DUMP OF SERVICE notification:
     Live notification listeners (0):
 -------------------------------------------------------------------------------
 DUMP OF SERVICE package:
+Receiver Resolver Table:
+  Non-Data Actions:
+      android.provider.Telephony.SMS_RECEIVED:
+        1a2b3c com.example.helper/.SmsIn
+      android.intent.action.PHONE_STATE:
+        4d5e6f com.example.helper/.CallIn
+      android.intent.action.BOOT_COMPLETED:
+        7a8b9c com.example.notes/.Boot
+
+AppOp Permissions:
+  AppOp Permission android.permission.REQUEST_INSTALL_PACKAGES:
+    com.example.helper
+
 Packages:
   Package [com.example.helper] (1a2b3c):
     userId=10123

@@ -64,6 +64,9 @@ transformations:
       last_access_time: farero.app_op.last_access
       background_access: farero.app_op.background
       crash_tag: farero.crash.tag
+      sms_receiver: farero.app.sms_receiver
+      call_receiver: farero.app.call_receiver
+      install_apps: farero.app.install_apps
       system_process: farero.crash.system_process
       crash_signal: farero.crash.signal
       crash_code: farero.crash.code

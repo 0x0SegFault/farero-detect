@@ -6,3 +6,4 @@ pysigma-backend-splunk==3.0.1
 pysigma-backend-elasticsearch==2.2.0
 check-jsonschema==0.40.0
 pytest==9.2.0
+cryptography==50.0.0

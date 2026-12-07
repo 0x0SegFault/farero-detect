@@ -69,7 +69,9 @@ scripts/
   import_vulns.py           refreshes iocs/android-vulns.json (Android bulletins + CISA KEV)
   import_misp.py            MISP events / restSearch / feed dir -> IOC pack
   hunt.py                   reference engine: parsers, rules and IOCs on a bug report (tests)
+  verify_attestation.py     checks a key attestation chain from Farero's boot check
   validate.py               runs the rules on the test corpus, writes docs/validation.md
+attestation/google-roots.json  Google key attestation roots (from android.googleapis.com)
 parsers/                    YAML parsers: bug report / AndroidQF -> event-model events
 sigma/
   taxonomy.md               the Android Sigma logsource (for upstream SigmaHQ)
@@ -149,10 +151,29 @@ python3 scripts/hunt.py bugreport.zip --iocs my-iocs.json     # with your own in
 Decrypt a `.zip.age` archive first. A bug report has no security log and no network log. How to write a parser:
 [parsers/README.md](parsers/README.md).
 
+## Check how a phone started (key attestation)
+
+In farero-collector, **Hunt > Boot check** asks the secure hardware of the phone to sign a
+record of how the phone started: verified boot state, bootloader lock, the key of the
+system that booted and the patch levels. A hacked Android cannot change this record. Give
+the person a code, ask them to type it in the app and share the file, then check it here:
+
+```sh
+python3 scripts/verify_attestation.py farero-attestation.pem --challenge 7KQ2-93LD
+```
+
+The script checks that each certificate is signed by the next one, that the chain ends at a
+Google root, that Google did not revoke a certificate (it downloads Google's list; use
+`--offline` to skip), that the record comes from secure hardware, that the challenge is your
+code, and that boot is verified and the bootloader locked. It needs `cryptography`.
+A phone that passes can still have a hacked app or a hacked Android that runs after boot:
+this check is about the system that booted, not about all that runs on it.
+`--update-roots` downloads the Google roots again.
+
 ## Rules for the phone
 
 ```sh
-python3 scripts/export_device_rules.py --collector ../farero-collector   # writes the 3 assets
+python3 scripts/export_device_rules.py --collector ../farero-collector   # writes the assets
 python3 scripts/export_device_rules.py --check ../farero-collector/app/src/main/assets/farero-rules.json \
     --check-iocs ../farero-collector/app/src/main/assets/farero-iocs.json
 python3 -m pytest tests                                                   # needs pytest and PyYAML

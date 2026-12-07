@@ -357,7 +357,7 @@ def main() -> int:
     ap.add_argument("--iocs-out", metavar="FILE", help="write farero-iocs.json here")
     ap.add_argument("--parsers-out", metavar="FILE", help="write farero-parsers.json here")
     ap.add_argument("--collector", metavar="DIR",
-                    help="farero-collector checkout: write the files to its app/src/main/assets/ (rules, IOCs, parsers, MVT indicators, feed presets)")
+                    help="farero-collector checkout: write the files to its app/src/main/assets/ (rules, IOCs, parsers, MVT indicators, feed presets, attestation roots)")
     ap.add_argument("--check", metavar="FILE",
                     help="compare with an existing farero-rules.json (source_ref is ignored); exit 1 on drift")
     ap.add_argument("--check-iocs", metavar="FILE",
@@ -408,6 +408,9 @@ def main() -> int:
         _write(assets / "farero-feed-presets.json", presets, compact=False)
         vulns = json.loads((pathlib.Path(__file__).resolve().parent.parent / "iocs" / "android-vulns.json").read_text(encoding="utf-8"))
         _write(assets / "farero-vulns.json", vulns, compact=True)
+        # Google key attestation roots: the phone checks its own chain against them.
+        roots = json.loads((pathlib.Path(__file__).resolve().parent.parent / "attestation" / "google-roots.json").read_text(encoding="utf-8"))
+        _write(assets / "farero-attestation-roots.json", roots, compact=False)
     if parsers_out:
         _write(pathlib.Path(parsers_out), parsers)
     if rules_out:

@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: EUPL-1.2
+id: intrusion_crypto_self_test_completed
+title: CRYPTO_SELF_TEST_COMPLETED (intrusion log)
+description: 'Android 16 Advanced Protection intrusion log: JSON lines, one record per line. Field names
+  as in the records that MVT reads (mvt-project/mvt, intrusion_logs modules).'
+kind: ndjson
+files:
+  intrusion_log: '*.txt'
+select: security_event
+has: crypto_self_test_completed
+fields:
+  timestamp:
+    path: event_time
+    type: epoch_ns
+  outcome:
+    # An object with "success", or a bare 1 or 0 (both shapes are seen by MVT).
+    path: [crypto_self_test_completed.success, crypto_self_test_completed]
+    type: outcome
+emit:
+  tag: CRYPTO_SELF_TEST_COMPLETED
+  category: crypto

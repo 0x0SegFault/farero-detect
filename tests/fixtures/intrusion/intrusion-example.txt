@@ -9,4 +9,10 @@
 {"connect_event": {"event_time": 1767348161000, "ip_address": "c2.example.com/192.0.2.10", "port": 443, "package_name": "com.example.sync"}}
 {"connect_event": {"event_time": 1767348162000, "ip_address": "ip6-localhost/::1", "port": 5037, "package_name": "com.example.sync"}}
 {"dns_event": {"event_time": 1767348160000, "hostname": "C2.Example.COM.", "ip_addresses": ["/192.0.2.10", "0.0.0.0"], "package_name": "com.example.sync"}}
+{"security_event": {"event_id": 0, "event_time": 1767348170000000000, "bluetooth_connection": {"addr": "XX:XX:XX:XX:53:01", "success": false, "reason": "example"}}}
+{"security_event": {"event_id": 0, "event_time": 1767348171000000000, "key_integrity_violation": {"key_id": "example_key", "uid": 10123}}}
+{"security_event": {"event_id": 0, "event_time": 1767348172000000000, "crypto_self_test_completed": 1}}
+{"security_event": {"event_id": 0, "event_time": 1767348173000000000, "crypto_self_test_completed": {"success": false}}}
+{"security_event": {"event_id": 0, "event_time": 1767348174000000000, "crypto_self_test_completed": {"note": "no result"}}}
+{"security_event": {"event_id": 0, "event_time": 1767348175000000000, "logging_stopped": {}}}
 not json

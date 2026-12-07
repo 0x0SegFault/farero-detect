@@ -280,6 +280,9 @@ def block_lines(lines: list, block: dict | None) -> list:
 
 
 def convert(spec: dict, raw):
+    # An object is never a value, and a list only for ip_list.
+    if isinstance(raw, dict) or (isinstance(raw, list) and spec.get("type") != "ip_list"):
+        return None
     if raw is None or raw in spec.get("null_if", []):
         return None
     kind = spec.get("type", "str")

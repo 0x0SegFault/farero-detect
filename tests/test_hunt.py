@@ -265,6 +265,12 @@ def test_intrusion_log_text_file(br):
     assert boot["verified_boot_state"] == "orange" and boot["timestamp"] == "2026-01-02T10:00:00Z"
     assert next(e for e in ev if e["tag"] == "KEYGUARD_DISMISS_AUTH_ATTEMPT")["outcome"] == "failure"
     assert next(e for e in ev if e["tag"] == "APP_PROCESS_START")["process_name"] == "com.example.sync"
+    bt = next(e for e in ev if e["tag"] == "BLUETOOTH_CONNECTION")
+    assert bt["address"] == "XX:XX:XX:XX:53:01" and bt["outcome"] == "failure"
+    assert next(e for e in ev if e["tag"] == "KEY_INTEGRITY_VIOLATION")["key_alias"] == "example_key"
+    # A bare 1 is a pass, an object with success false a failure, an object with no result has no outcome.
+    assert [e.get("outcome") for e in ev if e["tag"] == "CRYPTO_SELF_TEST_COMPLETED"] == ["success", "failure", None]
+    assert "LOGGING_STOPPED" in tags
 
 
 def test_intrusion_log_events_follow_the_schema_and_fire_rules(br):
@@ -275,7 +281,8 @@ def test_intrusion_log_events_follow_the_schema_and_fire_rules(br):
         jsonschema.validate(e, schema)
     pack = {"lists": {"farero_stalkerware_domain": {"type": "domain", "entries": {"example.com": "ExampleSpy"}}}}
     fired = {a["rule_id"] for a in br.hunt(ev, br.default_rules(), pack)}
-    assert {"farero_cert_authority_installed", "farero_verified_boot_not_green", "farero_dns_stalkerware_domain"} <= fired
+    assert {"farero_cert_authority_installed", "farero_verified_boot_not_green", "farero_dns_stalkerware_domain",
+            "farero_key_integrity_violation", "farero_crypto_self_test_failed", "farero_logging_stopped"} <= fired
 
 
 def test_intrusion_log_zip_and_folder(br, tmp_path):

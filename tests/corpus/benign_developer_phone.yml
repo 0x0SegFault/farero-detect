@@ -1,9 +1,11 @@
 id: benign_developer_phone
 title: A developer's phone
 kind: benign
-pattern: USB debugging is on. The owner installs a camera app they build with adb. A vendor service crashes on a null pointer twice, and the owner stops a service on purpose with kill.
+pattern: USB debugging is on. A USB keyboard is plugged into the phone. The owner installs a camera app they build with adb. A vendor service crashes on a null pointer twice, and the owner stops a service on purpose with kill.
 events:
   - {tag: DEVICE_POSTURE, adb_enabled: true, developer_options: true}
+  - {tag: USB_DEVICE, source: bugreport, usb_source: logcat, usb_vidpid: "046d:c31c", usb_vendor_id: "046d", usb_product_id: c31c,
+     usb_manufacturer: Example, usb_product: Example Keyboard, usb_version: "64.00", usb_log_time: "01-02 09:00:00"}
   - {tag: APP_INVENTORY, change: new, package_name: com.example.mycamera, installer_package: null, initiating_package: com.android.shell, system_app: false, launcher_visible: true}
   - {tag: SYSTEM_CRASH, source: dropbox, timestamp: "2026-01-02T10:00:00Z", crash_tag: SYSTEM_TOMBSTONE, process_name: vendor.example.sensors,
      uid: 1000, system_process: true, crash_signal: SIGSEGV, crash_code: SEGV_MAPERR, crash_cause: "null pointer dereference", crash_memory_error: false,
@@ -17,5 +19,6 @@ events:
   - {tag: APP_OP_USED, package_name: com.example.mycamera, app_op: CAMERA, app_op_mode: allow, background_access: false,
      last_access_time: "2026-01-02T12:00:00Z", installer_package: null, system_app: false}
 known_fp:
+  farero_usb_device_connected: The owner plugs a USB keyboard into the phone.
   farero_posture_adb_enabled: The owner uses adb on purpose.
   farero_appop_sideloaded_mic_camera: The owner installed the app by adb on purpose.

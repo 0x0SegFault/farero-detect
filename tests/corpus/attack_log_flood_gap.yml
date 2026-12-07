@@ -1,0 +1,8 @@
+id: attack_log_flood_gap
+title: Farero is stopped while the phone is in other hands, and the log loses events
+kind: attack
+pattern: A person with the phone force-stops Farero or floods the security log, so Android drops the events of that time. When Farero reads the log again, the event numbers jump.
+references: [https://developer.android.com/reference/android/app/admin/SecurityLog.SecurityEvent#getId()]
+events:
+  - {tag: SECURITY_LOG_GAP, source: security_log, log_missing_events: 412, log_first_id_after: 1830}
+expect: [farero_security_log_gap]

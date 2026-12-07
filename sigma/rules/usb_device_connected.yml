@@ -1,0 +1,30 @@
+title: USB device connected to the phone
+id: 8163f85b-2f6e-4a4f-bf8d-4ff26cb02683
+status: experimental
+description: |
+  A USB device connected to the phone, with the phone as the USB host (a keyboard, a USB stick, a hub, an adapter, or a forensic tool).
+  What: a charger or a computer does not make this line; a device plugged into the phone does.
+  Why it matters: forensic tools connect to the phone as USB devices to unlock it or to copy data. The kernel log from before a restart also shows devices that connected just before a crash.
+  Check: do you know every device on this list? Was the phone out of your hands at that time?
+references:
+  - https://www.amnesty.org/fr/wp-content/uploads/2025/03/EUR7091182025ENGLISH.pdf
+author: CabaneLab
+date: 2026-12-07
+logsource:
+  product: android
+  service: usb_devices
+detection:
+  selection:
+    tag: USB_DEVICE
+  condition: selection
+fields:
+  - usb_vendor_id
+  - usb_product_id
+  - usb_product
+  - usb_source
+falsepositives:
+  - A USB keyboard, stick, hub or adapter that the owner uses with the phone.
+level: low
+tags:
+  - attack.initial-access
+  - attack.t1461

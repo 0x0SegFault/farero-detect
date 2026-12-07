@@ -2,7 +2,7 @@
 
 This file is made by `scripts/validate.py`. Do not edit it by hand.
 
-The corpus in [tests/corpus/](../tests/corpus/) has 21 attack scenarios and 3 normal phones. Each scenario is a list of events written by hand from public reports. It holds no data from a real person. The script runs the 57 device rules on each scenario with the same matcher as the phone and as `hunt.py`.
+The corpus in [tests/corpus/](../tests/corpus/) has 23 attack scenarios and 3 normal phones. Each scenario is a list of events written by hand from public reports. It holds no data from a real person. The script runs the 61 device rules on each scenario with the same matcher as the phone and as `hunt.py`.
 
 How to read the table:
 
@@ -69,6 +69,10 @@ How to read the table:
 | `farero_app_sideloaded_default_sms`<br>The default SMS app is not from a store | medium | attack_overlay_banker | - | - |
 | `farero_app_installer_spoofed`<br>App says it came from a store, but it was installed over USB (adb) | high | attack_fake_apps | - | - |
 | `farero_app_impersonation`<br>App uses the name of a well-known app | high | attack_fake_apps | - | - |
+| `farero_usb_emulated_version`<br>USB device with the version 12.34 (sign of an emulated device) | high | attack_usb_exploit_chain | - | - |
+| `farero_usb_exploit_chain_device`<br>USB device of a kind used in a known USB exploit chain | medium | attack_usb_exploit_chain | - | - |
+| `farero_usb_device_connected`<br>USB device connected to the phone | low | attack_usb_exploit_chain | - | benign_developer_phone |
+| `farero_security_log_gap`<br>Security-log events were lost | medium | attack_log_flood_gap | - | - |
 
 ## Scenarios
 
@@ -160,6 +164,13 @@ Known stalkerware on the phone, calling home. A partner installs a commercial st
 - Events: 4. Rules that fire: `farero_app_stalkerware_package`, `farero_connect_stalkerware_ip`, `farero_dns_stalkerware_domain`, `farero_pkg_install_stalkerware`.
 - Source: <https://github.com/AssoEchap/stalkerware-indicators>
 
+### attack_log_flood_gap (attack)
+
+Farero is stopped while the phone is in other hands, and the log loses events. A person with the phone force-stops Farero or floods the security log, so Android drops the events of that time. When Farero reads the log again, the event numbers jump.
+
+- Events: 1. Rules that fire: `farero_security_log_gap`.
+- Source: <https://developer.android.com/reference/android/app/admin/SecurityLog.SecurityEvent#getId()>
+
 ### attack_nfc_relay (attack)
 
 NFC relay app that acts as a bank card. A fake bank app from a link, built on an NFC relay tool, has a host card emulation service. The same app reads the victim's card when the victim holds it on the phone, and plays a card on the attacker's phone, as NGate did in 2024.
@@ -222,6 +233,13 @@ Typing into the phone with a fake keyboard (USB and Bluetooth). A person plugs a
 - Source: <https://nvd.nist.gov/vuln/detail/CVE-2023-45866>
 - Source: <https://attack.mitre.org/techniques/T1461/>
 
+### attack_usb_exploit_chain (attack)
+
+Forensic tool emulates USB devices to unlock the phone. The phone is taken. A dongle emulates a hub, a webcam, sound cards and a mouse with version 12.34, to exploit bugs in the USB drivers, then the phone restarts. The bug report shows the devices in the system log and in the kernel log from before the restart, as Amnesty found in Serbia (2024).
+
+- Events: 3. Rules that fire: `farero_usb_device_connected`, `farero_usb_emulated_version`, `farero_usb_exploit_chain_device`.
+- Source: <https://www.amnesty.org/fr/wp-content/uploads/2025/03/EUR7091182025ENGLISH.pdf>
+
 ### attack_zero_click_messaging (attack)
 
 Zero-click exploit tries through a message and a media file. A crafted message reaches the messaging app, and a crafted media file reaches the media services. The exploit fails a few times before it works. Each failed try crashes the target with a memory-safety error. On a phone with memory tagging (MTE), the hardware stops one try.
@@ -233,9 +251,10 @@ Zero-click exploit tries through a message and a media file. A crafted message r
 
 ### benign_developer_phone (benign)
 
-A developer's phone. USB debugging is on. The owner installs a camera app they build with adb. A vendor service crashes on a null pointer twice, and the owner stops a service on purpose with kill.
+A developer's phone. USB debugging is on. A USB keyboard is plugged into the phone. The owner installs a camera app they build with adb. A vendor service crashes on a null pointer twice, and the owner stops a service on purpose with kill.
 
-- Events: 6. Rules that fire: `farero_appop_sideloaded_mic_camera`, `farero_posture_adb_enabled`.
+- Events: 7. Rules that fire: `farero_appop_sideloaded_mic_camera`, `farero_posture_adb_enabled`, `farero_usb_device_connected`.
+- False positive, `farero_usb_device_connected`: The owner plugs a USB keyboard into the phone.
 - False positive, `farero_posture_adb_enabled`: The owner uses adb on purpose.
 - False positive, `farero_appop_sideloaded_mic_camera`: The owner installed the app by adb on purpose.
 

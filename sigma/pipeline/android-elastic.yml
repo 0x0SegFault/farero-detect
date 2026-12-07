@@ -85,6 +85,16 @@ transformations:
       input_vendor: farero.input.vendor
       input_product: farero.input.product
       keyboard: farero.input.keyboard
+      usb_vidpid: farero.usb.vidpid
+      log_missing_events: farero.log.missing_events
+      log_first_id_after: farero.log.first_id_after
+      usb_vendor_id: farero.usb.vendor_id
+      usb_product_id: farero.usb.product_id
+      usb_manufacturer: farero.usb.manufacturer
+      usb_product: farero.usb.product
+      usb_version: farero.usb.version
+      usb_source: farero.usb.source
+      usb_log_time: farero.usb.log_time
       exploited_fixes_missing: farero.posture.exploited_fixes_missing
       exploited_fixes_missing_count: farero.posture.exploited_fixes_missing_count
       exploited_fixes_missing_cves: farero.posture.exploited_fixes_missing_cves
@@ -209,3 +219,12 @@ transformations:
       - type: logsource
         product: android
         service: input_devices
+  - id: farero_android_source_usb_devices
+    type: add_condition
+    conditions:
+      farero.source: bugreport
+      farero.tag: USB_DEVICE
+    rule_conditions:
+      - type: logsource
+        product: android
+        service: usb_devices

@@ -1,0 +1,28 @@
+title: Security-log events were lost
+id: 78c00e95-0781-4d76-b356-ba7770fcaa90
+status: experimental
+description: |
+  Android dropped security-log events before Farero took them: the event numbers jump.
+  What: Android keeps the events for Farero only for a time. It drops the oldest when Farero does not take them: Farero was stopped or killed, or the phone made very many events in a short time.
+  Why it matters: a person who wants to hide what they did can stop Farero, or flood the log, so that the events of that time are lost.
+  Check: was the phone out of your hands, or did Farero stop (look at the restarts and at "logging stopped")? Make a bug report soon: it keeps other traces of that time.
+references:
+  - https://developer.android.com/reference/android/app/admin/SecurityLog.SecurityEvent#getId()
+author: CabaneLab
+date: 2026-12-07
+logsource:
+  product: android
+  service: security_log
+detection:
+  selection:
+    tag: SECURITY_LOG_GAP
+  condition: selection
+fields:
+  - log_missing_events
+  - log_first_id_after
+falsepositives:
+  - Farero was force-stopped by the owner, or the phone was off for Farero for a long time while it made many events.
+level: medium
+tags:
+  - attack.defense-evasion
+  - attack.t1630

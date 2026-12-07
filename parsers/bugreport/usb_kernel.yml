@@ -1,0 +1,15 @@
+id: bugreport_usb_kernel
+title: USB devices connected to the phone (kernel log)
+description: >
+  One USB_DEVICE event per "New USB device found" line of the kernel log. The kernel writes
+  it when the phone, as USB host, finds a device. bcdDevice is the version from the device
+  descriptor (older kernels do not print it).
+section: KERNEL LOG
+kind: lines
+line: 'usb \S+: New USB device found, idVendor=([0-9a-f]{4}), idProduct=([0-9a-f]{4})(?:, bcdDevice=\s*([0-9a-f]+\.[0-9a-f]+))?'
+groups: [usb_vendor_id, usb_product_id, usb_version]
+files: {bugreport: main}
+emit:
+  tag: USB_DEVICE
+  category: system
+  set: {usb_source: kernel}

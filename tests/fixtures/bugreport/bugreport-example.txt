@@ -167,8 +167,18 @@ _id:12 name:adb_enabled pkg:android value:1 default:0 defaultSystemSet:true
 _id:30 name:auto_time pkg:android value:1 default:1 defaultSystemSet:true
 _id:41 name:development_settings_enabled pkg:com.android.settings value:1
 ------ 0.500s was the duration of 'DUMPSYS' ------
+------ SYSTEM LOG (logcat -v threadtime -v printable -v uid -d *:v) ------
+12-25 20:24:37.101 system  1501  1530 D UsbHostManager: USB device attached: vidpid 04f2:b071 mfg/product/ver/serial Video/Video Device/12.34/00001
+12-25 20:24:37.102 system  1501  1530 D UsbHostManager: hasAudio/HID/Storage: false/false/false
+12-25 20:25:02.410 system  1501  1530 D UsbHostManager: USB device attached: vidpid 0763:2012 mfg/product/ver/serial Sound/Sound Device/12.34/00001
+12-25 21:10:00.000 system  1501  1530 D UsbHostManager: USB device attached: vidpid 046d:c31c mfg/product/ver/serial Example/Example Keyboard/64.00/
+------ 0.100s was the duration of 'SYSTEM LOG' ------
+------ KERNEL LOG (logcat -b kernel -v threadtime -v printable -v uid -d *:v) ------
+12-25 21:10:00.000 root     0     0 I usb 1-1: New USB device found, idVendor=046d, idProduct=c31c, bcdDevice=64.00
+------ 0.010s was the duration of 'KERNEL LOG' ------
 ------ LAST KMSG (/sys/fs/pstore/console-ramoops-0) ------
 [  812.104311] usb 1-1: new high-speed USB device number 4 using xhci-hcd
+[  812.204311] usb 1-1: New USB device found, idVendor=04f2, idProduct=b071, bcdDevice=12.34
 [  812.991020] BUG: KASAN: slab-out-of-bounds in example_parse_format+0x1a4/0x3c0
 [  812.991100] Unable to handle kernel paging request at virtual address ffffff80deadbeef
 [  812.991200] Internal error: Oops: 96000006 [#1] PREEMPT SMP

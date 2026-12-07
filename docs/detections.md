@@ -134,6 +134,31 @@ lookups in the network log. Treat each hit as a sign to check.
 Next: a Chrome and WebView version below the fix of an exploited CVE, and a system
 process that contacts a domain never seen before.
 
+### Tamper checks
+
+| Rule id | Fires when | Level |
+|---|---|---|
+| `farero_security_log_gap` | The security-log event ids jump: Android dropped events before Farero took them (Farero stopped or killed, or a flood of events) | medium |
+
+`farero_logging_stopped` (above) fires when the security log is turned off.
+
+### USB devices (bug report)
+
+The phone writes a line when a USB device connects to it as USB host: in the system log
+(`USB device attached: vidpid ... mfg/product/ver/serial ...`) and in the kernel log
+(`New USB device found, idVendor=..., idProduct=..., bcdDevice=...`). Farero reads both, and
+the kernel log from before the last restart. Source: Amnesty International, Cellebrite USB
+exploit chain in Serbia ([EUR 70/9118/2025](https://www.amnesty.org/fr/wp-content/uploads/2025/03/EUR7091182025ENGLISH.pdf)).
+
+| Rule id | Fires when | Level |
+|---|---|---|
+| `farero_usb_emulated_version` | A USB device gives the version 12.34, as every device the forensic tool emulated did | high |
+| `farero_usb_exploit_chain_device` | A USB device with the vendor and product id of a device the exploit chain emulated | medium |
+| `farero_usb_device_connected` | Any USB device connected to the phone as host | low |
+
+Limits: the system log keeps hours, the kernel log less; the log time has no year, so the
+event time is the bug report time. The vendor and product pair is only in the system log.
+
 ### Banking malware, NFC relay, fake apps
 
 Live app scan and bug report (AndroidQF: from its `dumpsys.txt`). The impersonation rule

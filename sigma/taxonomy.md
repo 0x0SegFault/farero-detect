@@ -34,6 +34,7 @@ Where the events come from:
 | `crash_log` | Crash records and crash files from a bug report, or crash records read live from DropBox | None (bug report), or `READ_LOGS` granted with adb (live) |
 | `app_removed` | Apps the battery history saw removed, from a bug report | None (bug report) |
 | `input_devices` | Input devices (keyboards, touch, buttons) connected at the time of a bug report | None (bug report) |
+| `usb_devices` | USB devices that connected to the phone (phone as USB host), from the system log and the kernel logs of a bug report | None (bug report) |
 
 ### `category`
 Two generic Sigma categories select the DNS and connection events of `DevicePolicyManager`
@@ -69,6 +70,7 @@ v0.2 logsources, the event `tag`. So a rule does not need to repeat the tag.
 | `service: crash_log` | `bugreport` or `dropbox` | `SYSTEM_CRASH` |
 | `service: app_removed` | `bugreport` | `APP_REMOVED` |
 | `service: input_devices` | `bugreport` | `INPUT_DEVICE` |
+| `service: usb_devices` | `bugreport` | `USB_DEVICE` |
 
 ### Generic Sigma field names
 

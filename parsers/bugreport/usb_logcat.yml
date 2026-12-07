@@ -1,0 +1,17 @@
+id: bugreport_usb_logcat
+title: USB devices connected to the phone (system log)
+description: >
+  One USB_DEVICE event per "USB device attached" line of the system log (logcat). Android
+  writes this line when a USB device connects to the phone (the phone is the USB host:
+  a keyboard, a USB stick, a hub, or a forensic tool). The line has the vendor and product
+  ids, the names and the version from the device descriptor. The system log keeps hours,
+  not days. A device that connects again gives a line again.
+section: SYSTEM LOG
+kind: lines
+line: '^(\d\d-\d\d \d\d:\d\d:\d\d)\S*\s.*USB device attached: vidpid (([0-9a-f]{4}):([0-9a-f]{4})) mfg/product/ver/serial ([^/]*)/([^/]*)/([^/]*)/'
+groups: [usb_log_time, usb_vidpid, usb_vendor_id, usb_product_id, usb_manufacturer, usb_product, usb_version]
+files: {bugreport: main}
+emit:
+  tag: USB_DEVICE
+  category: system
+  set: {usb_source: logcat}

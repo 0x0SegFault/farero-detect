@@ -90,6 +90,12 @@ DEVICE_RULES = {
     "44c46e00-fa95-4115-b50b-ebccdee18377": "farero_app_sideloaded_default_sms",
     "34c3d845-c7d1-465f-88e5-b21c3cde3c8b": "farero_app_installer_spoofed",
     "1425ea8c-ff60-42a7-aaac-4a1c0954b659": "farero_app_impersonation",
+    # USB devices from the system log and kernel logs of a bug report (Amnesty, Cellebrite).
+    "859ac00b-2b00-47ac-9f80-9980ef9a1f83": "farero_usb_emulated_version",
+    "5bd8f819-692b-4656-a6b7-b89e06852914": "farero_usb_exploit_chain_device",
+    "8163f85b-2f6e-4a4f-bf8d-4ff26cb02683": "farero_usb_device_connected",
+    # Tamper checks (the collector makes these events).
+    "78c00e95-0781-4d76-b356-ba7770fcaa90": "farero_security_log_gap",
 }
 FORMAT_VERSION = "0.2.0"
 UNITS = {"s": 1, "m": 60, "h": 3600, "d": 86400}
@@ -107,6 +113,7 @@ LOGSOURCE_TAGS = {
     ("service", "crash_log"): "SYSTEM_CRASH",
     ("service", "app_removed"): "APP_REMOVED",
     ("service", "input_devices"): "INPUT_DEVICE",
+    ("service", "usb_devices"): "USB_DEVICE",
 }
 # An IOC match on these fields also matches subdomains of a list entry.
 DOMAIN_FIELDS = {"dns_query"}

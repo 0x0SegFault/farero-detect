@@ -1,0 +1,31 @@
+title: USB device with the version 12.34 (sign of an emulated device)
+id: 859ac00b-2b00-47ac-9f80-9980ef9a1f83
+status: experimental
+description: |
+  A USB device that connected to the phone gives 12.34 as its version.
+  What: a real device gives the version its maker set. Amnesty International found the version 12.34 on every USB device that a forensic tool emulated to unlock a phone.
+  Why it matters: in Serbia in 2024, a Cellebrite tool emulated a series of USB devices (video, sound, mouse, touch pad) to exploit bugs in the Android USB drivers and unlock the phone of a student activist.
+  Check: was the phone out of your hands, at a police station, a border or a repair shop? Do not reset the phone. Ask a digital-security helpline to look at it.
+references:
+  - https://www.amnesty.org/fr/wp-content/uploads/2025/03/EUR7091182025ENGLISH.pdf
+author: CabaneLab
+date: 2026-12-07
+logsource:
+  product: android
+  service: usb_devices
+detection:
+  selection:
+    usb_version: '12.34'
+  condition: selection
+fields:
+  - usb_vendor_id
+  - usb_product_id
+  - usb_product
+  - usb_source
+  - usb_log_time
+falsepositives:
+  - A home-made or test USB device that uses this version number.
+level: high
+tags:
+  - attack.initial-access
+  - attack.t1461

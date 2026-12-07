@@ -142,6 +142,15 @@ def test_kernel_crash_and_input_devices(events):
     assert [(e["input_name"], e["keyboard"]) for e in usb] == [("Example USB Keyboard", True)]
 
 
+def test_usb_devices_from_the_three_logs(br, events):
+    usb = [(e["usb_source"], e["usb_vendor_id"], e["usb_product_id"], e.get("usb_version")) for e in events if e["tag"] == "USB_DEVICE"]
+    assert usb == [("kernel", "046d", "c31c", "64.00"), ("last_kmsg", "04f2", "b071", "12.34"),
+                   ("logcat", "04f2", "b071", "12.34"), ("logcat", "0763", "2012", "12.34"), ("logcat", "046d", "c31c", "64.00")]
+    got = [a["rule_id"] for a in br.hunt(events, br.default_rules(), {}) if a["rule_id"].startswith("farero_usb_")]
+    assert got.count("farero_usb_emulated_version") == 3
+    assert got.count("farero_usb_exploit_chain_device") == 2
+
+
 def test_new_rules_fire_on_the_fixture(br, events):
     got = {(a["rule_id"], a["package_name"]) for a in br.hunt(events, br.default_rules(), {})}
     assert ("farero_appop_sideloaded_mic_camera", "com.example.helper") in got

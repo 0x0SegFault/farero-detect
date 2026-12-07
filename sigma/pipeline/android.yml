@@ -158,3 +158,12 @@ transformations:
       - type: logsource
         product: android
         service: input_devices
+  - id: farero_android_source_usb_devices
+    type: add_condition
+    conditions:
+      farero_source: bugreport
+      farero_tag: USB_DEVICE
+    rule_conditions:
+      - type: logsource
+        product: android
+        service: usb_devices

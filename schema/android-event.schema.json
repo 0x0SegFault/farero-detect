@@ -19,8 +19,8 @@
     },
     "source": {
       "type": "string",
-      "enum": ["security_log", "logcat", "intrusion_log", "network_log", "dns_vpn", "app_inventory", "net_stats", "posture", "bugreport", "dropbox"],
-      "description": "network_log: Device Owner, API 26+. dns_vpn: Farero local DNS monitor (VpnService), no rights. net_stats: usage access. dropbox: crash records (adb grants). See event-model.md."
+      "enum": ["security_log", "logcat", "intrusion_log", "network_log", "dns_vpn", "app_inventory", "net_stats", "posture", "bugreport", "dropbox", "sms_backup"],
+      "description": "network_log: Device Owner, API 26+. dns_vpn: Farero local DNS monitor (VpnService), no rights. net_stats: usage access. dropbox: crash records (adb grants). sms_backup: the links in the SMS of an Android backup the user checks. See event-model.md."
     },
     "device_id": {
       "type": "string",
@@ -130,6 +130,9 @@
     "usb_product": { "type": "string", "description": "USB_DEVICE: product name from the device descriptor (it can lie)." },
     "usb_version": { "type": "string", "description": "USB_DEVICE: device version from the descriptor (bcdDevice), for example 12.34." },
     "usb_source": { "type": "string", "enum": ["logcat", "kernel", "last_kmsg"], "description": "USB_DEVICE: the log the line came from." },
+    "link_url": { "type": "string", "description": "SMS_LINK: a link found in the text of an SMS or MMS (the text itself is not kept)." },
+    "link_domain": { "type": "string", "description": "SMS_LINK: the host of link_url, lower case, no final dot." },
+    "sms_direction": { "type": "string", "enum": ["received", "sent"], "description": "SMS_LINK: received or sent message." },
     "bt_address": { "type": "string", "description": "BLUETOOTH_DEVICE: address as Android shows it in a bug report (first 4 bytes hidden: XX:XX:XX:XX:EE:FF)." },
     "bt_type": { "type": "string", "description": "BLUETOOTH_DEVICE: BR/EDR, LE, DUAL or ???? ." },
     "bt_class": { "type": "string", "description": "BLUETOOTH_DEVICE: Class of Device, 6 hex digits (000000 when the device gave none)." },

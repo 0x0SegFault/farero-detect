@@ -1,0 +1,13 @@
+id: attack_smishing_link
+title: A text with a link to a spyware domain, found in an SMS backup
+kind: attack
+pattern: A text says a parcel is waiting and links to a page on a domain that a spyware report lists. The user checks an Android backup of the SMS. Only the links are read.
+references: [https://docs.mvt.re/en/latest/android/backup/]
+events:
+  - {tag: SMS_LINK, source: sms_backup, category: privacy, link_url: "https://parcel.c2.example.com/track?id=1", link_domain: parcel.c2.example.com, sms_direction: received}
+  - {tag: SMS_LINK, source: sms_backup, category: privacy, link_url: "https://feed-listed.example.net/a", link_domain: feed-listed.example.net, sms_direction: received}
+  - {tag: SMS_LINK, source: sms_backup, category: privacy, link_url: "https://www.example.org/", link_domain: www.example.org, sms_direction: sent}
+iocs:
+  farero_stalkerware_domain: {type: domain, entries: {c2.example.com: ExampleSpy}}
+  farero_feed_domain: {type: domain, entries: {feed-listed.example.net: My feed}}
+expect: [farero_sms_link_bad_domain, farero_sms_link_feed_domain]

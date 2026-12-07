@@ -45,6 +45,9 @@ transformations:
       installer_package: installer
       rx_bytes: bytes_in
       tx_bytes: bytes_out
+      # CIM Web data model names for links in SMS.
+      link_url: url
+      link_domain: url_domain
       # Generic Sigma field names (community dns_query / network_connection rules).
       QueryName: query
       QueryResults: answer
@@ -167,6 +170,15 @@ transformations:
       - type: logsource
         product: android
         service: bluetooth_devices
+  - id: farero_android_source_sms_backup
+    type: add_condition
+    conditions:
+      farero_source: sms_backup
+      farero_tag: SMS_LINK
+    rule_conditions:
+      - type: logsource
+        product: android
+        service: sms_backup
   - id: farero_android_source_usb_devices
     type: add_condition
     conditions:

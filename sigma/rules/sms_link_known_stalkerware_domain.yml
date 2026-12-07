@@ -1,0 +1,29 @@
+title: Link to a known spyware or stalkerware domain in an SMS
+id: acc97724-6e14-49f2-93aa-d51fe3d0a82e
+status: experimental
+description: |
+  A link in an SMS or MMS (Android backup) goes to a domain of the built-in list (stalkerware lists and the MVT indicators).
+  What: a text message on the phone holds a link to a domain on the list.
+  Why it matters: a text with a link is how many spyware and banking malware infections
+  start (smishing). A sent message with the link can mean the phone spreads it.
+  Check: do not open the link. Was anything installed from it? Check the apps.
+references:
+  - https://docs.mvt.re/en/latest/android/backup/
+author: CabaneLab
+date: 2026-12-07
+logsource:
+  product: android
+  service: sms_backup
+detection:
+  selection:
+    link_domain|expand: '%farero_stalkerware_domain%'
+  condition: selection
+fields:
+  - link_url
+  - sms_direction
+falsepositives:
+  - A message that warns about the domain and quotes it.
+level: high
+tags:
+  - attack.initial-access
+  - attack.t1660

@@ -204,6 +204,20 @@ Limits: an NFC relay app on the victim's phone only reads the card; only the pho
 plays the card needs the service, so a clean result does not rule out NFC relay. The
 installer check needs Android 11 or later.
 
+### Links in SMS (Android backup)
+
+The app reads an Android backup (`backup.ab`, made with `adb backup` or by AndroidQF) and
+keeps only the links in the SMS and MMS texts, as MVT does with `check-backup`. The text
+and the phone number are not kept.
+
+| Rule id | Fires when | Level |
+|---|---|---|
+| `farero_sms_link_bad_domain` | A link goes to a domain of the built-in list (stalkerware lists, MVT indicators), or a subdomain | high |
+| `farero_sms_link_feed_domain` | A link goes to a domain of one of your feeds, or a subdomain | high |
+
+In Splunk the fields are `url` and `url_domain` (CIM Web): the IOC lookup CSV for these
+rules needs a `url_domain` column. In Elastic: `url.full` and `url.domain`.
+
 ### Sequences: one step, then the next
 
 Each step alone is common. The order and the short time between them is the sign: a

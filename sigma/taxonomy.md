@@ -35,6 +35,7 @@ Where the events come from:
 | `app_removed` | Apps the battery history saw removed, from a bug report | None (bug report) |
 | `input_devices` | Input devices (keyboards, touch, buttons) connected at the time of a bug report | None (bug report) |
 | `bluetooth_devices` | Paired (bonded) Bluetooth devices, from dumpsys bluetooth_manager in a bug report | None (bug report) |
+| `sms_backup` | Links in the SMS and MMS of an Android backup (`backup.ab`) that the user checks in the app | None (a file the user picks) |
 | `usb_devices` | USB devices that connected to the phone (phone as USB host), from the system log and the kernel logs of a bug report | None (bug report) |
 
 ### `category`
@@ -73,6 +74,7 @@ v0.2 logsources, the event `tag`. So a rule does not need to repeat the tag.
 | `service: input_devices` | `bugreport` | `INPUT_DEVICE` |
 | `service: bluetooth_devices` | `bugreport` | `BLUETOOTH_DEVICE` |
 | `service: usb_devices` | `bugreport` | `USB_DEVICE` |
+| `service: sms_backup` | `sms_backup` | `SMS_LINK` |
 
 ### Generic Sigma field names
 

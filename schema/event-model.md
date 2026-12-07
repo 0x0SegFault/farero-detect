@@ -97,6 +97,9 @@ Only the fields specific to each `tag` are listed; every event also carries the 
 - **`BLUETOOTH_CONNECTION`** / **`BLUETOOTH_DISCONNECTION`** — `address`, `reason`; the connection also has `outcome` (Android 15+)
 - **`NFC_ENABLED`** / **`NFC_DISABLED`** — (no payload, Android 15+)
 
+### SMS backup (checked in the app)
+- **`SMS_LINK`** (source `sms_backup`, category `privacy`) — `link_url`, `link_domain` (lower case), `sms_direction` (`received`, `sent`): one link in the text of an SMS or MMS of an Android backup (`backup.ab`, alone or in an AndroidQF archive). The event time is the message time. The text and the phone number are not kept.
+
 ### input devices (bug report)
 - **`SECURITY_LOG_GAP`** (made by the collector) — `log_missing_events`, `log_first_id_after`: the security-log event ids jumped, so Android dropped events before Farero took them
 - **`BLUETOOTH_DEVICE`** — `bt_address` (first 4 bytes hidden by Android), `bt_type`, `bt_class` (Class of Device, hex), `bt_name`, `bt_kind` (`keyboard`, `other`): a paired (bonded) device from the bug report; it stays paired after a restart

@@ -2,7 +2,7 @@
 
 This file is made by `scripts/validate.py`. Do not edit it by hand.
 
-The corpus in [tests/corpus/](../tests/corpus/) has 27 attack scenarios and 4 normal phones. Each scenario is a list of events written by hand from public reports. It holds no data from a real person. The script runs the 68 device rules on each scenario with the same matcher as the phone and as `hunt.py`.
+The corpus in [tests/corpus/](../tests/corpus/) has 28 attack scenarios and 4 normal phones. Each scenario is a list of events written by hand from public reports. It holds no data from a real person. The script runs the 70 device rules on each scenario with the same matcher as the phone and as `hunt.py`.
 
 How to read the table:
 
@@ -77,6 +77,8 @@ How to read the table:
 | `farero_usb_device_connected`<br>USB device connected to the phone | low | attack_usb_exploit_chain | - | benign_developer_phone |
 | `farero_bluetooth_bonded_keyboard`<br>A Bluetooth keyboard is paired with the phone | low | attack_bluetooth_keyboard_paired | - | benign_developer_phone |
 | `farero_security_log_gap`<br>Security-log events were lost | medium | attack_log_flood_gap | - | - |
+| `farero_sms_link_bad_domain`<br>Link to a known spyware or stalkerware domain in an SMS | high | attack_smishing_link | - | - |
+| `farero_sms_link_feed_domain`<br>Link to a threat-feed domain in an SMS | high | attack_smishing_link | - | - |
 | `farero_seq_unknown_sources_then_install`<br>Unknown sources allowed, then an app installed | high | attack_quick_setup_by_hand | - | - |
 | `farero_seq_new_app_gets_accessibility`<br>New app from outside a store gets accessibility | high | attack_quick_setup_by_hand | - | - |
 | `farero_seq_new_app_gets_device_admin`<br>New app from outside a store gets device admin | high | attack_quick_setup_by_hand | - | - |
@@ -254,6 +256,13 @@ Banking malware installed from a phishing SMS. A text says a parcel is waiting a
 
 - Events: 3. Rules that fire: `farero_appop_sideloaded_sms`.
 - Source: <https://www.ncsc.gov.uk/guidance/flubot-guidance-for-text-message-scam>
+
+### attack_smishing_link (attack)
+
+A text with a link to a spyware domain, found in an SMS backup. A text says a parcel is waiting and links to a page on a domain that a spyware report lists. The user checks an Android backup of the SMS. Only the links are read.
+
+- Events: 3. Rules that fire: `farero_sms_link_bad_domain`, `farero_sms_link_feed_domain`.
+- Source: <https://docs.mvt.re/en/latest/android/backup/>
 
 ### attack_traffic_interception (attack)
 

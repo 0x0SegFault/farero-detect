@@ -104,6 +104,9 @@ transformations:
       usb_product: farero.usb.product
       usb_version: farero.usb.version
       usb_source: farero.usb.source
+      link_url: url.full
+      link_domain: url.domain
+      sms_direction: farero.sms.direction
       bt_address: farero.bluetooth.address
       bt_type: farero.bluetooth.type
       bt_class: farero.bluetooth.class
@@ -243,6 +246,15 @@ transformations:
       - type: logsource
         product: android
         service: bluetooth_devices
+  - id: farero_android_source_sms_backup
+    type: add_condition
+    conditions:
+      farero.source: sms_backup
+      farero.tag: SMS_LINK
+    rule_conditions:
+      - type: logsource
+        product: android
+        service: sms_backup
   - id: farero_android_source_usb_devices
     type: add_condition
     conditions:

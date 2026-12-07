@@ -78,6 +78,9 @@ FIELD_MAP = {
     "installer_package": "installer",
     "rx_bytes": "bytes_in",
     "tx_bytes": "bytes_out",
+    # CIM Web data model names for links in SMS.
+    "link_url": "url",
+    "link_domain": "url_domain",
     # Generic Sigma field names (community dns_query / network_connection rules).
     "QueryName": "query",
     "QueryResults": "answer",
@@ -106,6 +109,8 @@ _TAGGED_LOGSOURCES = (
     ("input_devices", "service", "input_devices", "bugreport", "INPUT_DEVICE"),
     ("usb_devices", "service", "usb_devices", "bugreport", "USB_DEVICE"),
     ("bluetooth_devices", "service", "bluetooth_devices", "bugreport", "BLUETOOTH_DEVICE"),
+    # Links in the SMS of an Android backup (backup.ab) that the user checks in the app.
+    ("sms_backup", "service", "sms_backup", "sms_backup", "SMS_LINK"),
 )
 
 # IOC pack list name (iocs/farero-iocs.json) -> Splunk lookup.

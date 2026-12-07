@@ -101,6 +101,9 @@ DEVICE_RULES = {
     "d69b5244-0a9c-4678-a4c6-7ae82f0bfca4": "farero_bluetooth_bonded_keyboard",
     # Tamper checks (the collector makes these events).
     "78c00e95-0781-4d76-b356-ba7770fcaa90": "farero_security_log_gap",
+    # Links in the SMS of an Android backup (checked in the app's Hunt).
+    "acc97724-6e14-49f2-93aa-d51fe3d0a82e": "farero_sms_link_bad_domain",
+    "d7f61177-d6d7-47b0-b84a-f63729a0077d": "farero_sms_link_feed_domain",
     # Sequences: one step, then the next, on one device or app, in a time span.
     "23d496d9-8e9e-4a0f-acc0-5293fc900df7": "farero_seq_unknown_sources_then_install",
     "bc07cad3-3881-41d1-9eba-5e82634b1689": "farero_seq_new_app_gets_accessibility",
@@ -124,9 +127,10 @@ LOGSOURCE_TAGS = {
     ("service", "input_devices"): "INPUT_DEVICE",
     ("service", "usb_devices"): "USB_DEVICE",
     ("service", "bluetooth_devices"): "BLUETOOTH_DEVICE",
+    ("service", "sms_backup"): "SMS_LINK",
 }
 # An IOC match on these fields also matches subdomains of a list entry.
-DOMAIN_FIELDS = {"dns_query"}
+DOMAIN_FIELDS = {"dns_query", "link_domain"}
 STRING_MODIFIERS = ("endswith", "startswith", "contains")
 # Key order in a rule; the collector does not care, but a stable order gives clean diffs.
 RULE_KEYS = ("id", "level", "tag", "equals", "in", "not", "not_in", "ioc", "true", "false", "null",

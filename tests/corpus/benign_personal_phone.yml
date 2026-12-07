@@ -1,8 +1,9 @@
 id: benign_personal_phone
 title: A normal personal phone
 kind: benign
-pattern: Apps from Google Play and F-Droid, Signal from its own website, a VPN and a transit card app from F-Droid, an SMS app and an app store from F-Droid, a game that crashed, a password manager with accessibility, a call app that uses the microphone in the background, one restart, two wrong PINs.
+pattern: Apps from Google Play and F-Droid, Signal from its own website, paired earbuds, a VPN and a transit card app from F-Droid, an SMS app and an app store from F-Droid, a game that crashed, a password manager with accessibility, a call app that uses the microphone in the background, one restart, two wrong PINs.
 events:
+  - {tag: BLUETOOTH_DEVICE, source: bugreport, bt_kind: other, bt_address: "XX:XX:XX:XX:53:21", bt_type: DUAL, bt_class: "240404", bt_name: Example Earbuds}
   - {tag: APP_INVENTORY, change: baseline, package_name: com.example.passwords, installer_package: org.fdroid.fdroid, system_app: false,
      launcher_visible: true, accessibility_service: true}
   - {tag: APP_INVENTORY, change: baseline, package_name: com.example.sms, installer_package: org.fdroid.fdroid, system_app: false,

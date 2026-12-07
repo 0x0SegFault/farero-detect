@@ -105,6 +105,7 @@ _TAGGED_LOGSOURCES = (
     ("app_removed", "service", "app_removed", "bugreport", "APP_REMOVED"),
     ("input_devices", "service", "input_devices", "bugreport", "INPUT_DEVICE"),
     ("usb_devices", "service", "usb_devices", "bugreport", "USB_DEVICE"),
+    ("bluetooth_devices", "service", "bluetooth_devices", "bugreport", "BLUETOOTH_DEVICE"),
 )
 
 # IOC pack list name (iocs/farero-iocs.json) -> Splunk lookup.

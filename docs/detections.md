@@ -156,6 +156,18 @@ exploit chain in Serbia ([EUR 70/9118/2025](https://www.amnesty.org/fr/wp-conten
 | `farero_usb_exploit_chain_device` | A USB device with the vendor and product id of a device the exploit chain emulated | medium |
 | `farero_usb_device_connected` | Any USB device connected to the phone as host | low |
 
+### Paired Bluetooth devices (bug report)
+
+`dumpsys bluetooth_manager` lists the devices paired with the phone ("Bonded devices"), with
+the Class of Device. A pairing stays after a restart, so this also shows a keyboard that is
+not connected when the bug report is made (the input-device rule sees only connected ones).
+Android hides the first 4 bytes of each address. A Bluetooth Low Energy keyboard often gives
+no Class of Device and is then not seen as a keyboard.
+
+| Rule id | Fires when | Level |
+|---|---|---|
+| `farero_bluetooth_bonded_keyboard` | A paired device has the Class of Device of a keyboard | low |
+
 Limits: the system log keeps hours, the kernel log less; the log time has no year, so the
 event time is the bug report time. The vendor and product pair is only in the system log.
 

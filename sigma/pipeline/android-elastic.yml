@@ -94,6 +94,11 @@ transformations:
       usb_product: farero.usb.product
       usb_version: farero.usb.version
       usb_source: farero.usb.source
+      bt_address: farero.bluetooth.address
+      bt_type: farero.bluetooth.type
+      bt_class: farero.bluetooth.class
+      bt_name: farero.bluetooth.name
+      bt_kind: farero.bluetooth.kind
       usb_log_time: farero.usb.log_time
       exploited_fixes_missing: farero.posture.exploited_fixes_missing
       exploited_fixes_missing_count: farero.posture.exploited_fixes_missing_count
@@ -219,6 +224,15 @@ transformations:
       - type: logsource
         product: android
         service: input_devices
+  - id: farero_android_source_bluetooth_devices
+    type: add_condition
+    conditions:
+      farero.source: bugreport
+      farero.tag: BLUETOOTH_DEVICE
+    rule_conditions:
+      - type: logsource
+        product: android
+        service: bluetooth_devices
   - id: farero_android_source_usb_devices
     type: add_condition
     conditions:

@@ -393,7 +393,9 @@ def run_lines(doc: dict, cap: Capture, file: str) -> list:
         row = {}
         for i, g in enumerate(doc["groups"], start=1):
             g = group_spec(g)
-            row[g["name"]] = convert(g, m.group(i))
+            v = convert(g, m.group(i))
+            if v is not None:  # an optional group that did not match: no field
+                row[g["name"]] = v
         if wanted(row, doc.get("only")):
             out.append(row)
     if doc.get("distinct"):

@@ -2,7 +2,7 @@
 
 This file is made by `scripts/validate.py`. Do not edit it by hand.
 
-The corpus in [tests/corpus/](../tests/corpus/) has 23 attack scenarios and 3 normal phones. Each scenario is a list of events written by hand from public reports. It holds no data from a real person. The script runs the 61 device rules on each scenario with the same matcher as the phone and as `hunt.py`.
+The corpus in [tests/corpus/](../tests/corpus/) has 24 attack scenarios and 3 normal phones. Each scenario is a list of events written by hand from public reports. It holds no data from a real person. The script runs the 62 device rules on each scenario with the same matcher as the phone and as `hunt.py`.
 
 How to read the table:
 
@@ -72,6 +72,7 @@ How to read the table:
 | `farero_usb_emulated_version`<br>USB device with the version 12.34 (sign of an emulated device) | high | attack_usb_exploit_chain | - | - |
 | `farero_usb_exploit_chain_device`<br>USB device of a kind used in a known USB exploit chain | medium | attack_usb_exploit_chain | - | - |
 | `farero_usb_device_connected`<br>USB device connected to the phone | low | attack_usb_exploit_chain | - | benign_developer_phone |
+| `farero_bluetooth_bonded_keyboard`<br>A Bluetooth keyboard is paired with the phone | low | attack_bluetooth_keyboard_paired | - | benign_developer_phone |
 | `farero_security_log_gap`<br>Security-log events were lost | medium | attack_log_flood_gap | - | - |
 
 ## Scenarios
@@ -82,6 +83,13 @@ USB debugging left on. With USB debugging on, a computer can install apps and co
 
 - Events: 1. Rules that fire: `farero_posture_adb_enabled`.
 - Source: <https://developer.android.com/tools/adb>
+
+### attack_bluetooth_keyboard_paired (attack)
+
+A device nearby pairs as a Bluetooth keyboard. A person with short access to the phone pairs a small device that says it is a keyboard. Later, near the phone, it can type commands. The pairing stays after a restart, so the bug report lists it as a paired keyboard even when it is not connected.
+
+- Events: 2. Rules that fire: `farero_bluetooth_bonded_keyboard`.
+- Source: <https://nvd.nist.gov/vuln/detail/CVE-2023-45866>
 
 ### attack_border_access (attack)
 
@@ -251,18 +259,19 @@ Zero-click exploit tries through a message and a media file. A crafted message r
 
 ### benign_developer_phone (benign)
 
-A developer's phone. USB debugging is on. A USB keyboard is plugged into the phone. The owner installs a camera app they build with adb. A vendor service crashes on a null pointer twice, and the owner stops a service on purpose with kill.
+A developer's phone. USB debugging is on. A USB keyboard is plugged into the phone and a Bluetooth keyboard is paired. The owner installs a camera app they build with adb. A vendor service crashes on a null pointer twice, and the owner stops a service on purpose with kill.
 
-- Events: 7. Rules that fire: `farero_appop_sideloaded_mic_camera`, `farero_posture_adb_enabled`, `farero_usb_device_connected`.
+- Events: 8. Rules that fire: `farero_appop_sideloaded_mic_camera`, `farero_bluetooth_bonded_keyboard`, `farero_posture_adb_enabled`, `farero_usb_device_connected`.
+- False positive, `farero_bluetooth_bonded_keyboard`: The owner paired a Bluetooth keyboard.
 - False positive, `farero_usb_device_connected`: The owner plugs a USB keyboard into the phone.
 - False positive, `farero_posture_adb_enabled`: The owner uses adb on purpose.
 - False positive, `farero_appop_sideloaded_mic_camera`: The owner installed the app by adb on purpose.
 
 ### benign_personal_phone (benign)
 
-A normal personal phone. Apps from Google Play and F-Droid, Signal from its own website, a VPN and a transit card app from F-Droid, an SMS app and an app store from F-Droid, a game that crashed, a password manager with accessibility, a call app that uses the microphone in the background, one restart, two wrong PINs.
+A normal personal phone. Apps from Google Play and F-Droid, Signal from its own website, paired earbuds, a VPN and a transit card app from F-Droid, an SMS app and an app store from F-Droid, a game that crashed, a password manager with accessibility, a call app that uses the microphone in the background, one restart, two wrong PINs.
 
-- Events: 17. Rules that fire: `farero_appop_background_mic_camera`.
+- Events: 18. Rules that fire: `farero_appop_background_mic_camera`.
 - False positive, `farero_appop_background_mic_camera`: A call app records in the background during calls. The rule is low level for this reason.
 
 ### benign_work_phone (benign)

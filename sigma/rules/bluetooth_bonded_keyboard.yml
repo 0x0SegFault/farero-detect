@@ -1,0 +1,30 @@
+title: A Bluetooth keyboard is paired with the phone
+id: d69b5244-0a9c-4678-a4c6-7ae82f0bfca4
+status: experimental
+description: |
+  The phone keeps a pairing with a Bluetooth keyboard. The pairing stays after a restart, also when the keyboard is not connected now.
+  What: a keyboard that you paired, or a device that said it was a keyboard when it paired.
+  Why it matters: a paired keyboard can type on the phone each time it is near. Fake keyboards are a known way to type commands on a phone (CVE-2023-45866 needed no pairing at all on an old patch).
+  Check: in Settings, Connected devices, look at the paired devices. Remove the ones you do not know, and update the phone.
+references:
+  - https://nvd.nist.gov/vuln/detail/CVE-2023-45866
+  - https://android.googlesource.com/platform/packages/modules/Bluetooth/+/refs/heads/main/android/app/src/com/android/bluetooth/btservice/AdapterProperties.java
+author: CabaneLab
+date: 2026-12-07
+logsource:
+  product: android
+  service: bluetooth_devices
+detection:
+  selection:
+    bt_kind: keyboard
+  condition: selection
+fields:
+  - bt_name
+  - bt_address
+  - bt_class
+falsepositives:
+  - A Bluetooth keyboard that you use.
+level: low
+tags:
+  - attack.initial-access
+  - attack.t1461

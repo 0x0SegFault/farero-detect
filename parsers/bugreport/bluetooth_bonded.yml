@@ -1,0 +1,15 @@
+id: bugreport_bluetooth_bonded
+title: Paired Bluetooth devices (not keyboards)
+description: >
+  One BLUETOOTH_DEVICE event per paired (bonded) Bluetooth device that is not a keyboard by
+  its Class of Device (keyboards: bugreport_bluetooth_bonded_keyboard). From dumpsys
+  bluetooth_manager, "Bonded devices". Android hides the first 4 bytes of the address.
+section: "DUMP OF SERVICE bluetooth_manager:"
+block: {start: '^  Bonded devices:', end: '^  \S'}
+kind: lines
+line: '^    ((?:[0-9A-FX]{2}:){5}[0-9A-FX]{2})(?: => \S+)? \[\s*([^\]]*?)\s*\]\[ 0x(?![0-9A-F]{2}[02468ACE]5[4-7C-F])([0-9A-F]{6}) \](?: (\S.*?))?\s*$'
+groups: [bt_address, bt_type, bt_class, bt_name]
+emit:
+  tag: BLUETOOTH_DEVICE
+  category: system
+  set: {bt_kind: other}

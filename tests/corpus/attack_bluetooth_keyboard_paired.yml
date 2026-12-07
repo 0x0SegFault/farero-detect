@@ -1,0 +1,9 @@
+id: attack_bluetooth_keyboard_paired
+title: A device nearby pairs as a Bluetooth keyboard
+kind: attack
+pattern: A person with short access to the phone pairs a small device that says it is a keyboard. Later, near the phone, it can type commands. The pairing stays after a restart, so the bug report lists it as a paired keyboard even when it is not connected.
+references: [https://nvd.nist.gov/vuln/detail/CVE-2023-45866]
+events:
+  - {tag: BLUETOOTH_DEVICE, source: bugreport, bt_kind: keyboard, bt_address: "XX:XX:XX:XX:53:0A", bt_type: BR/EDR, bt_class: "002540", bt_name: Keyboard}
+  - {tag: BLUETOOTH_DEVICE, source: bugreport, bt_kind: other, bt_address: "XX:XX:XX:XX:53:0B", bt_type: DUAL, bt_class: "240404", bt_name: Example Headphones}
+expect: [farero_bluetooth_bonded_keyboard]

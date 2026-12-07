@@ -67,6 +67,21 @@ Backup Manager is enabled / provisioned / not pending init
 Auto-restore is enabled
 Last backup pass started: 1767232800000 (now = 1767323045000)
   next scheduled: 1767319200000
+DUMP OF SERVICE bluetooth_manager:
+Bluetooth Status
+  enabled: true
+  state: ON
+AdapterProperties
+  Name: Example phone
+  ConnectionState: STATE_DISCONNECTED
+  Bonded devices:
+    XX:XX:XX:XX:53:01 [BR/EDR][ 0x002540 ] Example BT Keyboard
+    XX:XX:XX:XX:53:02 [ DUAL ][ 0x240404 ] Example Headphones
+    XX:XX:XX:XX:53:03 => XX:XX:XX:XX:53:04 [  LE  ][ 0x000000 ] Example Watch
+    XX:XX:XX:XX:53:05 [BR/EDR][ 0x0025C0 ] 
+  Scan Mode Changes:
+    12-06 09:21:05.147 (uid/pid=1002/1062) SCAN_MODE_CONNECTABLE
+-------------------------------------------------------------------------------
 DUMP OF SERVICE device_policy:
 Current Device Policy Manager state:
   Enabled Device Admins (User 0, provisioningState: 0):

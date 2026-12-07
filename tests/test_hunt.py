@@ -231,3 +231,15 @@ def test_older_than_compares_with_the_capture_date(br):
     assert br.convert(spec, "") is None
     assert br.convert({"type": "epoch_ms"}, "0") is None
     assert br.convert({"type": "epoch_s"}, "1764547200") == "2025-12-01T00:00:00Z"
+
+
+def test_paired_bluetooth_devices(br, events):
+    bt = [(e["bt_kind"], e["bt_address"], e["bt_type"], e["bt_class"], e.get("bt_name")) for e in events if e["tag"] == "BLUETOOTH_DEVICE"]
+    assert sorted(bt) == sorted([
+        ("keyboard", "XX:XX:XX:XX:53:01", "BR/EDR", "002540", "Example BT Keyboard"),
+        ("other", "XX:XX:XX:XX:53:02", "DUAL", "240404", "Example Headphones"),
+        ("other", "XX:XX:XX:XX:53:03", "LE", "000000", "Example Watch"),
+        ("keyboard", "XX:XX:XX:XX:53:05", "BR/EDR", "0025C0", None),
+    ])
+    got = [a["rule_id"] for a in br.hunt(events, br.default_rules(), {})]
+    assert got.count("farero_bluetooth_bonded_keyboard") == 2

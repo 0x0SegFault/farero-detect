@@ -97,6 +97,7 @@ Only the fields specific to each `tag` are listed; every event also carries the 
 
 ### input devices (bug report)
 - **`SECURITY_LOG_GAP`** (made by the collector) — `log_missing_events`, `log_first_id_after`: the security-log event ids jumped, so Android dropped events before Farero took them
+- **`BLUETOOTH_DEVICE`** — `bt_address` (first 4 bytes hidden by Android), `bt_type`, `bt_class` (Class of Device, hex), `bt_name`, `bt_kind` (`keyboard`, `other`): a paired (bonded) device from the bug report; it stays paired after a restart
 - **`USB_DEVICE`** — `usb_vendor_id`, `usb_product_id`, `usb_vidpid` (`vvvv:pppp`, system log only), `usb_manufacturer`, `usb_product`, `usb_version` (descriptor version, `bcdDevice`), `usb_source` (`logcat`, `kernel`, `last_kmsg`), `usb_log_time` (`MM-DD HH:MM:SS` as the log gives it; the event time is the bug report time)
 - **`INPUT_DEVICE`** — `input_name`, `input_bus` (`0x0003` USB, `0x0005` Bluetooth), `input_vendor`, `input_product`, `keyboard`
 

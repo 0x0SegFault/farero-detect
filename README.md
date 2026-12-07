@@ -27,7 +27,7 @@ set, converted with pySigma). Built by CabaneLab (`0x0SegFault`).
 |---|---|
 | [farero-collector](https://github.com/0x0SegFault/farero-collector) | The Android app: logs, rules and indicators on the phone, forwarding to a SIEM, reports |
 | **farero-detect** (this one) | The event model, the Sigma rules, the pySigma pipelines, the indicator pack and the feed importers |
-| [farero-intel](https://github.com/0x0SegFault/farero-intel) | Static analysis of malicious APKs into indicators (design stage) |
+| [farero-intel](https://github.com/0x0SegFault/farero-intel) | Static analysis of malicious APKs into indicators (v0.1: identity, signer, powers, hosts, STIX 2.1) |
 | [farero.org](https://farero.org) | The website |
 
 The repositories share data models, not code. This repository defines them.

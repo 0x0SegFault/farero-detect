@@ -28,6 +28,11 @@ fields:
   - first_install_time
 falsepositives:
   - A VPN that the owner installed from the maker's website (WireGuard, Orbot, a work VPN).
+investigation:
+  - "Who installed it: look at installer_package. A browser, a file manager or com.android.shell (adb) means the app came from a file, not a store."
+  - "Search package_name=<app>: install time, powers, private-data use (tag=APP_OP_USED) and DNS lookups."
+  - "Compare with what the owner uses the app for. A real use for the power (a dialer with call access, a store with install rights) is the usual false positive."
+  - "If nobody knows the app, keep the evidence and get help before removal."
 level: low
 tags:
   - attack.collection

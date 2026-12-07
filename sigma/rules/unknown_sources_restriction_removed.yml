@@ -25,6 +25,10 @@ fields:
   - admin_package
 falsepositives:
   - An administrator intentionally relaxing policy on a managed device.
+investigation:
+  - "Search the security log around the time (±30 minutes): unlocks, restarts, adb, app installs (source=security_log)."
+  - "Ask where the phone was then. Hands-on access (police, border, partner, repair shop) changes the reading."
+  - "Keep the report. A single event is weak; the sequence around it decides."
 level: medium
 tags:
   - attack.defense-evasion

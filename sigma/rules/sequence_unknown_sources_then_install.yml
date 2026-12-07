@@ -19,6 +19,10 @@ correlation:
   timespan: 30m
 falsepositives:
   - The owner installs an app from a downloaded APK file on purpose.
+investigation:
+  - "Read the steps of the sequence in order, with their times. A short gap points to a hand on the phone or a script."
+  - "Pivot on the app of the last step: search package_name=<app>."
+  - "Ask who had the phone at that time."
 level: high
 tags:
   - attack.defense-evasion

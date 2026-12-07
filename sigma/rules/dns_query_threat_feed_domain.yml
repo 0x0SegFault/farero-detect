@@ -26,6 +26,11 @@ fields:
 falsepositives:
   - A feed entry for a shared or reused host name.
   - A person who opens the listed site in a browser on purpose.
+investigation:
+  - "Find the app: package_name of the lookup. A browser means a visit or a link; a background app with no screen is more serious."
+  - "Pivot: search dns_query=<domain> for all lookups of the domain, and package_name=<app> for the other domains of the app."
+  - "Read the feed entry (family name and feed source). Domains change owners: check the date of the indicator."
+  - "With Farero DNS blocking on, the lookup has dns_blocked=true: the app got no answer. Look for repeats; spyware retries."
 level: high
 tags:
   - attack.command-and-control

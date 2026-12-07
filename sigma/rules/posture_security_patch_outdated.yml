@@ -23,6 +23,10 @@ fields:
   - build_date
 falsepositives:
   - A phone that the maker no longer updates. The risk is real, but it is not a sign of an attack.
+investigation:
+  - "Read the patch date (security_patch) and the last update (build_date)."
+  - "Look for a system update in Settings. If the maker stopped updates, plan a new phone."
+  - "Check the exploited-bug flag: it tells which known attacks the phone is open to."
 level: medium
 tags:
   - attack.initial-access

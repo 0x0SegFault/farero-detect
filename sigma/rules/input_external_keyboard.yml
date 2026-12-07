@@ -25,6 +25,10 @@ fields:
   - input_product
 falsepositives:
   - A USB keyboard, a dock or a USB-C hub with keys that you use.
+investigation:
+  - "List the USB and input devices around the time (tag=USB_DEVICE, tag=INPUT_DEVICE). Compare vendor and product IDs with what the owner uses."
+  - "Ask where the phone was then. Forensic tools connect over USB while the phone is out of the owner's hands."
+  - "Look right after: restarts, unlocks, adb, new apps. Keep the report and do not reset the phone."
 level: low
 tags:
   - attack.initial-access

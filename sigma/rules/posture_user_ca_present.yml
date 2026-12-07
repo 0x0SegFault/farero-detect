@@ -23,6 +23,10 @@ fields:
   - user_ca_count
 falsepositives:
   - Work or school networks, VPN apps and traffic debugging tools add their own CA.
+investigation:
+  - "Read the DEVICE_POSTURE event (search tag=DEVICE_POSTURE) for the value and the time it was seen."
+  - "Ask the owner and their IT team whether the setting is on purpose (work device, VPN, developer)."
+  - "Look at what changed around the same time: new apps (tag=APP_INVENTORY), new admins, new certificates."
 level: medium
 tags:
   - attack.credential-access

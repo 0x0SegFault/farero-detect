@@ -24,7 +24,11 @@ fields:
   - dns_query
   - resolved_ips
 falsepositives:
-  - A shared hosting or CDN address in the feed: many unrelated sites resolve to it.
+  - "A shared hosting or CDN address in the feed: many unrelated sites resolve to it."
+investigation:
+  - "Find the app (package_name) and the domain it looked up just before (search dst_ip or resolved_ips=<ip>)."
+  - "Hosting companies reuse addresses: confirm with a domain match or a second source before you act."
+  - "Pivot: search package_name=<app> for its other connections and lookups."
 level: high
 tags:
   - attack.command-and-control

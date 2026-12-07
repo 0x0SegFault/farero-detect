@@ -24,6 +24,10 @@ fields:
   - bt_class
 falsepositives:
   - A Bluetooth keyboard that you use.
+investigation:
+  - "List the Bluetooth devices around the time (tag=BLUETOOTH_DEVICE): name, class, address. A name can lie; the class tells the kind."
+  - "Ask the owner whether they paired it. Remove unknown devices and update the phone."
+  - "Look for input events, unlocks or app installs right after."
 level: low
 tags:
   - attack.initial-access

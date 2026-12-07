@@ -19,6 +19,10 @@ detection:
   condition: sel
 falsepositives:
   - Farero was turned off or set up again on purpose.
+investigation:
+  - "Search the security log around the time (±30 minutes): unlocks, restarts, adb, app installs (source=security_log)."
+  - "Ask where the phone was then. Hands-on access (police, border, partner, repair shop) changes the reading."
+  - "Keep the report. A single event is weak; the sequence around it decides."
 level: medium
 tags:
   - attack.defense-evasion

@@ -28,6 +28,10 @@ fields:
   - last_access_time
 falsepositives:
   - Call apps (Signal, WhatsApp), voice assistants and recorders the owner uses.
+investigation:
+  - "Look at last_access_time and the app. A call, video or recorder app in the background is normal; a camera left open when the app went to the background also gives this."
+  - "Compare with the owner's use at that time. Android's Privacy dashboard shows the last 24 hours in more detail."
+  - "Search package_name=<app> for its other private-data use and its install source. An app from a store used every day is the usual false positive."
 level: low
 tags:
   - attack.collection

@@ -106,7 +106,7 @@ Only the fields specific to each `tag` are listed; every event also carries the 
 - **`USB_DEVICE`** — `usb_vendor_id`, `usb_product_id`, `usb_vidpid` (`vvvv:pppp`, system log only), `usb_manufacturer`, `usb_product`, `usb_version` (descriptor version, `bcdDevice`), `usb_source` (`logcat`, `kernel`, `last_kmsg`), `usb_log_time` (`MM-DD HH:MM:SS` as the log gives it; the event time is the bug report time)
 - **`INPUT_DEVICE`** — `input_name`, `input_bus` (`0x0003` USB, `0x0005` Bluetooth), `input_vendor`, `input_product`, `keyboard`
 
-- **`DNS_QUERY`** (source `network_log`) — `package_name`, `dns_query`, `resolved_ips`, `resolved_count`
+- **`DNS_QUERY`** (source `network_log`) — `package_name`, `dns_query`, `resolved_ips`, `resolved_count`. From `dns_vpn` with blocking on, a lookup of a domain on an indicator list also has `dns_blocked` (true), `ioc_list` and `ioc_name`: Farero answered "no such name".
 - **`NETWORK_CONNECT`** (source `network_log`) — `package_name`, `dst_ip`, `dst_port`
 - **`APP_DATA_USAGE`** (source `net_stats`) — `package_name`, `uid`, `network_type`,
   `rx_bytes`, `tx_bytes`, `period_start`, `period_end`

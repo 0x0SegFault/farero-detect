@@ -25,6 +25,9 @@ must say clearly what it can mean and what it cannot prove.
 5. Tag it with ATT&CK for Mobile (`attack.<tactic>`, `attack.t<id>`). Do not use
    deprecated techniques.
 6. List real `falsepositives`. A rule with none is rarely true.
+   Add `investigation:`, the analyst's steps for a hit: what to search (with the Data tab
+   syntax, for example `package_name=<app>`), what evidence to keep, and how to tell a true
+   hit from a false one. Quote each item, so a `: ` in the text stays text.
 7. Pick the `level` for one phone, not for a fleet: `high` only when a person should act.
 
 If the rule must run on the phone, add it to `DEVICE_RULES` in

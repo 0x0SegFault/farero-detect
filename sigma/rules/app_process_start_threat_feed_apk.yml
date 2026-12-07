@@ -26,6 +26,11 @@ fields:
   - apk_sha256
 falsepositives:
   - A wrong feed entry, for example the hash of a legitimate app. Check the feed source.
+investigation:
+  - "Confirm the match: compare the package name, the signing certificate and the APK hash with the feed entry. One field can be shared by a clean app; two or more is strong."
+  - "Pivot on the app: search package_name=<app> for its install event, its powers and its DNS lookups."
+  - "Read the feed entry: the family name and the source of the indicator. Only the feed knows why it lists it."
+  - "Keep the evidence and make a safety plan before removal."
 level: high
 tags:
   - attack.execution

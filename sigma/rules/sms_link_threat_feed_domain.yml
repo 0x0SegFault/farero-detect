@@ -23,6 +23,10 @@ fields:
   - sms_direction
 falsepositives:
   - A message that warns about the domain and quotes it.
+investigation:
+  - "Do not open the link. Search link_domain=<domain> for all messages with it, and sms_direction for received or sent."
+  - "Search the DNS lookups of the domain (dns_query=<domain>): was the link opened?"
+  - "Check the apps installed after the message (tag=APP_INVENTORY, tag=PACKAGE_INSTALLED)."
 level: high
 tags:
   - attack.initial-access

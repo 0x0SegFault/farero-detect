@@ -240,7 +240,9 @@ New rules, fixes to false positives, pipeline work and feed importers are welcom
 [CONTRIBUTING.md](CONTRIBUTING.md) first. In short:
 
 - One rule per file in `sigma/rules/`, with a new UUID, `status: experimental`, a
-  description that says what, why it matters and what to check, and an ATT&CK Mobile tag.
+  description that says what, why it matters and what to check, `falsepositives`, an
+  `investigation:` list (the analyst's steps, quoted), and an ATT&CK Mobile tag. The phone
+  shows these texts with each hit.
 - `sigma check` and `pytest` stay green. If the rule runs on the phone, add it to
   `DEVICE_RULES` in `scripts/export_device_rules.py`, to `docs/detections.md` and add a
   scenario to `tests/corpus/` (then run `python3 scripts/validate.py`).

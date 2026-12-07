@@ -248,6 +248,12 @@ def main() -> int:
     rules = export_device_rules.export(REPO)["rules"]
     pack = json.loads((REPO / "iocs" / "farero-iocs.json").read_text(encoding="utf-8"))
     results, problems = run(corpus, rules, pack)
+    # Every rule the phone runs tells the analyst how to investigate a hit and what fools it.
+    for r in rules:
+        doc = r.get("doc", {})
+        for key in ("investigation", "falsepositives"):
+            if not doc.get(key) and not (key == "falsepositives" and "correlation" in r):
+                problems.append(f"{r['id']} ({doc.get('file')}): no '{key}'")
     for p in problems:
         print(p, file=sys.stderr)
     if problems:

@@ -42,6 +42,10 @@ fields:
   - installer_package
 falsepositives:
   - A test build or a fork of one of these apps.
+investigation:
+  - "Compare the app with the real one: package name, signing certificate, installer. A copy uses a known name with a different certificate."
+  - "Search package_name=<app> for its install time and powers."
+  - "Do not open it. Keep the evidence and get help before removal."
 level: high
 tags:
   - attack.defense-evasion

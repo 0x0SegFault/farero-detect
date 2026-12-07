@@ -34,6 +34,10 @@ fields:
   - installer_package
 falsepositives:
   - A phone that the owner rooted on purpose.
+investigation:
+  - "Ask the owner whether they rooted the phone. Look at verified_boot_state in tag=DEVICE_POSTURE."
+  - "Root hides apps and logs. A clean result on a rooted phone proves less."
+  - "Search for new apps and admins after the root manager appeared."
 level: medium
 tags:
   - attack.privilege-escalation

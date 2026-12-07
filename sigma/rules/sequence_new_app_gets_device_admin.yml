@@ -18,6 +18,10 @@ correlation:
   timespan: 24h
 falsepositives:
   - A work or school MDM agent installed by an administrator from an APK file.
+investigation:
+  - "Read the steps of the sequence in order, with their times. A short gap points to a hand on the phone or a script."
+  - "Pivot on the app of the last step: search package_name=<app>."
+  - "Ask who had the phone at that time."
 level: high
 tags:
   - attack.privilege-escalation

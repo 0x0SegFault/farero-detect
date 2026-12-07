@@ -21,7 +21,11 @@ detection:
 fields:
   - package_name
 falsepositives:
-  - Very rare: another app with the same package name.
+  - "Very rare: another app with the same package name."
+investigation:
+  - "Note when it was removed and who had the phone. Removal often happens when the installer fears discovery."
+  - "Search package_name=<app> for its install time and what it did before."
+  - "The data it took is gone already: change account passwords from another device."
 level: high
 tags:
   - attack.defense-evasion

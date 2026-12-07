@@ -24,6 +24,10 @@ fields:
   - user_id
 falsepositives:
   - Enterprise MDM or corporate VPN pushing its own root CA (expected on managed fleets).
+investigation:
+  - "Read the certificate name (user_ca_names). Work, school, VPN and debugging tools install their own."
+  - "A user certificate lets its owner read encrypted traffic of apps that trust it. Ask who installed it."
+  - "Look for a proxy or VPN set at the same time (tag=DEVICE_POSTURE)."
 level: high
 tags:
   - attack.credential-access

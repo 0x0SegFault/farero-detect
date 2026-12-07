@@ -22,6 +22,10 @@ fields:
   - package_name
 falsepositives:
   - A feed entry for a package name that a normal app also uses.
+investigation:
+  - "Read the feed entry for the family. Note when it was removed and who had the phone."
+  - "Search package_name=<app> for what it did before removal."
+  - "Change account passwords from another device."
 level: high
 tags:
   - attack.defense-evasion

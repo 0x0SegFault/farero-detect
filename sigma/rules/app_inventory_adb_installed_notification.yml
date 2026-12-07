@@ -28,6 +28,11 @@ fields:
   - first_install_time
 falsepositives:
   - A developer or a work IT team that installs apps over USB.
+investigation:
+  - "Pivot on the app: search the Data tab for package_name=<app>. Note the install time, the installer, the signing certificate and every power it has."
+  - "Build a timeline: who had the phone when the app was installed or got its powers? Search tag=PACKAGE_INSTALLED and tag=APP_INVENTORY around that time."
+  - "Look for its servers: search the DNS lookups of the app (tag=DNS_QUERY package_name=<app>) and check the domains against the feeds."
+  - "Keep the evidence (Farero report, bug report) before anyone removes the app. Removal can warn the person who installed it."
 level: high
 tags:
   - attack.initial-access

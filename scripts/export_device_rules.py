@@ -298,6 +298,36 @@ def sequence_rule(doc: dict, device_id: str, by_ref: dict) -> dict:
     return {k: rule[k] for k in RULE_KEYS if k in rule}
 
 
+DOC_PARTS = {"What:": "what", "Why it matters:": "why", "Check:": "check"}
+
+
+def rule_doc(doc: dict) -> dict:
+    """The text an analyst reads on the phone: summary, what, why, the owner's check, the
+    false positives, the investigation steps, the fields to pivot on and the references."""
+    out, summary = {}, []
+    for line in str(doc.get("description", "")).strip().splitlines():
+        for head, key in DOC_PARTS.items():
+            if line.startswith(head):
+                text = line[len(head):].strip()
+                out[key] = text[:1].upper() + text[1:]
+                break
+        else:
+            if not out and line.strip():
+                summary.append(line.strip())
+    out = {"title": doc["title"], "sigma_id": doc["id"], "file": doc["_file"],
+           "summary": " ".join(summary), **out}
+    for key, src in (("falsepositives", "falsepositives"), ("investigation", "investigation"),
+                     ("fields", "fields"), ("references", "references")):
+        if doc.get(src):
+            if not all(isinstance(x, str) for x in doc[src]):
+                raise Unsupported(f"{doc['_file']}: every item of '{src}' must be text (quote items with ': ')")
+            out[key] = list(doc[src])
+    attack = [t for t in doc.get("tags", []) if t.startswith("attack.")]
+    if attack:
+        out["attack"] = attack
+    return {k: v for k, v in out.items() if v}
+
+
 def source_ref(repo: pathlib.Path) -> str:
     try:
         sha = subprocess.run(["git", "-C", str(repo), "rev-parse", "--short", "HEAD"],
@@ -320,7 +350,9 @@ def export(repo: pathlib.Path, ioc_lists: set | None = None) -> dict:
         if not device_id:
             continue
         seen.add(d["id"])
-        rules.append(correlation_rule(d, device_id, by_ref) if "correlation" in d else simple_rule(d, device_id))
+        rule = correlation_rule(d, device_id, by_ref) if "correlation" in d else simple_rule(d, device_id)
+        rule["doc"] = rule_doc(d)
+        rules.append(rule)
     missing = set(DEVICE_RULES) - seen
     if missing:
         raise Unsupported(f"device rules not found in sigma/rules: {sorted(missing)}")

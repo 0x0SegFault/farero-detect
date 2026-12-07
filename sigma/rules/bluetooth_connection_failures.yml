@@ -14,6 +14,10 @@ detection:
     tag: BLUETOOTH_CONNECTION
     outcome: failure
   condition: selection
+investigation:
+  - "List the Bluetooth devices around the time (tag=BLUETOOTH_DEVICE): name, class, address. A name can lie; the class tells the kind."
+  - "Ask the owner whether they paired it. Remove unknown devices and update the phone."
+  - "Look for input events, unlocks or app installs right after."
 level: informational
 tags:
   - attack.initial-access
@@ -38,6 +42,10 @@ correlation:
   timespan: 5m
   condition:
     gte: 5
+investigation:
+  - "List the Bluetooth devices around the time (tag=BLUETOOTH_DEVICE): name, class, address. A name can lie; the class tells the kind."
+  - "Ask the owner whether they paired it. Remove unknown devices and update the phone."
+  - "Look for input events, unlocks or app installs right after."
 level: medium
 tags:
   - attack.initial-access

@@ -93,7 +93,7 @@ _SERVICES = ("security_log", "logcat", "intrusion_log")
 # v0.2 logsources: (item id suffix, logsource key, logsource value, source, tag).
 # A rule for these logsources does not need to set `tag`: the pipeline adds it.
 _TAGGED_LOGSOURCES = (
-    ("network_log_dns", "category", "dns_query", "network_log", "DNS_QUERY"),
+    ("network_log_dns", "category", "dns_query", ["network_log", "dns_vpn"], "DNS_QUERY"),
     ("network_log_connect", "category", "network_connection", "network_log", "NETWORK_CONNECT"),
     ("app_inventory", "service", "app_inventory", "app_inventory", "APP_INVENTORY"),
     ("net_stats", "service", "net_stats", "net_stats", "APP_DATA_USAGE"),

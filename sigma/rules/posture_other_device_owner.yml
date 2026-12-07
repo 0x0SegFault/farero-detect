@@ -1,0 +1,28 @@
+title: Another app is the device owner
+id: 33f93b32-3e86-4336-b93c-cb42d53bc171
+status: experimental
+description: |
+  The device posture shows an app other than Farero as the device owner.
+  What: a device owner controls the whole phone. It can install apps, read the network and security logs, and set policies.
+  Why it matters: on a phone that no work or school manages, a device owner is not expected. Only a factory-new phone, a phone set up with a computer (adb) or an enterprise setup can have one.
+  Check: is this phone managed by your work or school? If not, find the app name and get help before you remove it: the person who set it up may notice.
+references:
+  - https://developer.android.com/reference/android/app/admin/DevicePolicyManager#isDeviceOwnerApp(java.lang.String)
+  - https://attack.mitre.org/techniques/T1626/
+author: CabaneLab
+date: 2026-12-07
+logsource:
+  product: android
+  service: posture
+detection:
+  selection:
+    device_owner_other: true
+  condition: selection
+fields:
+  - device_owner_app
+falsepositives:
+  - Phones managed by work or school (MDM), kiosk and test phones.
+level: medium
+tags:
+  - attack.privilege-escalation
+  - attack.t1626.001

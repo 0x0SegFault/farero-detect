@@ -1,0 +1,29 @@
+title: A CA certificate added by the user or an app is trusted
+id: 2ca886b5-ee34-4d23-96d1-d8c84bb0175e
+status: experimental
+description: |
+  The device posture shows at least one CA certificate in the user store.
+  What: the phone trusts a certificate authority that was not part of the system.
+  Why it matters: with a trusted CA and a proxy or VPN, a person can read the encrypted traffic of apps that trust the user store (adversary-in-the-middle).
+  Check: does the name belong to your work, school, VPN or a tool you use? If not, remove it in Settings, Security, Encryption and credentials, User credentials.
+references:
+  - https://developer.android.com/privacy-and-security/security-config
+  - https://attack.mitre.org/techniques/T1638/
+author: CabaneLab
+date: 2026-12-07
+logsource:
+  product: android
+  service: posture
+detection:
+  selection:
+    user_ca_present: true
+  condition: selection
+fields:
+  - user_ca_names
+  - user_ca_count
+falsepositives:
+  - Work or school networks, VPN apps and traffic debugging tools add their own CA.
+level: medium
+tags:
+  - attack.credential-access
+  - attack.t1638

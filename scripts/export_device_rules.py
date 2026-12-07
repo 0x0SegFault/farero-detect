@@ -61,6 +61,9 @@ DEVICE_RULES = {
     "0fb02e0b-200e-4988-9656-f8e5e7f4059a": "farero_app_sideloaded_call_receiver",
     "76f1c902-d596-4330-984d-212d9f16f84c": "farero_app_sideloaded_sms_receiver",
     "0fd526bc-69ac-4395-8014-a1d2f24aa1d0": "farero_posture_patch_outdated",
+    "2ca886b5-ee34-4d23-96d1-d8c84bb0175e": "farero_posture_user_ca",
+    "a5f60c0a-a9e0-4eaa-b1ad-c50fe52c8fcb": "farero_posture_proxy_set",
+    "33f93b32-3e86-4336-b93c-cb42d53bc171": "farero_posture_other_device_owner",
     "cfad46d9-4256-4637-83a3-7412d17e5a09": "farero_crash_tombstone_system",
     # Generic rules on the user's threat-intel feed lists (farero_feed_*).
     "2f0e8546-311d-42a8-a540-dbe765d7c048": "farero_dns_feed_domain",

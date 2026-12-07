@@ -1,0 +1,9 @@
+id: attack_traffic_interception
+title: Traffic read through a proxy and an added certificate
+kind: attack
+pattern: A person with the unlocked phone adds their own CA certificate and sets a Wi-Fi proxy to a computer they control. Apps that trust user certificates now send readable traffic to that computer.
+references: [https://attack.mitre.org/techniques/T1638/]
+events:
+  - {tag: DEVICE_POSTURE, user_ca_count: 1, user_ca_present: true, user_ca_names: [Example Inspect CA],
+     http_proxy: "192.0.2.10:8080", http_proxy_set: true, vpn_active: false, device_owner_other: false, profiles: 1}
+expect: [farero_posture_user_ca, farero_posture_proxy_set]

@@ -1,7 +1,7 @@
 id: benign_work_phone
 title: A work phone set up by IT
 kind: benign
-pattern: The MDM agent was installed by adb as device admin, and IT added the company root certificate.
+pattern: The MDM agent was installed by adb as device admin and is the device owner. IT added the company root certificate and a proxy, and the work VPN is on.
 events:
   - {tag: INPUT_DEVICE, source: bugreport, input_name: "touchscreen", input_bus: "0x0018", keyboard: false}
   - {tag: INPUT_DEVICE, source: bugreport, input_name: "Headset", input_bus: "0x0005", keyboard: false}
@@ -11,6 +11,12 @@ events:
      launcher_visible: true, device_admin: true}
   - {tag: CERT_AUTHORITY_INSTALLED, cert_subject: "CN=Example Corp Root CA", user_id: 0, outcome: success}
   - {tag: SYSTEM_CRASH, source: bugreport, crash_tag: SYSTEM_TOMBSTONE}
+  - {tag: DEVICE_POSTURE, user_ca_count: 1, user_ca_present: true, user_ca_names: [Example Corp Root CA],
+     http_proxy: "proxy.example.com:3128", http_proxy_set: true, vpn_active: true,
+     device_owner_app: com.example.mdmagent, device_owner_other: true, profiles: 1}
 known_fp:
   farero_app_sideloaded_admin: An MDM agent installed by adb. The rule lists this false positive.
   farero_cert_authority_installed: A company certificate. Check that IT added it.
+  farero_posture_user_ca: The same company certificate, seen in the device settings.
+  farero_posture_proxy_set: The company proxy.
+  farero_posture_other_device_owner: The MDM agent of the company.

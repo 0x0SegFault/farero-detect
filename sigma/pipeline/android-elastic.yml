@@ -57,6 +57,16 @@ transformations:
       build_date: farero.posture.build_date
       last_backup: farero.posture.last_backup
       user_ca_count: farero.posture.user_ca_count
+      user_ca_present: farero.posture.user_ca_present
+      user_ca_names: farero.posture.user_ca_names
+      http_proxy: farero.posture.http_proxy
+      http_proxy_set: farero.posture.http_proxy_set
+      private_dns: farero.posture.private_dns
+      vpn_active: farero.posture.vpn_active
+      device_owner_app: farero.posture.device_owner_app
+      device_owner_other: farero.posture.device_owner_other
+      profile_owner_apps: farero.posture.profile_owner_apps
+      profiles: farero.posture.profiles
       auto_time: farero.posture.auto_time
       lock_secure: farero.posture.lock_secure
       app_op: farero.app_op.name
@@ -146,7 +156,7 @@ transformations:
   - id: farero_android_source_network_log_dns
     type: add_condition
     conditions:
-      farero.source: network_log
+      farero.source: [network_log, dns_vpn]
       farero.tag: DNS_QUERY
     rule_conditions:
       - type: logsource

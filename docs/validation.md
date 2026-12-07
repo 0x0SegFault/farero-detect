@@ -2,7 +2,7 @@
 
 This file is made by `scripts/validate.py`. Do not edit it by hand.
 
-The corpus in [tests/corpus/](../tests/corpus/) has 24 attack scenarios and 3 normal phones. Each scenario is a list of events written by hand from public reports. It holds no data from a real person. The script runs the 62 device rules on each scenario with the same matcher as the phone and as `hunt.py`.
+The corpus in [tests/corpus/](../tests/corpus/) has 26 attack scenarios and 3 normal phones. Each scenario is a list of events written by hand from public reports. It holds no data from a real person. The script runs the 65 device rules on each scenario with the same matcher as the phone and as `hunt.py`.
 
 How to read the table:
 
@@ -44,6 +44,9 @@ How to read the table:
 | `farero_app_sideloaded_call_receiver`<br>App from outside a store watches calls | low | attack_dropper_banker | - | - |
 | `farero_app_sideloaded_sms_receiver`<br>App from outside a store receives incoming SMS | medium | attack_dropper_banker, attack_overlay_banker | - | - |
 | `farero_posture_patch_outdated`<br>Security patch is more than 6 months old | medium | attack_old_patch_media_exploit | - | - |
+| `farero_posture_user_ca`<br>A CA certificate added by the user or an app is trusted | medium | attack_traffic_interception | - | benign_work_phone |
+| `farero_posture_proxy_set`<br>A network proxy is set | medium | attack_traffic_interception | - | benign_work_phone |
+| `farero_posture_other_device_owner`<br>Another app is the device owner | medium | attack_device_owner_takeover | - | benign_work_phone |
 | `farero_crash_tombstone_system`<br>A system process crashed (crash file) | low | attack_old_patch_media_exploit, attack_zero_click_messaging | - | - |
 | `farero_dns_feed_domain`<br>DNS lookup of a domain from a threat-intel feed | high | attack_feed_indicators | - | - |
 | `farero_connect_feed_ip`<br>Connection to an IP address from a threat-intel feed | high | attack_feed_indicators | - | - |
@@ -111,6 +114,13 @@ Bug report shows a sideloaded app that recorded in the background. Stalkerware r
 
 - Events: 2. Rules that fire: `farero_appop_background_mic_camera`, `farero_appop_sideloaded_mic_camera`.
 - Source: <https://developer.android.com/reference/android/app/AppOpsManager>
+
+### attack_device_owner_takeover (attack)
+
+A monitoring app made device owner on a personal phone. After a factory reset, a person sets the phone up with a computer and makes a monitoring app the device owner with adb. The app can now read the network log and install apps without asking.
+
+- Events: 1. Rules that fire: `farero_posture_other_device_owner`.
+- Source: <https://attack.mitre.org/techniques/T1626/001/>
 
 ### attack_dropper_banker (attack)
 
@@ -233,6 +243,13 @@ Banking malware installed from a phishing SMS. A text says a parcel is waiting a
 - Events: 3. Rules that fire: `farero_appop_sideloaded_sms`.
 - Source: <https://www.ncsc.gov.uk/guidance/flubot-guidance-for-text-message-scam>
 
+### attack_traffic_interception (attack)
+
+Traffic read through a proxy and an added certificate. A person with the unlocked phone adds their own CA certificate and sets a Wi-Fi proxy to a computer they control. Apps that trust user certificates now send readable traffic to that computer.
+
+- Events: 1. Rules that fire: `farero_posture_proxy_set`, `farero_posture_user_ca`.
+- Source: <https://attack.mitre.org/techniques/T1638/>
+
 ### attack_usb_bluetooth_injection (attack)
 
 Typing into the phone with a fake keyboard (USB and Bluetooth). A person plugs a cable that pretends to be a USB keyboard into the unlocked phone. Another device nearby tries many times to connect over Bluetooth as a keyboard, as with CVE-2023-45866 on an old patch.
@@ -276,11 +293,14 @@ A normal personal phone. Apps from Google Play and F-Droid, Signal from its own 
 
 ### benign_work_phone (benign)
 
-A work phone set up by IT. The MDM agent was installed by adb as device admin, and IT added the company root certificate.
+A work phone set up by IT. The MDM agent was installed by adb as device admin and is the device owner. IT added the company root certificate and a proxy, and the work VPN is on.
 
-- Events: 7. Rules that fire: `farero_app_sideloaded_admin`, `farero_cert_authority_installed`.
+- Events: 8. Rules that fire: `farero_app_sideloaded_admin`, `farero_cert_authority_installed`, `farero_posture_other_device_owner`, `farero_posture_proxy_set`, `farero_posture_user_ca`.
 - False positive, `farero_app_sideloaded_admin`: An MDM agent installed by adb. The rule lists this false positive.
 - False positive, `farero_cert_authority_installed`: A company certificate. Check that IT added it.
+- False positive, `farero_posture_user_ca`: The same company certificate, seen in the device settings.
+- False positive, `farero_posture_proxy_set`: The company proxy.
+- False positive, `farero_posture_other_device_owner`: The MDM agent of the company.
 
 ## Limits
 

@@ -45,7 +45,7 @@ Android data:
 
 | `category` | Event `tag` | Event `source` |
 |---|---|---|
-| `dns_query` | `DNS_QUERY` | `network_log` |
+| `dns_query` | `DNS_QUERY` | `network_log` (device owner), `dns_vpn` (Farero's local DNS monitor, no rights needed) |
 | `network_connection` | `NETWORK_CONNECT` | `network_log` |
 
 The event model also has a `category` field (`process`, `package`, `auth`, `admin`,
@@ -62,7 +62,7 @@ v0.2 logsources, the event `tag`. So a rule does not need to repeat the tag.
 | `service: security_log` | `security_log` | none (the rule sets `tag`) |
 | `service: logcat` | `logcat` | none |
 | `service: intrusion_log` | `intrusion_log` | none |
-| `category: dns_query` | `network_log` | `DNS_QUERY` |
+| `category: dns_query` | `network_log`, `dns_vpn` | `DNS_QUERY` |
 | `category: network_connection` | `network_log` | `NETWORK_CONNECT` |
 | `service: app_inventory` | `app_inventory` | `APP_INVENTORY` |
 | `service: net_stats` | `net_stats` | `APP_DATA_USAGE` |

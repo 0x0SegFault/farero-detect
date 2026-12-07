@@ -1,0 +1,28 @@
+title: A network proxy is set
+id: a5f60c0a-a9e0-4eaa-b1ad-c50fe52c8fcb
+status: experimental
+description: |
+  The device posture shows a proxy (a host and port, or a proxy auto-config address) on the network the phone uses.
+  What: apps that follow the proxy setting send their web traffic through another computer first.
+  Why it matters: that computer sees where apps connect, and with a trusted user CA it can read the traffic too.
+  Check: did you, your work or your school set this proxy? If not, remove it in the Wi-Fi network settings (Proxy: None).
+references:
+  - https://developer.android.com/reference/android/net/ConnectivityManager#getDefaultProxy()
+  - https://attack.mitre.org/techniques/T1638/
+author: CabaneLab
+date: 2026-12-07
+logsource:
+  product: android
+  service: posture
+detection:
+  selection:
+    http_proxy_set: true
+  condition: selection
+fields:
+  - http_proxy
+falsepositives:
+  - Work, school or hotel networks that need a proxy.
+level: medium
+tags:
+  - attack.collection
+  - attack.t1638

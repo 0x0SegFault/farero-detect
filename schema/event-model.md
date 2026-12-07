@@ -39,6 +39,8 @@ a device posture snapshot (see [Sources](#sources)).
 | `logcat` | System log | `READ_LOGS` (adb-granted) |
 | `intrusion_log` | Advanced Protection Intrusion Logging / MVT JSON | Consumer, forensic |
 | `network_log` | `DevicePolicyManager` network logging: DNS lookups and TCP connects. The OS gives batches of at most 1200 events. | Device Owner, **API 26+** |
+| `dns_vpn` | Farero's local DNS monitor: a VpnService that routes only DNS through the phone, so it sees each lookup and the app that made it (Android 10+). Same `DNS_QUERY` fields as `network_log`. The user turns it on; it takes the one VPN slot of the phone. | None (VPN dialog) |
+| `dropbox` | Crash records that Android keeps (`DropBoxManager`) | `READ_LOGS`, `READ_DROPBOX_DATA` and usage access (adb grants) |
 | `app_inventory` | The collector's scan of installed apps (`PackageManager`). It sends an event when it first sees an app, when the app fingerprint changes, and when the app is removed. | No admin role. To see every app on API 30+, the app needs package visibility (`QUERY_ALL_PACKAGES`). |
 | `net_stats` | Data use per app, per day and per network type (`NetworkStatsManager`) | Device Owner (device-wide access) |
 | `posture` | A snapshot of device settings, sent when one changes | None |
@@ -216,6 +218,13 @@ and per network type:
 | `last_backup` | string | Start of the last Android backup pass (RFC3339, UTC). |
 | `build_type` | string | `ro.build.type`: `user` on a normal phone; `userdebug` or `eng` is a test or modified system. |
 | `user_ca_count` | integer | Number of user-installed CA certificates. |
+| `user_ca_present` / `user_ca_names` | boolean / list | A user-store CA is trusted; the common names (at most 20). |
+| `http_proxy` / `http_proxy_set` | string / boolean | Proxy of the network in use (host:port or PAC address). |
+| `private_dns` | string | Private DNS provider name, when strict Private DNS is on. |
+| `vpn_active` | boolean | A VPN of another app is on. |
+| `device_owner_app` / `device_owner_other` | string / boolean | Device owner, when it is not Farero. |
+| `profile_owner_apps` | list | Profile owners (for example a work profile), Farero excluded. |
+| `profiles` | integer | Number of profiles of the user. |
 | `auto_time` | boolean | Network time is on. |
 | `lock_secure` | boolean | A PIN, pattern or password is set. |
 

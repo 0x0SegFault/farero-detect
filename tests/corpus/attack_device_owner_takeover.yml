@@ -1,0 +1,9 @@
+id: attack_device_owner_takeover
+title: A monitoring app made device owner on a personal phone
+kind: attack
+pattern: After a factory reset, a person sets the phone up with a computer and makes a monitoring app the device owner with adb. The app can now read the network log and install apps without asking.
+references: [https://attack.mitre.org/techniques/T1626/001/]
+events:
+  - {tag: DEVICE_POSTURE, adb_enabled: false, user_ca_present: false, http_proxy_set: false, vpn_active: false,
+     device_owner_app: com.example.familyguard, device_owner_other: true, profiles: 1}
+expect: [farero_posture_other_device_owner]

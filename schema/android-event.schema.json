@@ -19,8 +19,8 @@
     },
     "source": {
       "type": "string",
-      "enum": ["security_log", "logcat", "intrusion_log", "network_log", "app_inventory", "net_stats", "posture", "bugreport"],
-      "description": "network_log: Device Owner, API 26+. net_stats: Device Owner. See event-model.md."
+      "enum": ["security_log", "logcat", "intrusion_log", "network_log", "dns_vpn", "app_inventory", "net_stats", "posture", "bugreport", "dropbox"],
+      "description": "network_log: Device Owner, API 26+. dns_vpn: Farero local DNS monitor (VpnService), no rights. net_stats: usage access. dropbox: crash records (adb grants). See event-model.md."
     },
     "device_id": {
       "type": "string",
@@ -98,6 +98,16 @@
     "developer_options": { "type": "boolean" },
     "security_patch": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "description": "Security patch level, e.g. 2026-11-05." },
     "user_ca_count": { "type": "integer", "minimum": 0 },
+    "user_ca_present": { "type": "boolean", "description": "DEVICE_POSTURE: at least one CA certificate is in the user store." },
+    "user_ca_names": { "type": "array", "items": { "type": "string" }, "description": "DEVICE_POSTURE: the common names of the user-store CA certificates (at most 20)." },
+    "http_proxy": { "type": ["string", "null"], "description": "DEVICE_POSTURE: the proxy of the network in use, host:port or a proxy auto-config address." },
+    "http_proxy_set": { "type": "boolean", "description": "DEVICE_POSTURE: a proxy is set on the network in use." },
+    "private_dns": { "type": ["string", "null"], "description": "DEVICE_POSTURE: the Private DNS provider name when Private DNS is on in strict mode." },
+    "vpn_active": { "type": "boolean", "description": "DEVICE_POSTURE: a VPN of another app is on." },
+    "device_owner_app": { "type": ["string", "null"], "description": "DEVICE_POSTURE: the package of the device owner when it is not Farero." },
+    "device_owner_other": { "type": "boolean", "description": "DEVICE_POSTURE: an app other than Farero is the device owner." },
+    "profile_owner_apps": { "type": "array", "items": { "type": "string" }, "description": "DEVICE_POSTURE: packages that are profile owners (for example a work profile), Farero excluded." },
+    "profiles": { "type": "integer", "minimum": 1, "description": "DEVICE_POSTURE: number of profiles of the user (personal, work, private space)." },
     "auto_time": { "type": "boolean" },
     "lock_secure": { "type": "boolean", "description": "A PIN, pattern or password is set." },
     "app_op": { "type": "string", "description": "APP_OP_USED: the Android app-op name, for example RECORD_AUDIO, CAMERA, FINE_LOCATION." },

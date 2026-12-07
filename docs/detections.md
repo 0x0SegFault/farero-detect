@@ -171,6 +171,21 @@ no Class of Device and is then not seen as a keyboard.
 Limits: the system log keeps hours, the kernel log less; the log time has no year, so the
 event time is the bug report time. The vendor and product pair is only in the system log.
 
+### Traffic interception and control (live app scan)
+
+Any app can read these settings with no special access, so the app scan records them on
+every phone: the CA certificates in the user store (AndroidCAStore), the proxy and the
+Private DNS of the network in use, a VPN of another app, and the device and profile owners.
+
+| Rule id | Fires when | Level |
+|---|---|---|
+| `farero_posture_user_ca` | A CA certificate is in the user store | medium |
+| `farero_posture_proxy_set` | A proxy is set on the network in use | medium |
+| `farero_posture_other_device_owner` | An app other than Farero is the device owner | medium |
+
+A VPN, Private DNS and a work profile are recorded but flag nothing: they are common and
+mostly good. All three rules are expected on a phone that work or school manages.
+
 ### Banking malware, NFC relay, fake apps
 
 Live app scan and bug report (AndroidQF: from its `dumpsys.txt`). The impersonation rule

@@ -80,7 +80,7 @@ transformations:
   - id: farero_android_source_network_log_dns
     type: add_condition
     conditions:
-      farero_source: network_log
+      farero_source: [network_log, dns_vpn]
       farero_tag: DNS_QUERY
     rule_conditions:
       - type: logsource

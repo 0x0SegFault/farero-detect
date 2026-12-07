@@ -1,22 +1,3 @@
-title: App gets device admin (base)
-name: farero_base_app_gets_device_admin
-id: 997bf9b2-d48e-4d54-8d79-1dc6971eac97
-status: experimental
-description: |
-  Base rule: an app changed and now has device admin. Used by sequence rules.
-author: CabaneLab
-date: 2026-12-07
-logsource:
-  product: android
-  service: app_inventory
-detection:
-  sel:
-    tag: APP_INVENTORY
-    change: changed
-    device_admin: true
-  condition: sel
-level: informational
----
 title: New app from outside a store gets device admin
 id: d2adf16b-a606-4394-a674-72265e3c8058
 status: experimental

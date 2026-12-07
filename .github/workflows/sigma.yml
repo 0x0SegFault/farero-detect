@@ -72,13 +72,22 @@ jobs:
           set -euo pipefail
           PIPES="-p sigma/pipeline/android-elastic.yml -p sigma/pipeline/android-ioc-elastic.yml"
           mapfile -t PLAIN < <(grep -L '^correlation:' sigma/rules/*.yml)
-          mapfile -t CORR < <(grep -l '^correlation:' sigma/rules/*.yml || true)
+          mapfile -t CORR < <(grep -L 'type: temporal_ordered' $(grep -l '^correlation:' sigma/rules/*.yml) || true)
+          # Ordered sequences need EQL (Lucene cannot express order). Their base rules are
+          # in other files, so those go in the same run.
+          mapfile -t SEQ < <(grep -l 'type: temporal_ordered' sigma/rules/*.yml || true)
           sigma convert -t lucene $PIPES "${PLAIN[@]}" -o out/elastic.lucene
           cat out/elastic.lucene
           for f in "${CORR[@]}"; do
             name=$(basename "$f" .yml)
             sigma convert -t lucene $PIPES "$f" -o "out/elastic-$name.json"
             cat "out/elastic-$name.json"
+          done
+          for f in "${SEQ[@]}"; do
+            name=$(basename "$f" .yml)
+            sigma convert -t eql $PIPES "$f" sigma/rules/sequence_base_rules.yml \
+              sigma/rules/unknown_sources_restriction_removed.yml -o "out/elastic-$name.eql"
+            grep '^sequence' "out/elastic-$name.eql"
           done
 
       - uses: actions/upload-artifact@v7

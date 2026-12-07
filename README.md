@@ -131,13 +131,13 @@ sigma convert -t lucene \
 file. `sigma/pipeline/android.py` is the same pipeline as a pySigma plugin module; see
 [`docs/sigma-backend.md`](docs/sigma-backend.md).
 
-## Test the parsers and rules on a computer
+## Test the parsers and rules (for rule writers)
 
 To check a phone, use **Hunt** in the farero-collector app: it takes the method of
 [MVT](https://github.com/mvt-project/mvt) to the phone itself, with no computer. To check a
 phone on a computer, use MVT.
 
-`scripts/hunt.py` is the reference engine of this repository. It runs the same parsers,
+`scripts/hunt.py` is a test tool for this repository, not a tool to check a phone. It runs the same parsers,
 rules and indicators as the app, on a bug report, an
 [AndroidQF](https://github.com/mvt-project/androidqf) archive or an Android 16 intrusion log
 (Advanced Protection: a `.txt` file of JSON lines, a zip of them, or a folder). We use it to write and test
@@ -280,8 +280,7 @@ an organisation that supports survivors of domestic violence.
 under the MIT licence (Copyright (c) 2022 MVT; full text in [`NOTICE`](NOTICE)). Only the
 STIX files hosted in that repository are used. Files that the MVT index takes from other
 repositories (for example the Pegasus file of Amnesty International) have no licence that
-lets us ship them: import them yourself with `scripts/import_stix.py` and `hunt.py --iocs`.
-`hunt.py` uses the MVT pack by default (`--no-mvt` turns it off).
+lets us ship them: add them in the app as a STIX feed (**Settings → Threat-intel feeds**).
 
 ## How this was made
 

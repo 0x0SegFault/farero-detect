@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: EUPL-1.2
+id: intrusion_os_startup
+title: OS_STARTUP (intrusion log)
+description: 'Android 16 Advanced Protection intrusion log: JSON lines, one record per line. Field names
+  as in the records that MVT reads (mvt-project/mvt, intrusion_logs modules).'
+kind: ndjson
+files:
+  intrusion_log: '*.txt'
+select: security_event
+has: os_startup
+fields:
+  timestamp:
+    path: event_time
+    type: epoch_ns
+  verified_boot_state:
+    path:
+    - os_startup.boot_state
+    - os_startup.verified_boot_state
+  verity_mode:
+    path:
+    - os_startup.verity_mode
+    - os_startup.dm_verity_mode
+emit:
+  tag: OS_STARTUP
+  category: system

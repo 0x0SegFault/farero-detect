@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: EUPL-1.2
+id: intrusion_dns
+title: DNS lookups (intrusion log)
+description: 'Android 16 Advanced Protection intrusion log: JSON lines, one record per line. Field names
+  as in the records that MVT reads (mvt-project/mvt, intrusion_logs modules).'
+kind: ndjson
+files:
+  intrusion_log: '*.txt'
+select: dns_event
+fields:
+  timestamp:
+    path: event_time
+    type: epoch_ms
+  package_name:
+    path: package_name
+  dns_query:
+    path: hostname
+    type: host
+  resolved_ips:
+    path: ip_addresses
+    type: ip_list
+emit:
+  tag: DNS_QUERY
+  category: network

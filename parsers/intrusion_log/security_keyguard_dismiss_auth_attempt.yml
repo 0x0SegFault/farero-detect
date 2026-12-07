@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: EUPL-1.2
+id: intrusion_keyguard_dismiss_auth_attempt
+title: KEYGUARD_DISMISS_AUTH_ATTEMPT (intrusion log)
+description: 'Android 16 Advanced Protection intrusion log: JSON lines, one record per line. Field names
+  as in the records that MVT reads (mvt-project/mvt, intrusion_logs modules).'
+kind: ndjson
+files:
+  intrusion_log: '*.txt'
+select: security_event
+has: keyguard_dismiss_auth_attempt
+fields:
+  timestamp:
+    path: event_time
+    type: epoch_ns
+  outcome:
+    path: keyguard_dismiss_auth_attempt.success
+    type: outcome
+emit:
+  tag: KEYGUARD_DISMISS_AUTH_ATTEMPT
+  category: auth

@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: EUPL-1.2
+id: intrusion_user_restriction_removed
+title: USER_RESTRICTION_REMOVED (intrusion log)
+description: 'Android 16 Advanced Protection intrusion log: JSON lines, one record per line. Field names
+  as in the records that MVT reads (mvt-project/mvt, intrusion_logs modules).'
+kind: ndjson
+files:
+  intrusion_log: '*.txt'
+select: security_event
+has: user_restriction_removed
+fields:
+  timestamp:
+    path: event_time
+    type: epoch_ns
+  restriction:
+    path: user_restriction_removed.restriction
+  admin_package:
+    path:
+    - user_restriction_removed.package
+    - user_restriction_removed.admin_package
+emit:
+  tag: USER_RESTRICTION_REMOVED
+  category: admin

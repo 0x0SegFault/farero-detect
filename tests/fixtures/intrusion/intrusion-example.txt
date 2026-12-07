@@ -1,0 +1,12 @@
+{"security_event": {"event_id": 0, "event_time": 1767348000000000000, "os_startup": {"boot_state": "orange", "verity_mode": "enforcing"}}}
+{"security_event": {"event_id": 0, "event_time": 1767348060000000000, "keyguard_dismiss_auth_attempt": {"success": false, "method_strength": 1}}}
+{"security_event": {"event_id": 0, "event_time": 1767348120000000000, "adb_shell_cmd": {"command": "pm install /data/local/tmp/sync.apk"}}}
+{"security_event": {"event_id": 0, "event_time": 1767348130000000000, "package_installed": {"package_name": "com.example.sync", "version_code": 12, "user_id": 0}}}
+{"security_event": {"event_id": 0, "event_time": 1767348140000000000, "cert_authority_installed": {"success": true, "subject": "CN=Example Inspect CA"}}}
+{"security_event": {"event_id": 0, "event_time": 1767348150000000000, "app_process_start": {"process": "com.example.sync", "uid": 10230, "pid": 4321}}}
+{"security_event": {"event_id": 0, "event_time": 1767348155000000000, "some_future_event": {"x": 1}}}
+{"dns_event": {"event_time": 1767348160000, "hostname": "C2.Example.COM.", "ip_addresses": ["/192.0.2.10", "0.0.0.0"], "package_name": "com.example.sync"}}
+{"connect_event": {"event_time": 1767348161000, "ip_address": "c2.example.com/192.0.2.10", "port": 443, "package_name": "com.example.sync"}}
+{"connect_event": {"event_time": 1767348162000, "ip_address": "ip6-localhost/::1", "port": 5037, "package_name": "com.example.sync"}}
+{"dns_event": {"event_time": 1767348160000, "hostname": "C2.Example.COM.", "ip_addresses": ["/192.0.2.10", "0.0.0.0"], "package_name": "com.example.sync"}}
+not json

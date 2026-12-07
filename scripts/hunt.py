@@ -30,9 +30,10 @@ import yaml
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
 PARSERS = REPO / "parsers"
-FORMATS = ("bugreport", "androidqf")
-KINDS = ("set", "records", "lines", "properties", "json_records")
-TYPES = ("str", "int", "float", "bool01", "contains", "present", "datetime", "epoch_s", "epoch_ms", "older_than", "android_uid")
+FORMATS = ("bugreport", "androidqf", "intrusion_log")
+KINDS = ("set", "records", "lines", "properties", "json_records", "ndjson")
+TYPES = ("str", "int", "float", "bool01", "contains", "present", "datetime", "epoch_s", "epoch_ms", "epoch_ns", "older_than", "android_uid",
+         "ip", "ip_list", "outcome", "host")
 MAIN = "main"  # the main text of a bug report
 
 SERVICE_HEADER = re.compile(r"^DUMP OF SERVICE (?:CRITICAL |HIGH |NORMAL )?(\S+):\s*$")
@@ -93,8 +94,16 @@ class Capture:
 def open_capture(path: pathlib.Path) -> Capture:
     if path.name.endswith(".age"):
         raise ParserError(f"{path}: encrypted with age. Decrypt it first: age -d -i key.txt -o out.zip {path.name}")
+    if path.is_dir():
+        # A folder of intrusion log files.
+        files = {str(f.relative_to(path)): f for f in sorted(path.rglob("*.txt"))}
+        if not files:
+            raise ParserError(f"{path}: no .txt files")
+        return Capture("intrusion_log", {n: n for n in files}, lambda n: read_text_file(files[n]))
     if not zipfile.is_zipfile(path):
         text = path.read_text(encoding="utf-8", errors="replace")
+        if is_intrusion_log(text):
+            return Capture("intrusion_log", {path.name: path.name}, lambda _: text)
         return Capture("bugreport", {MAIN: MAIN}, lambda _: text)
     z = zipfile.ZipFile(path)
     names = z.namelist()
@@ -108,10 +117,29 @@ def open_capture(path: pathlib.Path) -> Capture:
     if main not in names:
         main = next((n for n in names if re.fullmatch(r"bugreport-[^/]*\.txt", n)), None)
     if main is None:
-        raise ParserError(f"{path}: not a bug report (no bugreport-*.txt) and not an AndroidQF archive")
+        txt = [n for n in names if n.endswith(".txt") and not n.endswith("/")]
+        if txt and any(is_intrusion_log(read(n)[:4096]) for n in txt[:5]):
+            return Capture("intrusion_log", {n: n for n in txt}, read)
+        raise ParserError(f"{path}: not a bug report (no bugreport-*.txt), an AndroidQF archive or an intrusion log")
     files = {n: n for n in names if not n.endswith("/")}
     files[MAIN] = main
     return Capture("bugreport", files, read)
+
+
+INTRUSION_KEYS = ("dns_event", "connect_event", "security_event")
+
+
+def is_intrusion_log(text: str) -> bool:
+    """True when the first line of [text] that holds something is an intrusion log record."""
+    for line in text.splitlines():
+        line = line.strip()
+        if line:
+            return line.startswith("{") and any(f'"{k}"' in line for k in INTRUSION_KEYS)
+    return False
+
+
+def read_text_file(path: pathlib.Path) -> str:
+    return path.read_text(encoding="utf-8", errors="replace")
 
 
 def read_text(path: pathlib.Path) -> str:
@@ -184,7 +212,8 @@ def check_parser(doc, where: str) -> None:
     if kind not in KINDS:
         raise ParserError(f"{where}: kind must be one of {KINDS}")
     need = {"set": ("name", "item"), "records": ("record", "key", "emit"), "lines": ("line", "groups", "emit"),
-            "properties": ("fields", "emit"), "json_records": ("key", "fields", "emit")}[kind]
+            "properties": ("fields", "emit"), "json_records": ("key", "fields", "emit"),
+            "ndjson": ("select", "fields", "emit")}[kind]
     for key in need:
         if key not in doc:
             raise ParserError(f"{where}: kind {kind} needs '{key}'")
@@ -200,7 +229,7 @@ def check_parser(doc, where: str) -> None:
         specs.update(doc["items"].get("fields", {}))
     for name, spec in specs.items():
         spec = field_spec(spec)
-        if kind != "json_records":
+        if kind not in ("json_records", "ndjson"):
             if "regex" not in spec:
                 raise ParserError(f"{where}: field {name}: needs 'regex'")
             re.compile(spec["regex"])
@@ -274,14 +303,24 @@ def convert(spec: dict, raw):
     if kind == "datetime":
         m = LOCAL_TIME.match(str(raw))
         return f"{m.group(1)}T{m.group(2)}" if m else None
-    if kind in ("epoch_s", "epoch_ms"):
+    if kind in ("epoch_s", "epoch_ms", "epoch_ns"):
         try:
-            n = int(raw) // (1000 if kind == "epoch_ms" else 1)
+            n = int(raw) // {"epoch_s": 1, "epoch_ms": 1000, "epoch_ns": 1_000_000_000}[kind]
         except ValueError:
             return None
         if n <= 0:
             return None
         return datetime.datetime.fromtimestamp(n, datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    if kind == "ip":
+        return ip_text(raw)
+    if kind == "ip_list":
+        items = raw if isinstance(raw, list) else [raw]
+        out = [ip for ip in (ip_text(x) for x in items) if ip]
+        return out or None
+    if kind == "host":
+        return str(raw).strip().lower().rstrip(".") or None
+    if kind == "outcome":
+        return "success" if str(raw).lower() in ("1", "true") else "failure"
     if kind == "older_than":
         m = re.match(r"(\d{4}-\d\d-\d\d)", str(raw))
         if not m or not _NOW[0]:
@@ -290,6 +329,16 @@ def convert(spec: dict, raw):
         now = datetime.date.fromisoformat(_NOW[0][:10])
         return (now - then).days > int(spec["days"])
     return raw
+
+
+# Addresses that say nothing about where an app connects.
+NO_ADDRESS = {"0.0.0.0", "::", "::1", "127.0.0.1"}
+
+
+def ip_text(raw):
+    """An address as text. Java writes "host/1.2.3.4" or "/1.2.3.4": keep the part after "/"."""
+    ip = str(raw).rsplit("/", 1)[-1].strip()
+    return None if not ip or ip in NO_ADDRESS else ip
 
 
 def field_value(lines: list, spec: dict):
@@ -461,6 +510,38 @@ def run_json_records(doc: dict, cap: Capture, file: str, sets: dict) -> list:
     return out
 
 
+def run_ndjson(doc: dict, cap: Capture, file: str) -> list:
+    """One event per JSON line whose top-level key is doc["select"] (and that has doc["has"]).
+
+    The Android 16 intrusion log is such a file: {"dns_event": {...}}, {"connect_event": {...}},
+    {"security_event": {"event_time": ..., "adb_shell_cmd": {...}}}. Lines that are not JSON,
+    and lines seen before (the same record in two files), are skipped.
+    """
+    out, seen = [], set()
+    for line in (cap.text(file) or "").splitlines():
+        line = line.strip()
+        if not line.startswith("{") or line in seen:
+            continue
+        seen.add(line)
+        try:
+            item = json.loads(line).get(doc["select"])
+        except (ValueError, AttributeError):
+            continue
+        if not isinstance(item, dict) or (doc.get("has") and doc["has"] not in item):
+            continue
+        row = {}
+        for name, spec in doc["fields"].items():
+            paths = spec["path"] if isinstance(spec["path"], list) else [spec["path"]]
+            raw = next((v for v in (json_get(item, p) for p in paths) if v not in (None, "")), None)
+            value = convert(spec, raw)
+            if value is not None:
+                row[name] = value
+        if doc.get("require") and doc["require"] not in row:
+            continue
+        out.append(row)
+    return out
+
+
 def parse_capture(cap: Capture, parsers: list) -> list:
     """Events (dicts in the Farero event model) from a bug report or AndroidQF archive."""
     when = capture_time(cap)
@@ -480,7 +561,8 @@ def parse_capture(cap: Capture, parsers: list) -> list:
             rows += {"records": lambda: run_records(doc, cap, file, sets),
                      "lines": lambda: run_lines(doc, cap, file),
                      "properties": lambda: run_properties(doc, cap, file),
-                     "json_records": lambda: run_json_records(doc, cap, file, sets)}[kind]()
+                     "json_records": lambda: run_json_records(doc, cap, file, sets),
+                     "ndjson": lambda: run_ndjson(doc, cap, file)}[kind]()
         emit = doc["emit"]
         for row in rows:
             e = {"timestamp": when, "event_id": 0, "tag": emit["tag"], "category": emit["category"],
@@ -659,7 +741,7 @@ def default_rules() -> dict:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("capture", type=pathlib.Path, help="bug report (.zip or .txt) or AndroidQF archive (.zip)")
+    ap.add_argument("capture", type=pathlib.Path, help="bug report (.zip or .txt), AndroidQF archive (.zip), or Android intrusion log (.txt, .zip or folder)")
     ap.add_argument("--rules", type=pathlib.Path, help="farero-rules.json (default: export from sigma/rules/)")
     ap.add_argument("--iocs", type=pathlib.Path, action="append", default=[],
                     help="extra IOC pack, for example from import_stix.py (repeat for more)")

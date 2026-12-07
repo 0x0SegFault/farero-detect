@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: EUPL-1.2
+id: intrusion_package_uninstalled
+title: PACKAGE_UNINSTALLED (intrusion log)
+description: 'Android 16 Advanced Protection intrusion log: JSON lines, one record per line. Field names
+  as in the records that MVT reads (mvt-project/mvt, intrusion_logs modules).'
+kind: ndjson
+files:
+  intrusion_log: '*.txt'
+select: security_event
+has: package_uninstalled
+fields:
+  timestamp:
+    path: event_time
+    type: epoch_ns
+  package_name:
+    path: package_uninstalled.package_name
+  version_code:
+    path: package_uninstalled.version_code
+    type: int
+emit:
+  tag: PACKAGE_UNINSTALLED
+  category: package

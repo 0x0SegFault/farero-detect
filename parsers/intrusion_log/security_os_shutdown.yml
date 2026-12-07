@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: EUPL-1.2
+id: intrusion_os_shutdown
+title: OS_SHUTDOWN (intrusion log)
+description: 'Android 16 Advanced Protection intrusion log: JSON lines, one record per line. Field names
+  as in the records that MVT reads (mvt-project/mvt, intrusion_logs modules).'
+kind: ndjson
+files:
+  intrusion_log: '*.txt'
+select: security_event
+has: os_shutdown
+fields:
+  timestamp:
+    path: event_time
+    type: epoch_ns
+emit:
+  tag: OS_SHUTDOWN
+  category: system

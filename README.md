@@ -72,7 +72,7 @@ scripts/
   verify_attestation.py     checks a key attestation chain from Farero's boot check
   validate.py               runs the rules on the test corpus, writes docs/validation.md
 attestation/google-roots.json  Google key attestation roots (from android.googleapis.com)
-parsers/                    YAML parsers: bug report / AndroidQF -> event-model events
+parsers/                    YAML parsers: bug report / AndroidQF / intrusion log -> event-model events
 sigma/
   taxonomy.md               the Android Sigma logsource (for upstream SigmaHQ)
   rules/                    detection rules, ATT&CK Mobile tagged
@@ -138,17 +138,21 @@ To check a phone, use **Hunt** in the farero-collector app: it takes the method 
 phone on a computer, use MVT.
 
 `scripts/hunt.py` is the reference engine of this repository. It runs the same parsers,
-rules and indicators as the app, on a bug report or an
-[AndroidQF](https://github.com/mvt-project/androidqf) archive. We use it to write and test
+rules and indicators as the app, on a bug report, an
+[AndroidQF](https://github.com/mvt-project/androidqf) archive or an Android 16 intrusion log
+(Advanced Protection: a `.txt` file of JSON lines, a zip of them, or a folder). We use it to write and test
 parsers and rules, and the app's tests check that the phone gives the same events.
 
 ```sh
 python3 scripts/hunt.py bugreport.zip                         # alerts
 python3 scripts/hunt.py bugreport.zip --events events.ndjson  # and the events
 python3 scripts/hunt.py bugreport.zip --iocs my-iocs.json     # with your own indicators
+python3 scripts/hunt.py intrusion-logs/                       # an intrusion log folder
 ```
 
-Decrypt a `.zip.age` archive first. A bug report has no security log and no network log. How to write a parser:
+Decrypt a `.zip.age` archive first. A bug report has no security log and no network log.
+An intrusion log has them (DNS lookups, connections, security events, each with its own
+time), but no app list. How to write a parser:
 [parsers/README.md](parsers/README.md).
 
 ## Check how a phone started (key attestation)

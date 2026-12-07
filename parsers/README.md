@@ -19,6 +19,7 @@ one.
 |---|---|
 | [`bugreport/`](bugreport/) | The text of a bug report. Most of these also read the `dumpsys.txt` of an AndroidQF archive, which has the same sections. |
 | [`androidqf/`](androidqf/) | The other files of an [AndroidQF](https://github.com/mvt-project/androidqf) archive: `packages.json`, `getprop.txt`, `settings_global.txt` |
+| [`intrusion_log/`](intrusion_log/) | The Android 16 intrusion log (Advanced Protection → Intrusion logging): JSON lines in `.txt` files, as one file, a zip or a folder. DNS lookups, connections and security-log events, with their own time. |
 
 ## Try it
 
@@ -65,7 +66,7 @@ the capture, or the event time when the parser sets it (for example a crash).
 |---|---|---|
 | `id` | yes | Unique id, `<format>_<what>` |
 | `title`, `description` | no | For people. Say what the parser finds and why it matters. |
-| `kind` | yes | `set`, `records`, `lines`, `properties` or `json_records` |
+| `kind` | yes | `set`, `records`, `lines`, `properties`, `json_records` or `ndjson` |
 | `files` | no | Format → file to read. Default `{bugreport: main}`. Example: `{bugreport: main, androidqf: dumpsys.txt}`. A parser with no file for a format does not run on it. A bug report file can be a zip entry name or a glob pattern (`FS/data/tombstones/tombstone_[0-9][0-9]`): the parser then runs once per matching entry, in name order. |
 | `max_lines` | no | Read only the first lines of each file. For big files where the facts are at the top (crash files). |
 | `section` | no | The section to read. Without it, the whole file. |
@@ -134,6 +135,18 @@ one event, or none if no field is found.
 | `fields` | Field name → `{path, type, null_if}`. `path` is dotted (`files.0.sha256`) or a list of paths: the first one with a value wins. |
 | `lookups` | Same as `records` |
 
+### `ndjson`: one event per JSON line
+
+For files with one JSON object per line, such as the intrusion log. Lines that are not
+JSON, and lines seen before, are skipped.
+
+| Key | What |
+|---|---|
+| `select` | The top-level key of the lines to read (`dns_event`). Paths start inside it. |
+| `has` | Optional: a key the selected object must have (`adb_shell_cmd` in a `security_event`) |
+| `require` | Optional: a field the event must have, or the line gives no event |
+| `fields` | Same as `json_records`. A field named `timestamp` sets the event time. |
+
 ### Fields
 
 A field is a regex (group 1 is the value) or a mapping:
@@ -141,7 +154,7 @@ A field is a regex (group 1 is the value) or a mapping:
 | Key | What |
 |---|---|
 | `regex` | The regex. The first matching line gives the value. |
-| `type` | `str` (default), `int`, `bool01` (`1` → `true`), `contains` (`true` when the word `value` is in group 1), `present` (`true` when any line matches), `datetime` (local `YYYY-MM-DD HH:MM:SS` → UTC), `epoch_s` and `epoch_ms` (Unix time → RFC3339 UTC; 0 gives no value), `older_than` (`true` when the date in group 1 is more than `days` days before the capture date) |
+| `type` | `str` (default), `int`, `bool01` (`1` → `true`), `contains` (`true` when the word `value` is in group 1), `present` (`true` when any line matches), `datetime` (local `YYYY-MM-DD HH:MM:SS` → UTC), `epoch_s`, `epoch_ms` and `epoch_ns` (Unix time → RFC3339 UTC; 0 gives no value), `ip` (an address as text; Java's `host/1.2.3.4` gives `1.2.3.4`; `0.0.0.0`, `::1` and `127.0.0.1` give no value), `ip_list` (the same for each item of a list), `host` (lower case, no final dot), `outcome` (`true` → `success`, else `failure`), `older_than` (`true` when the date in group 1 is more than `days` days before the capture date) |
 | `pick` | `first` (default) or `max` (the largest value of all matches, for example the last use) |
 | `null_if` | Values that mean "no value", for example `['null']`. The field is then `null`, also when nothing matches. |
 

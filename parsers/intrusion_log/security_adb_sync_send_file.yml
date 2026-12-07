@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: EUPL-1.2
+id: intrusion_adb_sync_send_file
+title: SYNC_SEND_FILE (intrusion log)
+description: 'Android 16 Advanced Protection intrusion log: JSON lines, one record per line. Field names
+  as in the records that MVT reads (mvt-project/mvt, intrusion_logs modules).'
+kind: ndjson
+files:
+  intrusion_log: '*.txt'
+select: security_event
+has: adb_sync_send_file
+fields:
+  timestamp:
+    path: event_time
+    type: epoch_ns
+  path:
+    path: adb_sync_send_file.path
+emit:
+  tag: SYNC_SEND_FILE
+  category: admin

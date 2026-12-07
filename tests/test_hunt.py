@@ -243,3 +243,48 @@ def test_paired_bluetooth_devices(br, events):
     ])
     got = [a["rule_id"] for a in br.hunt(events, br.default_rules(), {})]
     assert got.count("farero_bluetooth_bonded_keyboard") == 2
+
+
+INTRUSION = FIXTURES / "intrusion" / "intrusion-example.txt"
+
+
+def test_intrusion_log_text_file(br):
+    cap = br.open_capture(INTRUSION)
+    assert cap.format == "intrusion_log"
+    ev = br.parse_capture(cap, br.load_parsers())
+    tags = [e["tag"] for e in ev]
+    # The repeated DNS line and the line that is not JSON are skipped; an unknown event too.
+    assert tags.count("DNS_QUERY") == 1 and "some_future_event" not in json.dumps(ev)
+    dns = next(e for e in ev if e["tag"] == "DNS_QUERY")
+    assert dns["dns_query"] == "c2.example.com" and dns["resolved_ips"] == ["192.0.2.10"]
+    assert dns["timestamp"] == "2026-01-02T10:02:40Z" and dns["source"] == "intrusion_log"
+    conn = [e for e in ev if e["tag"] == "NETWORK_CONNECT"]
+    # A connection to the phone itself (::1) is dropped.
+    assert [c["dst_ip"] for c in conn] == ["192.0.2.10"] and conn[0]["dst_port"] == 443
+    boot = next(e for e in ev if e["tag"] == "OS_STARTUP")
+    assert boot["verified_boot_state"] == "orange" and boot["timestamp"] == "2026-01-02T10:00:00Z"
+    assert next(e for e in ev if e["tag"] == "KEYGUARD_DISMISS_AUTH_ATTEMPT")["outcome"] == "failure"
+    assert next(e for e in ev if e["tag"] == "APP_PROCESS_START")["process_name"] == "com.example.sync"
+
+
+def test_intrusion_log_events_follow_the_schema_and_fire_rules(br):
+    jsonschema = pytest.importorskip("jsonschema")
+    ev = br.parse_capture(br.open_capture(INTRUSION), br.load_parsers())
+    schema = json.loads((REPO / "schema" / "android-event.schema.json").read_text())
+    for e in ev:
+        jsonschema.validate(e, schema)
+    pack = {"lists": {"farero_stalkerware_domain": {"type": "domain", "entries": {"example.com": "ExampleSpy"}}}}
+    fired = {a["rule_id"] for a in br.hunt(ev, br.default_rules(), pack)}
+    assert {"farero_cert_authority_installed", "farero_verified_boot_not_green", "farero_dns_stalkerware_domain"} <= fired
+
+
+def test_intrusion_log_zip_and_folder(br, tmp_path):
+    z = tmp_path / "intrusion.zip"
+    with zipfile.ZipFile(z, "w") as out:
+        out.write(INTRUSION, "logs/2026-01-02.txt")
+    assert br.open_capture(z).format == "intrusion_log"
+    d = tmp_path / "logs"
+    d.mkdir()
+    (d / "a.txt").write_text(INTRUSION.read_text())
+    cap = br.open_capture(d)
+    assert cap.format == "intrusion_log" and len(br.parse_capture(cap, br.load_parsers())) > 5

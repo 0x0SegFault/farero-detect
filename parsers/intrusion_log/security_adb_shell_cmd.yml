@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: EUPL-1.2
+id: intrusion_adb_shell_cmd
+title: ADB_SHELL_CMD (intrusion log)
+description: 'Android 16 Advanced Protection intrusion log: JSON lines, one record per line. Field names
+  as in the records that MVT reads (mvt-project/mvt, intrusion_logs modules).'
+kind: ndjson
+files:
+  intrusion_log: '*.txt'
+select: security_event
+has: adb_shell_cmd
+fields:
+  timestamp:
+    path: event_time
+    type: epoch_ns
+  command:
+    path: adb_shell_cmd.command
+emit:
+  tag: ADB_SHELL_CMD
+  category: admin

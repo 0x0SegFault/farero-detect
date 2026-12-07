@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: EUPL-1.2
+id: intrusion_connect
+title: Connections (intrusion log)
+description: 'Android 16 Advanced Protection intrusion log: JSON lines, one record per line. Field names
+  as in the records that MVT reads (mvt-project/mvt, intrusion_logs modules).'
+kind: ndjson
+files:
+  intrusion_log: '*.txt'
+select: connect_event
+require: dst_ip
+fields:
+  timestamp:
+    path: event_time
+    type: epoch_ms
+  package_name:
+    path: package_name
+  dst_ip:
+    path: ip_address
+    type: ip
+  dst_port:
+    path: port
+    type: int
+emit:
+  tag: NETWORK_CONNECT
+  category: network

@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: EUPL-1.2
+id: intrusion_app_process_start
+title: APP_PROCESS_START (intrusion log)
+description: 'Android 16 Advanced Protection intrusion log: JSON lines, one record per line. Field names
+  as in the records that MVT reads (mvt-project/mvt, intrusion_logs modules).'
+kind: ndjson
+files:
+  intrusion_log: '*.txt'
+select: security_event
+has: app_process_start
+fields:
+  timestamp:
+    path: event_time
+    type: epoch_ns
+  process_name:
+    path: app_process_start.process
+  uid:
+    path: app_process_start.uid
+    type: int
+  pid:
+    path: app_process_start.pid
+    type: int
+emit:
+  tag: APP_PROCESS_START
+  category: process

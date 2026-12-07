@@ -1,0 +1,42 @@
+title: App installed (base)
+name: farero_base_package_installed
+id: 3f09cd51-d8bb-4617-b4a9-2fa9cfa57ac0
+status: experimental
+description: |
+  Base rule: an app was installed. Alone it is normal. Used by sequence rules.
+author: CabaneLab
+date: 2026-12-07
+logsource:
+  product: android
+  service: security_log
+detection:
+  sel:
+    tag: PACKAGE_INSTALLED
+  condition: sel
+level: informational
+---
+title: Unknown sources allowed, then an app installed
+id: 23d496d9-8e9e-4a0f-acc0-5293fc900df7
+status: experimental
+description: |
+  The block on apps from unknown sources was removed, then an app was installed within
+  30 minutes.
+  What: someone opened the phone to apps from outside a store and installed one at once.
+  Why it matters: this is how stalkerware is often put on a phone by a person who holds it.
+  Check: which app was installed at that time, and who had the phone?
+author: CabaneLab
+date: 2026-12-07
+correlation:
+  type: temporal_ordered
+  rules:
+    - d4e5f607-1829-43a4-b5c6-d7e8f9012345
+    - farero_base_package_installed
+  group-by:
+    - device_id
+  timespan: 30m
+falsepositives:
+  - The owner installs an app from a downloaded APK file on purpose.
+level: high
+tags:
+  - attack.defense-evasion
+  - attack.t1629

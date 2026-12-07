@@ -2,7 +2,7 @@
 
 This file is made by `scripts/validate.py`. Do not edit it by hand.
 
-The corpus in [tests/corpus/](../tests/corpus/) has 26 attack scenarios and 3 normal phones. Each scenario is a list of events written by hand from public reports. It holds no data from a real person. The script runs the 65 device rules on each scenario with the same matcher as the phone and as `hunt.py`.
+The corpus in [tests/corpus/](../tests/corpus/) has 27 attack scenarios and 4 normal phones. Each scenario is a list of events written by hand from public reports. It holds no data from a real person. The script runs the 68 device rules on each scenario with the same matcher as the phone and as `hunt.py`.
 
 How to read the table:
 
@@ -14,7 +14,7 @@ How to read the table:
 |---|---|---|---|---|
 | `farero_cert_authority_installed`<br>CA certificate installed on managed device | high | attack_border_access | - | benign_work_phone |
 | `farero_verified_boot_not_green`<br>Device booted without verified boot | high | attack_border_access | - | - |
-| `farero_unknown_sources_restriction_removed`<br>Install-unknown-sources restriction removed | medium | attack_border_access | - | - |
+| `farero_unknown_sources_restriction_removed`<br>Install-unknown-sources restriction removed | medium | attack_border_access, attack_quick_setup_by_hand | - | benign_slow_setup |
 | `farero_keyguard_bruteforce`<br>Lockscreen brute force | medium | attack_border_access | - | - |
 | `farero_pkg_install_stalkerware`<br>Known stalkerware package installed | high | attack_known_stalkerware | - | - |
 | `farero_process_known_bad_apk`<br>Known-bad APK process started | high | attack_known_bad_apk | - | - |
@@ -77,6 +77,9 @@ How to read the table:
 | `farero_usb_device_connected`<br>USB device connected to the phone | low | attack_usb_exploit_chain | - | benign_developer_phone |
 | `farero_bluetooth_bonded_keyboard`<br>A Bluetooth keyboard is paired with the phone | low | attack_bluetooth_keyboard_paired | - | benign_developer_phone |
 | `farero_security_log_gap`<br>Security-log events were lost | medium | attack_log_flood_gap | - | - |
+| `farero_seq_unknown_sources_then_install`<br>Unknown sources allowed, then an app installed | high | attack_quick_setup_by_hand | - | - |
+| `farero_seq_new_app_gets_accessibility`<br>New app from outside a store gets accessibility | high | attack_quick_setup_by_hand | - | - |
+| `farero_seq_new_app_gets_device_admin`<br>New app from outside a store gets device admin | high | attack_quick_setup_by_hand | - | - |
 
 ## Scenarios
 
@@ -212,6 +215,15 @@ Banking trojan with a fake login screen, which takes the SMS role. A fake "Secur
 - Source: <https://attack.mitre.org/techniques/T1417/002/>
 - Source: <https://attack.mitre.org/techniques/T1636/004/>
 
+### attack_quick_setup_by_hand (attack)
+
+Spy app put on the phone by a person who holds it, in a few minutes. The person allows apps from unknown sources, installs an APK file, then turns on accessibility and device admin for it. The steps come one after the other.
+
+- Events: 4. Rules that fire: `farero_seq_new_app_gets_accessibility`, `farero_seq_new_app_gets_device_admin`, `farero_seq_unknown_sources_then_install`, `farero_unknown_sources_restriction_removed`.
+- Source: <https://attack.mitre.org/techniques/T1629/>
+- Source: <https://attack.mitre.org/techniques/T1453/>
+- Source: <https://attack.mitre.org/techniques/T1626/001/>
+
 ### attack_removed_before_check (attack)
 
 Stalkerware removed just before the check, on a rooted phone. A partner installed known stalkerware on a phone that they had rooted, then removed the app when the owner asked questions. The battery history still holds the removal. The root manager app is still there and the bootloader is unlocked.
@@ -290,6 +302,13 @@ A normal personal phone. Apps from Google Play and F-Droid, Signal from its own 
 
 - Events: 18. Rules that fire: `farero_appop_background_mic_camera`.
 - False positive, `farero_appop_background_mic_camera`: A call app records in the background during calls. The rule is low level for this reason.
+
+### benign_slow_setup (benign)
+
+The owner installs apps over days, from a store and from a file. A screen reader comes from a store and gets accessibility. Apps from unknown sources are allowed, but the next install is two hours later. An app from a file gets device admin two days after the install.
+
+- Events: 6. Rules that fire: `farero_unknown_sources_restriction_removed`.
+- False positive, `farero_unknown_sources_restriction_removed`: The owner allowed unknown sources. The single step flags it; the sequence rule stays quiet because the install came two hours later.
 
 ### benign_work_phone (benign)
 

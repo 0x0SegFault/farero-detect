@@ -1,0 +1,16 @@
+id: attack_quick_setup_by_hand
+title: Spy app put on the phone by a person who holds it, in a few minutes
+kind: attack
+pattern: The person allows apps from unknown sources, installs an APK file, then turns on accessibility and device admin for it. The steps come one after the other.
+references: [https://attack.mitre.org/techniques/T1629/, https://attack.mitre.org/techniques/T1453/, https://attack.mitre.org/techniques/T1626/001/]
+events:
+  - {tag: USER_RESTRICTION_REMOVED, timestamp: "2026-01-02T10:00:00Z", restriction: no_install_unknown_sources, admin_package: null}
+  - {tag: PACKAGE_INSTALLED, timestamp: "2026-01-02T10:04:00Z", package_name: com.example.helperapp, version_code: 3}
+  - {tag: APP_INVENTORY, timestamp: "2026-01-02T10:05:00Z", change: new, package_name: com.example.helperapp,
+     installer_package: com.google.android.packageinstaller, system_app: false, launcher_visible: true,
+     accessibility_service: false, device_admin: false}
+  - {tag: APP_INVENTORY, timestamp: "2026-01-02T10:09:00Z", change: changed, package_name: com.example.helperapp,
+     installer_package: com.google.android.packageinstaller, system_app: false, launcher_visible: true,
+     accessibility_service: true, device_admin: true}
+expect: [farero_unknown_sources_restriction_removed, farero_seq_unknown_sources_then_install,
+         farero_seq_new_app_gets_accessibility, farero_seq_new_app_gets_device_admin]

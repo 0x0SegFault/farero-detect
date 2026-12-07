@@ -106,6 +106,9 @@ New optional keys:
 - `true`: list of field names that must be boolean true; `false`: same for false.
 - `null`: list of field names that must be absent (Sigma `field: null`).
 - `endswith` / `startswith` / `contains`: map field -> list of strings (any matches; case-insensitive).
+- `correlation.type: "temporal_ordered"` (Sigma temporal_ordered): `group_by`, `timespan_seconds`
+  and `steps`, a list of selections (each with an `id` like `<rule>.step1`) that must match
+  in this order, on one group, inside the timespan. The rule's own selection is the last step.
 A Sigma rule `field|expand: '%list%'` on the device becomes `ioc: {field: {list, match: exact}}`;
 on DNS fields (`dns_query`) the export uses `match: domain`.
 

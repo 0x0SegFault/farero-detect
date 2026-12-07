@@ -204,6 +204,25 @@ Limits: an NFC relay app on the victim's phone only reads the card; only the pho
 plays the card needs the service, so a clean result does not rule out NFC relay. The
 installer check needs Android 11 or later.
 
+### Sequences: one step, then the next
+
+Each step alone is common. The order and the short time between them is the sign: a
+person who holds the phone sets up a spy app in a few minutes. Sigma `temporal_ordered`
+correlations; the phone runs them on the live logs and on a checked file, with the time
+of each event.
+
+| Rule id | Fires when | Level |
+|---|---|---|
+| `farero_seq_unknown_sources_then_install` | The block on unknown sources is removed, then an app is installed within 30 minutes (security log, intrusion log) | high |
+| `farero_seq_new_app_gets_accessibility` | An app from outside a store appears, then gets accessibility within 24 hours (app scan) | high |
+| `farero_seq_new_app_gets_device_admin` | An app from outside a store appears, then becomes a device admin within 24 hours (app scan) | high |
+
+"Outside a store" uses the store list of the app's Hunt: no installer (adb) and the
+package installer (an APK file) both count. Limit: the app scan runs every 6 hours, and
+after each install when Farero can read the security log. If the app and its new power
+come before the same scan, the app shows as new with the power, and the sequence cannot
+be seen; the single rules still flag it.
+
 ## Two tiers
 
 - **On-device (farero-collector):** a subset of these rules runs locally for a fast,

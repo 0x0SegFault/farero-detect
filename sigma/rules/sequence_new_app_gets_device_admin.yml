@@ -1,0 +1,43 @@
+title: App gets device admin (base)
+name: farero_base_app_gets_device_admin
+id: 997bf9b2-d48e-4d54-8d79-1dc6971eac97
+status: experimental
+description: |
+  Base rule: an app changed and now has device admin. Used by sequence rules.
+author: CabaneLab
+date: 2026-12-07
+logsource:
+  product: android
+  service: app_inventory
+detection:
+  sel:
+    tag: APP_INVENTORY
+    change: changed
+    device_admin: true
+  condition: sel
+level: informational
+---
+title: New app from outside a store gets device admin
+id: d2adf16b-a606-4394-a674-72265e3c8058
+status: experimental
+description: |
+  An app with no store as installer appeared, then got device admin within 24 hours.
+  What: an app from outside a store was installed and then made a device admin.
+  Why it matters: device admin makes an app hard to remove; stalkerware asks for it right after the install.
+  Check: do you know this app, and did you turn this on yourself?
+author: CabaneLab
+date: 2026-12-07
+correlation:
+  type: temporal_ordered
+  rules:
+    - farero_base_new_sideloaded_app
+    - farero_base_app_gets_device_admin
+  group-by:
+    - package_name
+  timespan: 24h
+falsepositives:
+  - A work or school MDM agent installed by an administrator from an APK file.
+level: high
+tags:
+  - attack.privilege-escalation
+  - attack.t1626.001

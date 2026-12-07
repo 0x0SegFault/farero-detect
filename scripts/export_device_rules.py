@@ -3,7 +3,8 @@
 """Export the on-device rule subset and the IOC pack for farero-collector.
 
 farero-detect is the single source of truth for detection logic. The phone runs only
-simple rules and event_count correlations (contract v0.2, docs/contract-v0.2.md). This
+simple rules, event_count correlations and temporal_ordered sequences (contract v0.2,
+docs/contract-v0.2.md). This
 script converts those Sigma rules into the compact JSON that the collector's SigmaMatcher
 reads (farero-rules.json), and checks and copies the IOC pack (farero-iocs.json). It stops
 with an error on anything the phone cannot run, so a rule can never be dropped or changed
@@ -100,6 +101,10 @@ DEVICE_RULES = {
     "d69b5244-0a9c-4678-a4c6-7ae82f0bfca4": "farero_bluetooth_bonded_keyboard",
     # Tamper checks (the collector makes these events).
     "78c00e95-0781-4d76-b356-ba7770fcaa90": "farero_security_log_gap",
+    # Sequences: one step, then the next, on one device or app, in a time span.
+    "23d496d9-8e9e-4a0f-acc0-5293fc900df7": "farero_seq_unknown_sources_then_install",
+    "bc07cad3-3881-41d1-9eba-5e82634b1689": "farero_seq_new_app_gets_accessibility",
+    "d2adf16b-a606-4394-a674-72265e3c8058": "farero_seq_new_app_gets_device_admin",
 }
 FORMAT_VERSION = "0.2.0"
 UNITS = {"s": 1, "m": 60, "h": 3600, "d": 86400}
@@ -231,8 +236,10 @@ def simple_rule(doc: dict, device_id: str) -> dict:
 def correlation_rule(doc: dict, device_id: str, by_ref: dict) -> dict:
     where = f"{doc['_file']} ({doc.get('title')})"
     corr = doc["correlation"]
+    if corr.get("type") == "temporal_ordered":
+        return sequence_rule(doc, device_id, by_ref)
     if corr.get("type") != "event_count":
-        raise Unsupported(f"{where}: only event_count correlations run on the phone")
+        raise Unsupported(f"{where}: only event_count and temporal_ordered correlations run on the phone")
     refs = corr.get("rules", [])
     group_by = corr.get("group-by", [])
     if len(refs) != 1 or len(group_by) != 1:
@@ -254,6 +261,37 @@ def correlation_rule(doc: dict, device_id: str, by_ref: dict) -> dict:
         "gte": int(cond["gte"]),
     }
     return rule
+
+
+def sequence_rule(doc: dict, device_id: str, by_ref: dict) -> dict:
+    """temporal_ordered: the base rules match in this order, on one group, inside the timespan.
+    The rule's own selection is the last step's (its tag says which events end a sequence)."""
+    where = f"{doc['_file']} ({doc.get('title')})"
+    corr = doc["correlation"]
+    refs = corr.get("rules", [])
+    group_by = corr.get("group-by", [])
+    if len(refs) < 2 or len(group_by) != 1:
+        raise Unsupported(f"{where}: two or more base rules and one group-by field only")
+    m = re.fullmatch(r"(\d+)([smhd])", str(corr.get("timespan", "")))
+    if not m or "condition" in corr:
+        raise Unsupported(f"{where}: a timespan like '30m' and no condition")
+    steps = []
+    for ref in refs:
+        base = by_ref.get(ref)
+        if base is None:
+            raise Unsupported(f"{where}: base rule '{ref}' not found")
+        if "correlation" in base:
+            raise Unsupported(f"{where}: base rule '{ref}' is itself a correlation")
+        step = simple_rule(base, f"{device_id}.step{len(steps) + 1}")
+        steps.append({k: v for k, v in step.items() if k != "level"})
+    rule = {**steps[-1], "id": device_id, "level": doc.get("level", "medium")}
+    rule["correlation"] = {
+        "type": "temporal_ordered",
+        "group_by": group_by[0],
+        "timespan_seconds": int(m.group(1)) * UNITS[m.group(2)],
+        "steps": steps,
+    }
+    return {k: rule[k] for k in RULE_KEYS if k in rule}
 
 
 def source_ref(repo: pathlib.Path) -> str:

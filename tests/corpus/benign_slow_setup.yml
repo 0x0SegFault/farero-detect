@@ -1,0 +1,17 @@
+id: benign_slow_setup
+title: The owner installs apps over days, from a store and from a file
+kind: benign
+pattern: A screen reader comes from a store and gets accessibility. Apps from unknown sources are allowed, but the next install is two hours later. An app from a file gets device admin two days after the install.
+events:
+  - {tag: APP_INVENTORY, timestamp: "2026-01-02T09:00:00Z", change: new, package_name: com.example.screenreader,
+     installer_package: com.android.vending, system_app: false, launcher_visible: true, accessibility_service: false}
+  - {tag: APP_INVENTORY, timestamp: "2026-01-02T09:05:00Z", change: changed, package_name: com.example.screenreader,
+     installer_package: com.android.vending, system_app: false, launcher_visible: true, accessibility_service: true}
+  - {tag: USER_RESTRICTION_REMOVED, timestamp: "2026-01-02T10:00:00Z", restriction: no_install_unknown_sources, admin_package: null}
+  - {tag: PACKAGE_INSTALLED, timestamp: "2026-01-02T12:00:00Z", package_name: com.example.notes, version_code: 7}
+  - {tag: APP_INVENTORY, timestamp: "2026-01-02T12:01:00Z", change: new, package_name: com.example.notes,
+     installer_package: com.google.android.packageinstaller, system_app: false, launcher_visible: true, device_admin: false}
+  - {tag: APP_INVENTORY, timestamp: "2026-01-04T12:30:00Z", change: changed, package_name: com.example.notes,
+     installer_package: com.google.android.packageinstaller, system_app: false, launcher_visible: true, device_admin: true}
+known_fp:
+  farero_unknown_sources_restriction_removed: The owner allowed unknown sources. The single step flags it; the sequence rule stays quiet because the install came two hours later.

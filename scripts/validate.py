@@ -84,6 +84,10 @@ def fired(rules: list, events: list, pack: dict) -> set:
     out = set()
     for rule in rules:
         corr = rule.get("correlation")
+        if corr and corr.get("type") == "temporal_ordered":
+            if sequence_fires(corr, events, iocs):
+                out.add(rule["id"])
+            continue
         base = {k: v for k, v in rule.items() if k != "correlation"}
         hits = [e for e in events if hunt.rule_matches(base, e, iocs) is not None]
         if corr is None:
@@ -98,6 +102,31 @@ def fired(rules: list, events: list, pack: dict) -> set:
             if any(sum(1 for u in times if t - corr["timespan_seconds"] <= u <= t) >= corr["gte"] for t in times):
                 out.add(rule["id"])
     return out
+
+
+def sequence_fires(corr: dict, events: list, iocs) -> bool:
+    """temporal_ordered: step 1, then step 2 (and so on), on one group, all inside the timespan."""
+    span = corr["timespan_seconds"]
+    steps = corr["steps"]
+    # group -> start time of the newest chain that reached each step
+    reached: dict = {}
+    for e in sorted(events, key=lambda e: seconds(e["timestamp"])):
+        t = seconds(e["timestamp"])
+        key = hunt.as_text(e.get(corr["group_by"]))
+        if key is None:
+            continue
+        chain = reached.setdefault(key, [None] * len(steps))
+        # Last step first: one event never moves a chain two steps.
+        for i in reversed(range(len(steps))):
+            if hunt.rule_matches(steps[i], e, iocs) is None:
+                continue
+            if i == 0:
+                chain[0] = t
+            elif chain[i - 1] is not None and t - chain[i - 1] <= span:
+                chain[i] = chain[i - 1] if chain[i] is None else max(chain[i], chain[i - 1])
+                if i == len(steps) - 1:
+                    return True
+    return False
 
 
 def scenario_pack(base: dict, doc: dict) -> dict:

@@ -41,7 +41,7 @@ flowchart LR
 - The pipelines turn them into Splunk or Elastic queries
   ([`docs/sigma-backend.md`](sigma-backend.md)).
 - The phone runs a subset. A rule can run on the phone when its condition is `selection`
-  or `selection and not filter`, it uses `contains`, `startswith`, `endswith` or one
+  or `selection and not filter` (the filter has one field: a value or a list), it uses `contains`, `startswith`, `endswith` or one
   `expand` placeholder, and a correlation is one `event_count` with one group-by
   ([`scripts/export_device_rules.py`](../scripts/export_device_rules.py) refuses the rest).
 - Every rule has a test scenario in [`tests/corpus/`](../tests/corpus/): attacks where it

@@ -1,0 +1,9 @@
+id: attack_overlay_banker
+title: Banking trojan with a fake login screen, which takes the SMS role
+kind: attack
+pattern: A fake "Security update" from a phishing SMS link gets accessibility and the right to draw over other apps. It shows a fake login screen over the banking app and becomes the default SMS app to read and hide the bank's codes, as Anatsa, Octo and Hook do.
+references: [https://attack.mitre.org/techniques/T1417/002/, https://attack.mitre.org/techniques/T1636/004/]
+events:
+  - {tag: APP_INVENTORY, change: new, package_name: com.example.secupdate, app_label: Security update, installer_package: null, system_app: false,
+     launcher_visible: true, accessibility_service: true, overlay: true, default_sms_app: true, sms_receiver: true}
+expect: [farero_app_sideloaded_overlay_accessibility, farero_app_sideloaded_default_sms, farero_app_sideloaded_sms_receiver]

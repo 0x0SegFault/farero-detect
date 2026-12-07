@@ -1,0 +1,9 @@
+id: attack_nfc_relay
+title: NFC relay app that acts as a bank card
+kind: attack
+pattern: A fake bank app from a link, built on an NFC relay tool, has a host card emulation service. The same app reads the victim's card when the victim holds it on the phone, and plays a card on the attacker's phone, as NGate did in 2024.
+references: [https://www.eset.com/blog/en/research/ngate-android-malware-relays-nfc-traffic-to-steal-cash]
+events:
+  - {tag: APP_INVENTORY, change: new, package_name: com.example.cardguard, app_label: Card Protect, installer_package: null, system_app: false,
+     launcher_visible: true, hce_service: true}
+expect: [farero_app_sideloaded_hce]

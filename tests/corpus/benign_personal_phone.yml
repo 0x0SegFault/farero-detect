@@ -1,7 +1,7 @@
 id: benign_personal_phone
 title: A normal personal phone
 kind: benign
-pattern: Apps from Google Play and F-Droid, an SMS app and an app store from F-Droid, a game that crashed, a password manager with accessibility, a call app that uses the microphone in the background, one restart, two wrong PINs.
+pattern: Apps from Google Play and F-Droid, Signal from its own website, a VPN and a transit card app from F-Droid, an SMS app and an app store from F-Droid, a game that crashed, a password manager with accessibility, a call app that uses the microphone in the background, one restart, two wrong PINs.
 events:
   - {tag: APP_INVENTORY, change: baseline, package_name: com.example.passwords, installer_package: org.fdroid.fdroid, system_app: false,
      launcher_visible: true, accessibility_service: true}
@@ -9,6 +9,14 @@ events:
      launcher_visible: true, sms_receiver: true, call_receiver: false}
   - {tag: APP_INVENTORY, change: baseline, package_name: com.example.store, installer_package: org.fdroid.fdroid, system_app: false,
      launcher_visible: true, install_apps: true}
+  - {tag: APP_INVENTORY, change: baseline, package_name: org.thoughtcrime.securesms, app_label: Signal, installer_package: null, system_app: false,
+     launcher_visible: true}
+  - {tag: APP_INVENTORY, change: baseline, package_name: com.example.vpn, app_label: Example VPN, installer_package: org.fdroid.fdroid, system_app: false,
+     launcher_visible: true, vpn_service: true}
+  - {tag: APP_INVENTORY, change: baseline, package_name: com.example.transit, installer_package: org.fdroid.fdroid, system_app: false,
+     launcher_visible: true, hce_service: true}
+  - {tag: APP_INVENTORY, change: baseline, package_name: com.example.sms2, installer_package: org.fdroid.fdroid, system_app: false,
+     launcher_visible: true, default_sms_app: true, overlay: true, accessibility_service: false}
   - {tag: APP_INVENTORY, change: new, package_name: com.example.messenger, installer_package: com.android.vending, system_app: false, launcher_visible: true}
   - {tag: APP_OP_USED, package_name: com.example.messenger, app_op: RECORD_AUDIO, app_op_mode: allow, background_access: true,
      last_access_time: "2026-01-02T20:00:00Z", installer_package: com.android.vending, system_app: false}

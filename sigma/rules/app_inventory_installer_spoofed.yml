@@ -1,0 +1,45 @@
+title: App says it came from a store, but it was installed over USB (adb)
+id: 34c3d845-c7d1-465f-88e5-b21c3cde3c8b
+status: experimental
+description: |
+  The app gives an app store as its installer, but the install was started by com.android.shell (adb).
+  What: "adb install -i <store>" writes any installer name. Android 11 and later also keep the app that really started the install.
+  Why it matters: a faked store name hides an app from checks that look only for apps "not from a store". A person with the phone in hand, or a forensic tool, can do this.
+  Check: did you or your IT team install this app with a computer? If not, do not remove it yet. Ask a digital-security helpline first: the app is evidence.
+references:
+  - https://developer.android.com/reference/android/content/pm/InstallSourceInfo
+  - https://attack.mitre.org/techniques/T1655/
+author: CabaneLab
+date: 2026-12-07
+logsource:
+  product: android
+  service: app_inventory
+detection:
+  selection:
+    installer_package:
+      - com.android.vending
+      - org.fdroid.fdroid
+      - org.fdroid.basic
+      - com.aurora.store
+      - com.looker.droidify
+      - app.accrescent.client
+      - com.amazon.venezia
+      - com.sec.android.app.samsungapps
+      - com.huawei.appmarket
+      - com.xiaomi.market
+      - app.grapheneos.apps
+    initiating_package: com.android.shell
+  filter_removed:
+    change: removed
+  condition: selection and not filter_removed
+fields:
+  - package_name
+  - installer_package
+  - initiating_package
+  - first_install_time
+falsepositives:
+  - A developer who tests an app with a store installer name.
+level: high
+tags:
+  - attack.defense-evasion
+  - attack.t1655

@@ -1,0 +1,13 @@
+id: attack_fake_apps
+title: Fake Signal, fake VPN, and an app with a faked store name
+kind: attack
+pattern: Spyware in a "Signal" app with another package name, a trojanized VPN from a fake website (Bahamut, 2022), and an app installed with "adb install -i com.android.vending" so that it looks like it came from Google Play.
+references: [https://attack.mitre.org/techniques/T1655/001/, https://www.eset.com/blog/en/research/bahamut-cybermercenary-group-targets-android-users-fake-vpn-apps]
+events:
+  - {tag: APP_INVENTORY, change: new, package_name: com.example.signal, app_label: Signal, installer_package: null, system_app: false,
+     launcher_visible: true}
+  - {tag: APP_INVENTORY, change: new, package_name: com.example.securevpn, app_label: SecureVPN, installer_package: null, system_app: false,
+     launcher_visible: true, vpn_service: true}
+  - {tag: APP_INVENTORY, change: new, package_name: com.example.sync, installer_package: com.android.vending, initiating_package: com.android.shell,
+     system_app: false, launcher_visible: false}
+expect: [farero_app_impersonation, farero_app_sideloaded_vpn, farero_app_installer_spoofed]

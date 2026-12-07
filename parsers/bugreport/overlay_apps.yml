@@ -1,0 +1,12 @@
+id: bugreport_overlay_apps
+title: Apps that ask to draw over other apps
+description: >
+  Apps that ask for the "display over other apps" right (SYSTEM_ALERT_WINDOW), from the
+  app-op permission list of the package manager. Banking malware draws a fake login screen
+  over the real banking app with it. Fills overlay.
+section: "DUMP OF SERVICE package:"
+kind: set
+name: overlay_apps
+block: {start: '^  AppOp Permission android\.permission\.SYSTEM_ALERT_WINDOW:\s*$', end: '^ {0,3}\S'}
+item: '^\s+([A-Za-z0-9_.]+)\s*$'
+files: {bugreport: main, androidqf: dumpsys.txt}

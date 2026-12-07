@@ -1,0 +1,12 @@
+id: bugreport_service_vpn
+title: Apps with a VPN service
+description: >
+  Apps with a service for android.net.VpnService in the service table of the package
+  manager. When the person turns this VPN on, all the traffic of the phone goes through
+  the app. Fills vpn_service.
+section: "DUMP OF SERVICE package:"
+kind: set
+name: vpn_services
+block: {start: '^      android\.net\.VpnService:\s*$', end: '^ {0,6}\S'}
+item: '^\s+[0-9a-f]+ ([A-Za-z0-9_.]+)/'
+files: {bugreport: main, androidqf: dumpsys.txt}

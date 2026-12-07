@@ -599,6 +599,8 @@ def rule_matches(rule: dict, e: dict, iocs: IocIndex):
         return None
     if any(f(k) == v for k, v in rule.get("not", {}).items()):
         return None
+    if any(set(values(e, k)) & set(vs) for k, vs in rule.get("not_in", {}).items()):
+        return None
     if any(f(k) != "true" for k in rule.get("true", [])):
         return None
     if any(f(k) != "false" for k in rule.get("false", [])):

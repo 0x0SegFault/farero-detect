@@ -83,6 +83,13 @@ DEVICE_RULES = {
     "4b2d6f8a-1c3e-4a5b-9d7f-2e4a6c8b0d1f": "farero_app_known_bad_apk",
     "8e0a2c4f-6b1d-4f3e-a5c7-9b1d3f5e7a9c": "farero_app_feed_apk",
     "7c086a97-55f1-41eb-a525-79ed09eb1184": "farero_appop_sideloaded_sms",
+    # Banking, NFC relay, fake VPN, SMS role, faked installer, impersonation (2026-12-07).
+    "16daf0f5-d2e7-4b99-8ba1-291ca07dbf5c": "farero_app_sideloaded_overlay_accessibility",
+    "1d2eaac6-b975-4b60-8db3-4a625aff0087": "farero_app_sideloaded_hce",
+    "37bac181-bf22-4b05-8477-2fed0f9e2ab6": "farero_app_sideloaded_vpn",
+    "44c46e00-fa95-4115-b50b-ebccdee18377": "farero_app_sideloaded_default_sms",
+    "34c3d845-c7d1-465f-88e5-b21c3cde3c8b": "farero_app_installer_spoofed",
+    "1425ea8c-ff60-42a7-aaac-4a1c0954b659": "farero_app_impersonation",
 }
 FORMAT_VERSION = "0.2.0"
 UNITS = {"s": 1, "m": 60, "h": 3600, "d": 86400}
@@ -105,7 +112,7 @@ LOGSOURCE_TAGS = {
 DOMAIN_FIELDS = {"dns_query"}
 STRING_MODIFIERS = ("endswith", "startswith", "contains")
 # Key order in a rule; the collector does not care, but a stable order gives clean diffs.
-RULE_KEYS = ("id", "level", "tag", "equals", "in", "not", "ioc", "true", "false", "null",
+RULE_KEYS = ("id", "level", "tag", "equals", "in", "not", "not_in", "ioc", "true", "false", "null",
              "endswith", "startswith", "contains", "correlation")
 
 # IOC pack (contract v0.2): every list the bundled pack must hold, and a check per type.
@@ -198,9 +205,14 @@ def simple_rule(doc: dict, device_id: str) -> dict:
     rule = {"id": device_id, "level": doc.get("level", "medium"), "tag": tag, **parts}
     if m.group(2):
         not_parts = selection(det[m.group(2)], where)
-        if set(not_parts) != {"equals"}:
-            raise Unsupported(f"{where}: a 'not' filter can only hold plain field values")
-        rule["not"] = not_parts["equals"]
+        # A filter with one field: "not equal" or "not in the list". With more fields, Sigma
+        # means "not (all of them)", which the phone does not do.
+        if set(not_parts) == {"equals"} and len(not_parts["equals"]) == 1:
+            rule["not"] = not_parts["equals"]
+        elif set(not_parts) == {"in"} and len(not_parts["in"]) == 1:
+            rule["not_in"] = not_parts["in"]
+        else:
+            raise Unsupported(f"{where}: a 'not' filter can only hold one plain field value or list")
     return {k: rule[k] for k in RULE_KEYS if k in rule}
 
 

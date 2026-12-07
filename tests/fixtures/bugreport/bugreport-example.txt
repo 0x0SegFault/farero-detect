@@ -105,7 +105,20 @@ Receiver Resolver Table:
       android.intent.action.BOOT_COMPLETED:
         7a8b9c com.example.notes/.Boot
 
+Service Resolver Table:
+  Non-Data Actions:
+      android.net.VpnService:
+        1a2b3c com.example.helper/.Tunnel
+        4d5e6f com.example.notes/.Vpn
+      android.nfc.cardemulation.action.HOST_APDU_SERVICE:
+        1a2b3c com.example.helper/.CardService
+      android.telecom.InCallService:
+        7a8b9c com.example.system/.InCall
+
 AppOp Permissions:
+  AppOp Permission android.permission.SYSTEM_ALERT_WINDOW:
+    com.example.helper
+    com.example.system
   AppOp Permission android.permission.REQUEST_INSTALL_PACKAGES:
     com.example.helper
 
@@ -133,6 +146,20 @@ Packages:
 
 Package Changes:
   Sequence number=3
+-------------------------------------------------------------------------------
+DUMP OF SERVICE role:
+  user_id=0
+    roles=[
+      {
+        name=android.app.role.DIALER
+        holders=com.example.system
+      }
+      {
+        name=android.app.role.SMS
+        fallback_enabled=true
+        holders=com.example.helper
+      }
+    ]
 -------------------------------------------------------------------------------
 DUMP OF SERVICE settings:
 GLOBAL SETTINGS (user 0)

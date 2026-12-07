@@ -68,7 +68,7 @@ scripts/
   fetch_presets.py          downloads the presets (iocs/presets.yml, e.g. Amnesty) for your own use
   import_vulns.py           refreshes iocs/android-vulns.json (Android bulletins + CISA KEV)
   import_misp.py            MISP events / restSearch / feed dir -> IOC pack
-  hunt.py                   hunt in a bug report or AndroidQF archive (parsers, rules, IOCs)
+  hunt.py                   reference engine: parsers, rules and IOCs on a bug report (tests)
   validate.py               runs the rules on the test corpus, writes docs/validation.md
 parsers/                    YAML parsers: bug report / AndroidQF -> event-model events
 sigma/
@@ -129,34 +129,23 @@ sigma convert -t lucene \
 file. `sigma/pipeline/android.py` is the same pipeline as a pySigma plugin module; see
 [`docs/sigma-backend.md`](docs/sigma-backend.md).
 
-## Hunt in a bug report or an AndroidQF archive
+## Test the parsers and rules on a computer
 
-Make a bug report on the phone (**Developer options → Take bug report → Full report**) and
-share the `.zip` to your computer. Or take it over USB with adb:
+To check a phone, use **Hunt** in the farero-collector app: it takes the method of
+[MVT](https://github.com/mvt-project/mvt) to the phone itself, with no computer. To check a
+phone on a computer, use MVT.
+
+`scripts/hunt.py` is the reference engine of this repository. It runs the same parsers,
+rules and indicators as the app, on a bug report or an
+[AndroidQF](https://github.com/mvt-project/androidqf) archive. We use it to write and test
+parsers and rules, and the app's tests check that the phone gives the same events.
 
 ```sh
-adb devices                                   # the phone must show as "device"
-adb bugreport farero-check.zip                # takes 1 to 3 minutes
-python3 scripts/hunt.py farero-check.zip                         # alerts
-python3 scripts/hunt.py farero-check.zip --events events.ndjson  # and the events
-
-# Add indicators from a STIX 2.1 file, for example an MVT .stix2 file
-python3 scripts/import_stix.py indicators.stix2 -o my-iocs.json
-python3 scripts/hunt.py farero-check.zip --iocs my-iocs.json
+python3 scripts/hunt.py bugreport.zip                         # alerts
+python3 scripts/hunt.py bugreport.zip --events events.ndjson  # and the events
+python3 scripts/hunt.py bugreport.zip --iocs my-iocs.json     # with your own indicators
 ```
 
-It finds:
-
-- known stalkerware: package names, and with AndroidQF also APK hashes and signing
-  certificates, from the indicator pack and your feeds;
-- device admins that no store installed;
-- apps not from a store that used the microphone or camera, and apps that used them from
-  the background (Android app-ops);
-- crashes of the core Android service, a possible trace of a failed exploit;
-- adb turned on.
-
-[AndroidQF](https://github.com/mvt-project/androidqf) archives (the collector that
-helplines use with MVT) work the same way: `python3 scripts/hunt.py androidqf.zip`.
 Decrypt a `.zip.age` archive first. A bug report has no security log and no network log. How to write a parser:
 [parsers/README.md](parsers/README.md).
 

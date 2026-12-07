@@ -131,9 +131,26 @@ Limits: the security log arrives in batches, so these are not live alarms. A roo
 attacker can change what the log says. Chrome with secure DNS (DoH) does not show its
 lookups in the network log. Treat each hit as a sign to check.
 
-Next: a security patch level, Chrome and WebView version below the fix of an exploited
-CVE (CISA KEV and the Android bulletins), and a system process that contacts a domain
-never seen before.
+Next: a Chrome and WebView version below the fix of an exploited CVE, and a system
+process that contacts a domain never seen before.
+
+### Banking malware, NFC relay, fake apps
+
+Live app scan and bug report (AndroidQF: from its `dumpsys.txt`). The impersonation rule
+needs the app name, so only the live scan has it.
+
+| Rule id | Fires when | Level |
+|---|---|---|
+| `farero_app_sideloaded_overlay_accessibility` | An app from outside a store reads the screen and asks to draw over other apps (fake login screens: Anatsa, Octo, Hook) | high |
+| `farero_app_sideloaded_default_sms` | The default SMS app is not from a store | medium |
+| `farero_app_sideloaded_hce` | An app from outside a store can act as an NFC card (relay tools such as NGate) | medium |
+| `farero_app_sideloaded_vpn` | An app from outside a store has a VPN service | low |
+| `farero_app_installer_spoofed` | The installer is an app store, but adb started the install (`adb install -i`) | high |
+| `farero_app_impersonation` | The app name is WhatsApp, Signal, Telegram, Chrome, Play Store or Google Play services, on another package | high |
+
+Limits: an NFC relay app on the victim's phone only reads the card; only the phone that
+plays the card needs the service, so a clean result does not rule out NFC relay. The
+installer check needs Android 11 or later.
 
 ## Two tiers
 

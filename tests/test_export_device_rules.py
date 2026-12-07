@@ -38,6 +38,19 @@ def test_booleans_null_and_not(export_mod):
                  "true": ["device_admin"], "false": ["system_app"], "null": ["installer_package"]}
 
 
+def test_not_in_list_and_two_field_filter(export_mod):
+    r = export_mod.simple_rule(doc(export_mod, {
+        "sel": {"app_label": ["Signal"]},
+        "flt": {"package_name": ["org.thoughtcrime.securesms", "com.example.real"]},
+        "condition": "sel and not flt"}), "n")
+    assert r["not_in"] == {"package_name": ["org.thoughtcrime.securesms", "com.example.real"]}
+    # Sigma means "not (a and b)"; the phone cannot do that, so the export refuses it.
+    with pytest.raises(export_mod.Unsupported):
+        export_mod.simple_rule(doc(export_mod, {
+            "sel": {"app_label": "x"}, "flt": {"change": "removed", "system_app": True},
+            "condition": "sel and not flt"}), "m")
+
+
 def test_string_modifiers(export_mod):
     r = export_mod.simple_rule(doc(export_mod, {
         "sel": {"dns_query|endswith": [".example", ".test"], "package_name|startswith": "com.x",

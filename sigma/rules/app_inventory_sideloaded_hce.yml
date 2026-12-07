@@ -1,0 +1,34 @@
+title: App from outside a store can act as an NFC bank card
+id: 1d2eaac6-b975-4b60-8db3-4a625aff0087
+status: experimental
+description: |
+  An app that was not installed from an app store has a host card emulation service: the phone can answer an NFC reader like a bank card.
+  What: with it, the app chooses what the phone sends to a payment terminal or a cash machine.
+  Why it matters: NFC relay malware (NGate, 2024) reads a bank card on one phone and plays it on another phone, which acts as the card at a cash machine. Relay tools have both parts in one app. Only the app that plays the card needs this service, so a clean result here does not rule out the reading part.
+  Check: is this your bank's app or a payment app you trust? Never hold your bank card on your phone for an app. If you did, call your bank.
+references:
+  - https://www.eset.com/blog/en/research/ngate-android-malware-relays-nfc-traffic-to-steal-cash
+  - https://developer.android.com/develop/connectivity/nfc/hce
+author: CabaneLab
+date: 2026-12-07
+logsource:
+  product: android
+  service: app_inventory
+detection:
+  selection:
+    installer_package: null
+    hce_service: true
+    system_app: false
+  filter_removed:
+    change: removed
+  condition: selection and not filter_removed
+fields:
+  - package_name
+  - app_label
+  - first_install_time
+falsepositives:
+  - A payment, transport or access-card app that the owner installed from a downloaded APK file.
+level: medium
+tags:
+  - attack.collection
+  - attack.credential-access

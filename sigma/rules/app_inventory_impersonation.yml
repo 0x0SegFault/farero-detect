@@ -1,0 +1,48 @@
+title: App uses the name of a well-known app
+id: 1425ea8c-ff60-42a7-aaac-4a1c0954b659
+status: experimental
+description: |
+  An app shows the name of a well-known app (WhatsApp, Signal, Telegram, Chrome, the Play Store, Google Play services), but it is not that app.
+  What: the real apps have fixed package names. This app has another one.
+  Why it matters: malware and spyware use the name of a trusted app so that you open it or do not remove it. Fake "Chrome update" and fake "Signal" apps are common lures.
+  Check: open the app info. If it is not the app you expect, do not open it. Ask for help before you remove it.
+references:
+  - https://attack.mitre.org/techniques/T1655/001/
+author: CabaneLab
+date: 2026-12-07
+logsource:
+  product: android
+  service: app_inventory
+detection:
+  selection:
+    app_label:
+      - WhatsApp
+      - Signal
+      - Telegram
+      - Chrome
+      - Google Chrome
+      - Play Store
+      - Google Play Store
+      - Google Play services
+    system_app: false
+  filter_real:
+    package_name:
+      - com.whatsapp
+      - org.thoughtcrime.securesms
+      - org.telegram.messenger
+      - org.telegram.messenger.web
+      - org.telegram.messenger.beta
+      - com.android.chrome
+      - com.android.vending
+      - com.google.android.gms
+  condition: selection and not filter_real
+fields:
+  - package_name
+  - app_label
+  - installer_package
+falsepositives:
+  - A test build or a fork of one of these apps.
+level: high
+tags:
+  - attack.defense-evasion
+  - attack.t1655.001

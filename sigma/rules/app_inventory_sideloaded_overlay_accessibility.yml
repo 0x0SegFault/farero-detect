@@ -1,0 +1,36 @@
+title: App from outside a store reads the screen and can draw over other apps
+id: 16daf0f5-d2e7-4b99-8ba1-291ca07dbf5c
+status: experimental
+description: |
+  An app that was not installed from an app store reads the screen (accessibility) and asks to draw over other apps (SYSTEM_ALERT_WINDOW).
+  What: with both, an app sees which app is open and can put its own screen on top of it.
+  Why it matters: this is how banking malware works (Anatsa, Octo, Hook): it waits for a banking app to open, shows a fake login screen over it and reads what you type.
+  Check: do you know this app, and did you give it these rights yourself? If not, do not use banking apps on this phone and ask for help.
+references:
+  - https://attack.mitre.org/techniques/T1417/002/
+  - https://attack.mitre.org/techniques/T1453/
+author: CabaneLab
+date: 2026-12-07
+logsource:
+  product: android
+  service: app_inventory
+detection:
+  selection:
+    installer_package: null
+    accessibility_service: true
+    overlay: true
+    system_app: false
+  filter_removed:
+    change: removed
+  condition: selection and not filter_removed
+fields:
+  - package_name
+  - app_label
+  - first_install_time
+falsepositives:
+  - An accessibility helper that the owner installed from a downloaded APK file (screen readers, automation apps).
+level: high
+tags:
+  - attack.credential-access
+  - attack.t1417.002
+  - attack.t1453

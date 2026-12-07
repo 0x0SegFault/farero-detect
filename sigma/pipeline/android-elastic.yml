@@ -92,6 +92,10 @@ transformations:
       crash_killed: farero.crash.killed
       crash_null_deref: farero.crash.null_deref
       initiating_package: farero.app.initiating_package
+      overlay: farero.app.overlay
+      vpn_service: farero.app.vpn_service
+      hce_service: farero.app.hce_service
+      default_sms_app: farero.app.default_sms_app
       # Generic Sigma field names (community dns_query / network_connection rules).
       QueryName: dns.question.name
       QueryResults: dns.resolved_ip

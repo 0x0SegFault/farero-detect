@@ -81,6 +81,10 @@
     "sms_receiver": { "type": ["boolean", "null"], "description": "The app has a receiver for incoming SMS (SMS_RECEIVED or SMS_DELIVER). Null if unknown." },
     "call_receiver": { "type": ["boolean", "null"], "description": "The app has a receiver for call events (PHONE_STATE or NEW_OUTGOING_CALL). Null if unknown." },
     "install_apps": { "type": ["boolean", "null"], "description": "The app asks for the right to install other apps (REQUEST_INSTALL_PACKAGES). Null if unknown." },
+    "overlay": { "type": ["boolean", "null"], "description": "APP_INVENTORY: the app asks for the right to draw over other apps (SYSTEM_ALERT_WINDOW). Null if unknown." },
+    "vpn_service": { "type": ["boolean", "null"], "description": "APP_INVENTORY: the app has a VPN service (android.net.VpnService). Null if unknown." },
+    "hce_service": { "type": ["boolean", "null"], "description": "APP_INVENTORY: the app can act as an NFC card (host card emulation service). Null if unknown." },
+    "default_sms_app": { "type": ["boolean", "null"], "description": "APP_INVENTORY: the app is the default SMS app (SMS role). Null if unknown." },
     "input_method": { "type": "boolean", "description": "The app is an enabled keyboard." },
     "permissions": { "type": "array", "items": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" }, "description": "Sensitive permissions the app asks for, short names (READ_SMS, RECORD_AUDIO, ...)." },
 

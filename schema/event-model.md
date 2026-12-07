@@ -182,6 +182,10 @@ Only the fields specific to each `tag` are listed; every event also carries the 
 | `sms_receiver` | boolean or null | The app has a receiver for incoming SMS. Null if unknown. |
 | `call_receiver` | boolean or null | The app has a receiver for call events. Null if unknown. |
 | `install_apps` | boolean or null | The app asks for the right to install other apps (REQUEST_INSTALL_PACKAGES). Null if unknown. |
+| `overlay` | boolean or null | The app asks for the right to draw over other apps (SYSTEM_ALERT_WINDOW). Null if unknown. |
+| `vpn_service` | boolean or null | The app has a VPN service (android.net.VpnService). Null if unknown. |
+| `hce_service` | boolean or null | The app can act as an NFC card (host card emulation, HOST_APDU_SERVICE). Null if unknown. |
+| `default_sms_app` | boolean or null | The app is the default SMS app (SMS role). Null if unknown. |
 | `input_method` | boolean | The app is an enabled keyboard. |
 | `permissions` | array of string | Sensitive permissions the app asks for, short names: `READ_SMS`, `RECORD_AUDIO`, `ACCESS_FINE_LOCATION`, `READ_CALL_LOG`, `CAMERA`, `REQUEST_INSTALL_PACKAGES`, `SYSTEM_ALERT_WINDOW`, `BIND_ACCESSIBILITY_SERVICE`, `QUERY_ALL_PACKAGES`, `READ_CONTACTS`, `PACKAGE_USAGE_STATS`, `MANAGE_EXTERNAL_STORAGE`. |
 

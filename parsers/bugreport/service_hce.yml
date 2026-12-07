@@ -1,0 +1,13 @@
+id: bugreport_service_hce
+title: Apps that can act as an NFC card
+description: >
+  Apps with a host card emulation service
+  (android.nfc.cardemulation.action.HOST_APDU_SERVICE) in the service table of the package
+  manager. With it, the phone answers an NFC reader like a bank card. Relay malware
+  (NGate) uses it to pay with a card that was read on another phone. Fills hce_service.
+section: "DUMP OF SERVICE package:"
+kind: set
+name: hce_services
+block: {start: '^      android\.nfc\.cardemulation\.action\.HOST_APDU_SERVICE:\s*$', end: '^ {0,6}\S'}
+item: '^\s+[0-9a-f]+ ([A-Za-z0-9_.]+)/'
+files: {bugreport: main, androidqf: dumpsys.txt}

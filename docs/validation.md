@@ -2,7 +2,7 @@
 
 This file is made by `scripts/validate.py`. Do not edit it by hand.
 
-The corpus in [tests/corpus/](../tests/corpus/) has 18 attack scenarios and 3 normal phones. Each scenario is a list of events written by hand from public reports. It holds no data from a real person. The script runs the 51 device rules on each scenario with the same matcher as the phone and as `hunt.py`.
+The corpus in [tests/corpus/](../tests/corpus/) has 21 attack scenarios and 3 normal phones. Each scenario is a list of events written by hand from public reports. It holds no data from a real person. The script runs the 57 device rules on each scenario with the same matcher as the phone and as `hunt.py`.
 
 How to read the table:
 
@@ -42,7 +42,7 @@ How to read the table:
 | `farero_app_root_manager`<br>A root manager app is installed | medium | attack_removed_before_check | - | - |
 | `farero_app_sideloaded_install_apps`<br>App from outside a store can install other apps | low | attack_dropper_banker | - | - |
 | `farero_app_sideloaded_call_receiver`<br>App from outside a store watches calls | low | attack_dropper_banker | - | - |
-| `farero_app_sideloaded_sms_receiver`<br>App from outside a store receives incoming SMS | medium | attack_dropper_banker | - | - |
+| `farero_app_sideloaded_sms_receiver`<br>App from outside a store receives incoming SMS | medium | attack_dropper_banker, attack_overlay_banker | - | - |
 | `farero_posture_patch_outdated`<br>Security patch is more than 6 months old | medium | attack_old_patch_media_exploit | - | - |
 | `farero_crash_tombstone_system`<br>A system process crashed (crash file) | low | attack_old_patch_media_exploit, attack_zero_click_messaging | - | - |
 | `farero_dns_feed_domain`<br>DNS lookup of a domain from a threat-intel feed | high | attack_feed_indicators | - | - |
@@ -63,6 +63,12 @@ How to read the table:
 | `farero_app_known_bad_apk`<br>Installed app is a known-bad APK | high | attack_known_bad_apk | - | - |
 | `farero_app_feed_apk`<br>Installed app matches an APK hash from your threat feed | high | attack_feed_indicators | - | - |
 | `farero_appop_sideloaded_sms`<br>App not from a store read or sent SMS | high | attack_smishing_banker | - | - |
+| `farero_app_sideloaded_overlay_accessibility`<br>App from outside a store reads the screen and can draw over other apps | high | attack_overlay_banker | - | - |
+| `farero_app_sideloaded_hce`<br>App from outside a store can act as an NFC bank card | medium | attack_nfc_relay | - | - |
+| `farero_app_sideloaded_vpn`<br>App from outside a store has a VPN service | low | attack_fake_apps | - | - |
+| `farero_app_sideloaded_default_sms`<br>The default SMS app is not from a store | medium | attack_overlay_banker | - | - |
+| `farero_app_installer_spoofed`<br>App says it came from a store, but it was installed over USB (adb) | high | attack_fake_apps | - | - |
+| `farero_app_impersonation`<br>App uses the name of a well-known app | high | attack_fake_apps | - | - |
 
 ## Scenarios
 
@@ -110,6 +116,14 @@ Traces around a system exploit. An exploit against a system service crashes it, 
 - Source: <https://securitylab.amnesty.org/>
 - Source: <https://citizenlab.ca/>
 
+### attack_fake_apps (attack)
+
+Fake Signal, fake VPN, and an app with a faked store name. Spyware in a "Signal" app with another package name, a trojanized VPN from a fake website (Bahamut, 2022), and an app installed with "adb install -i com.android.vending" so that it looks like it came from Google Play.
+
+- Events: 3. Rules that fire: `farero_app_impersonation`, `farero_app_installer_spoofed`, `farero_app_sideloaded_vpn`.
+- Source: <https://attack.mitre.org/techniques/T1655/001/>
+- Source: <https://www.eset.com/blog/en/research/bahamut-cybermercenary-group-targets-android-users-fake-vpn-apps>
+
 ### attack_feed_indicators (attack)
 
 Hits on your own indicators (for example an MVT STIX file). A helpline imports a STIX file for a mercenary spyware campaign. The phone contacts a listed domain and runs a listed app. A listed loader app was removed before the check.
@@ -146,6 +160,13 @@ Known stalkerware on the phone, calling home. A partner installs a commercial st
 - Events: 4. Rules that fire: `farero_app_stalkerware_package`, `farero_connect_stalkerware_ip`, `farero_dns_stalkerware_domain`, `farero_pkg_install_stalkerware`.
 - Source: <https://github.com/AssoEchap/stalkerware-indicators>
 
+### attack_nfc_relay (attack)
+
+NFC relay app that acts as a bank card. A fake bank app from a link, built on an NFC relay tool, has a host card emulation service. The same app reads the victim's card when the victim holds it on the phone, and plays a card on the attacker's phone, as NGate did in 2024.
+
+- Events: 1. Rules that fire: `farero_app_sideloaded_hce`.
+- Source: <https://www.eset.com/blog/en/research/ngate-android-malware-relays-nfc-traffic-to-steal-cash>
+
 ### attack_old_patch_media_exploit (attack)
 
 Exploit of a known hole on a phone with an old patch. The phone has not had a security update for a year. A crafted media file in a message exploits a known hole in a media service. The first tries crash the service and leave crash files.
@@ -153,6 +174,14 @@ Exploit of a known hole on a phone with an old patch. The phone has not had a se
 - Events: 3. Rules that fire: `farero_crash_memory_attack_surface`, `farero_crash_memory_missing_fix`, `farero_crash_memory_system`, `farero_crash_tombstone_system`, `farero_posture_exploited_fix_missing`, `farero_posture_patch_outdated`.
 - Source: <https://source.android.com/docs/security/bulletin>
 - Source: <https://docs.mvt.re/en/latest/android/methodology/>
+
+### attack_overlay_banker (attack)
+
+Banking trojan with a fake login screen, which takes the SMS role. A fake "Security update" from a phishing SMS link gets accessibility and the right to draw over other apps. It shows a fake login screen over the banking app and becomes the default SMS app to read and hide the bank's codes, as Anatsa, Octo and Hook do.
+
+- Events: 1. Rules that fire: `farero_app_sideloaded_default_sms`, `farero_app_sideloaded_overlay_accessibility`, `farero_app_sideloaded_sms_receiver`.
+- Source: <https://attack.mitre.org/techniques/T1417/002/>
+- Source: <https://attack.mitre.org/techniques/T1636/004/>
 
 ### attack_removed_before_check (attack)
 
@@ -212,9 +241,9 @@ A developer's phone. USB debugging is on. The owner installs a camera app they b
 
 ### benign_personal_phone (benign)
 
-A normal personal phone. Apps from Google Play and F-Droid, an SMS app and an app store from F-Droid, a game that crashed, a password manager with accessibility, a call app that uses the microphone in the background, one restart, two wrong PINs.
+A normal personal phone. Apps from Google Play and F-Droid, Signal from its own website, a VPN and a transit card app from F-Droid, an SMS app and an app store from F-Droid, a game that crashed, a password manager with accessibility, a call app that uses the microphone in the background, one restart, two wrong PINs.
 
-- Events: 13. Rules that fire: `farero_appop_background_mic_camera`.
+- Events: 17. Rules that fire: `farero_appop_background_mic_camera`.
 - False positive, `farero_appop_background_mic_camera`: A call app records in the background during calls. The rule is low level for this reason.
 
 ### benign_work_phone (benign)

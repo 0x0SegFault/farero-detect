@@ -1,0 +1,12 @@
+id: bugreport_role_sms
+title: The default SMS app
+description: >
+  The app that holds the SMS role, from "dumpsys role". The default SMS app can read,
+  write and delete all SMS, also the login codes that banks send. Fills default_sms_app.
+section: "DUMP OF SERVICE role:"
+kind: set
+name: default_sms
+block: {start: '^\s+name=android\.app\.role\.SMS\s*$', end: '^\s+\}'}
+line: '^\s+holders=(.+)$'
+item: '([A-Za-z0-9_.]+)'
+files: {bugreport: main, androidqf: dumpsys.txt}

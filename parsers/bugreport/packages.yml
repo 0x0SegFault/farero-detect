@@ -23,6 +23,10 @@ lookups:
   sms_receiver: sms_receivers
   call_receiver: call_receivers
   install_apps: install_apps
+  overlay: overlay_apps
+  vpn_service: vpn_services
+  hce_service: hce_services
+  default_sms_app: default_sms
 emit:
   tag: APP_INVENTORY
   category: package

@@ -1,9 +1,9 @@
 # Tools for the Sigma workflow. Pinned, so a new release cannot break CI without a
 # Dependabot pull request that shows the change.
-sigma-cli==4.1.2
-pySigma==2.4.0
-pysigma-backend-splunk==3.0.1
-pysigma-backend-elasticsearch==2.2.0
+sigma-cli==4.2.0
+pySigma==2.5.0
+pysigma-backend-splunk==3.3.0
+pysigma-backend-elasticsearch==2.3.0
 check-jsonschema==0.40.0
 pytest==9.2.0
 cryptography==50.0.0
